@@ -27,6 +27,14 @@ New, standalone Next.js (App Router, TypeScript) project, deployed to Netlify as
 /lib/supabase/client.ts  — anon-key Supabase client
 ```
 
+### Authentication & Database — Supabase throughout
+
+Supabase is the single system of record for both the CRM and this public site — there is no separate auth service, session store, or database.
+
+- **Database** — the same Postgres instance backing the deployed CRM (`tjtkaujifkzdwztjdqpe`). This site never creates its own tables outside that project; all additive migrations in this spec land there via `apply_migration`, so CRM and public site are always reading consistent data (e.g. an agent's rating shown on `/agents/[id]` is the exact same number the CRM computes).
+- **Authentication** — visitors to the public site are never authenticated; every request uses the anon key, scoped entirely by RLS (public `select` on verified properties/published reviews, public `insert` on `requests`). No login, no session, no cookies tied to Supabase Auth on this site. Supabase Auth itself (the `auth.users` table, invite-accept flow) belongs to the CRM app and is untouched by this spec — we only ever add rows to `public.*` tables, never to `auth.*`.
+- **Authorization boundary** — exactly like the CRM, authorization is enforced by Postgres RLS policies, not app-code checks. The public site's Supabase client has no elevated privileges; if a policy is missing or wrong, the failure mode is the request silently returning zero rows or a permission error — never a data leak past what RLS allows.
+
 ## Data Model Changes (additive migrations on existing Supabase project)
 
 On **`properties`** (new table — none currently exists beyond the `listings_for_verification` stub, which this replaces for the admin Listings page):
@@ -49,6 +57,78 @@ On **`profiles`** (existing table):
 New table **`agent_reviews`**:
 - `id`, `agent_id` FK → `profiles.id`, `client_name`, `stars` (1-5), `comment`, `is_published` (bool, default false), `created_at`
 - RLS: public `select` where `is_published = true`; agent/team_lead/admin see all for their scope (matches existing reviews-visibility pattern); only team_lead/admin can toggle `is_published`
+
+## Modules
+
+### Home (`/`)
+
+**Purpose:** first impression, brand credibility, low-friction entry to every other section. Not a sales-heavy scroll — quiet-luxury tone per the brand guide.
+
+**Contents:**
+- Hero: full-bleed property/architecture photo, headline ("Curated Homes. Timeless Investments." per the brand guide), one-line value prop.
+- Quick-inquiry strip: a compact form (name, phone/email, Buy/Rent/Sell toggle, area) that inserts directly into `requests` — the fastest possible path from visitor to lead, no page navigation required.
+- Teaser rows linking out to All Listings, New Developments, Agents, and Market Insights (2-3 cards each, "View all" link) — Home never queries `properties` for a "featured" set itself; it pulls the same few most-recent verified rows All Listings would show, keeping "featured" exclusive to New Developments per your instruction.
+- About/trust strip: one or two lines + a stat or two (e.g. agent count, areas covered), linking to About Us.
+
+**Data:** reads `properties` (verified, most-recent, limit ~6), writes `requests` on submit.
+
+### All Listings (`/listings`)
+
+**Purpose:** the main browse/search surface — every verified listing, resale and new development together, so a visitor never has to guess which page has what they want.
+
+**Contents:** filter bar (area, price range, bedrooms, Buy/Rent/Sell, category resale/new development), responsive grid of listing cards (photo, price, area, size, category badge), empty state when filters return nothing.
+
+**Data:** reads `properties` where `verification_status='verified'`, client-side or query-param filtering.
+
+### Listing Detail (`/listings/[id]`)
+
+**Purpose:** convert interest into a lead for a specific property, and give agents' listings full presentation quality.
+
+**Contents:** photo gallery, price/size/bedrooms/bathrooms, full description, area/location, listing agent mini-card (photo/monogram, name, rating, link to their agent page), "Request this property" form.
+
+**Data:** reads one `properties` row by id + its `listed_by_agent_id` profile; form submit writes to `requests` with `property_id` set.
+
+### New Developments (`/new-developments`)
+
+**Purpose:** the off-plan/project showcase — separated from resale because new developments sell on the developer/project story (launch timeline, project renders, developer name) rather than a single unit's condition, and because this is the only page where a "featured" placement makes sense (a project launch, not one listing among hundreds).
+
+**Contents:** featured project(s) in a large hero-style placement at the top (`is_featured=true`), followed by the rest of `listing_category='new_development'` rows in a standard grid.
+
+**Data:** reads `properties` where `listing_category='new_development' and verification_status='verified'`, featured rows sorted first.
+
+### Agents (`/agents`)
+
+**Purpose:** credibility and trust — the core of your ask. A visitor should be able to size up an agent's track record before ever making contact.
+
+**Contents:** grid of agent cards — monogram avatar, name, star rating (e.g. "★ 4.8"), coverage areas as chips, specialties (Buy/Rent/Sell), deal count, "Responds within ~X hrs" badge. Optional light sort/filter by area or specialty.
+
+**Data:** reads `profiles` joined to `agent_details`-equivalent fields (`coverage_areas`, `specialties`, `rating`) already on the deployed `profiles` table, plus the new `bio`/`years_active` columns.
+
+### Agent Detail (`/agents/[id]`)
+
+**Purpose:** the deep-trust page — full write-up plus real (published) client feedback, so a visitor is confident before ever picking up the phone.
+
+**Contents:** full bio, years active, all coverage areas/specialties, rating with a short breakdown if space allows, recent deal count, response-time badge, and a testimonials section — each published review shown as name, stars, quote. Graceful empty state if an agent has zero published reviews yet (no broken layout, a simple "New to Housus" framing instead of a blank gap).
+
+**Data:** reads one `profiles` row by id, plus `agent_reviews` where `agent_id=:id and is_published=true`.
+
+### Market Insights (`/market-insights`)
+
+**Purpose:** soft authority-building content — the kind of page that makes a visitor trust the brand's expertise before they trust any one agent.
+
+**Contents:** a small set of static articles/insight cards (title, short excerpt, read-more), e.g. area price trend commentary, buyer/seller tips. Hardcoded content array for this build — no CMS, no database table (see Open Items).
+
+### About Us (`/about`)
+
+**Purpose:** brand story and mission, mirrors the brand guide's "Curated. Trusted. Timeless. Personal. Elevated." pillars in prose form. Static content, reuses the same five brand-essence icons/copy from the guide.
+
+### Contact (`/contact`)
+
+**Purpose:** catch-all inquiry point for visitors who don't want to browse listings first (referrals, general questions, agent-agnostic buy/rent/sell interest).
+
+**Contents:** general inquiry form (name, email, phone, message, Buy/Rent/Sell) plus static company contact info.
+
+**Data:** writes to `requests` (no `property_id`, `source='Website form'`).
 
 ## Core Flows
 
