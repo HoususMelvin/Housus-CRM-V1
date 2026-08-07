@@ -819,7 +819,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Rec
         )}
       </div>
       <div className="px-12 py-14">
-        <div className="flex items-center justify-between gap-10 rounded-lg bg-[#EFEBE3] p-10">
+        <div className="flex items-center justify-between gap-10 rounded-lg bg-cream p-10">
           <div className="max-w-sm">
             <h2 className="font-serif text-2xl text-navy">Can&apos;t find what you&apos;re looking for?</h2>
             <p className="mt-2 text-sm text-navy/65">Let us know and we&apos;ll find it for you.</p>
@@ -1185,7 +1185,7 @@ type AgentSummary = {
 export function AgentCard({ agent }: { agent: AgentSummary }) {
   const initials = agent.name.split(' ').map((n) => n[0]).join('').slice(0, 2);
   return (
-    <Link href={`/agents/${agent.id}`} className="relative rounded-lg bg-[#EFEBE3] px-5 pb-7 pt-24 text-center">
+    <Link href={`/agents/${agent.id}`} className="relative rounded-lg bg-cream px-5 pb-7 pt-24 text-center">
       <div className="absolute left-1/2 top-[-35px] flex h-[70px] w-[70px] -translate-x-1/2 items-center justify-center rounded-full border-4 border-ivory bg-navy font-serif text-xl text-ivory">
         {initials}
       </div>
@@ -1236,7 +1236,7 @@ export default async function AgentsPage() {
         </div>
       </div>
       <div className="px-12 py-14">
-        <div className="flex items-center justify-between gap-10 rounded-lg bg-[#EFEBE3] p-11">
+        <div className="flex items-center justify-between gap-10 rounded-lg bg-cream p-11">
           <div className="max-w-sm">
             <h2 className="font-serif text-2xl text-navy">Ready to work with one of us?</h2>
             <p className="mt-2.5 text-sm text-navy/70">Tell us what you&apos;re looking for and we&apos;ll match you with the right agent.</p>
@@ -1413,7 +1413,7 @@ export default function AboutPage() {
         <h2 className="mb-9 max-w-xl font-serif text-3xl text-navy">We know how much this decision means to you</h2>
         <div className="grid grid-cols-3 gap-5">
           {ESSENCE.map((e) => (
-            <div key={e.n} className="rounded-lg bg-[#EFEBE3] p-9">
+            <div key={e.n} className="rounded-lg bg-cream p-9">
               <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-full bg-navy font-serif text-ivory">{e.n}</div>
               <div className="text-xs font-medium uppercase tracking-widest text-navy/60">{e.label}</div>
               <p className="mt-2.5 font-serif text-lg leading-snug text-navy">{e.headline}</p>
@@ -1423,7 +1423,7 @@ export default function AboutPage() {
       </div>
 
       <div className="flex justify-center px-12 py-14">
-        <div className="w-full max-w-2xl rounded-lg bg-[#EFEBE3] p-10 text-center">
+        <div className="w-full max-w-2xl rounded-lg bg-cream p-10 text-center">
           <h2 className="font-serif text-2xl text-navy">Start your journey</h2>
           <p className="my-3 text-sm text-navy/65">Tell us a little about what you need and an agent will reach out.</p>
           <div className="text-left">
