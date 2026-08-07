@@ -4,20 +4,22 @@ import { createPublicClient } from '@/lib/supabase/public';
 
 export default async function AgentDetailPage({ params }: { params: { id: string } }) {
   const supabase = createPublicClient();
-  const { data: agent } = await supabase
+  const { data: agent, error: agentError } = await supabase
     .from('profiles')
     .select('id, name, bio, years_active, agent_details!agent_details_profile_id_fkey(rating, coverage_areas, specialties)')
     .eq('id', params.id)
     .eq('role', 'agent')
     .maybeSingle();
+  if (agentError) console.error('Failed to load agent:', agentError);
   if (!agent) notFound();
 
-  const { data: reviews } = await supabase
+  const { data: reviews, error: reviewsError } = await supabase
     .from('agent_reviews')
     .select('*')
     .eq('agent_id', params.id)
     .eq('is_published', true)
     .order('created_at', { ascending: false });
+  if (reviewsError) console.error('Failed to load agent reviews:', reviewsError);
 
   const details = (agent as any).agent_details;
   const initials = agent.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2);
