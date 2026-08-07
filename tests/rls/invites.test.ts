@@ -40,4 +40,20 @@ describe('invites RLS', () => {
     expect(error).toBeNull();
     expect(data).toBeNull();
   });
+
+  it('rejects accept_invite for an anon caller impersonating an arbitrary profile id (auth.uid() != p_profile_id)', async () => {
+    // Regression test for the ownership-check bug: accept_invite is security definer and
+    // callable by anon, so it must verify auth.uid() = p_profile_id itself -- RLS on
+    // profiles/invites doesn't apply inside a security-definer function. An anon caller has
+    // auth.uid() = null, which can never equal any p_profile_id, so this must always fail
+    // with 'not authorized', regardless of whether the token/profile id are real.
+    const client = createClient(url, anonKey);
+    const { error } = await client.rpc('accept_invite', {
+      p_token: '00000000-0000-0000-0000-000000000000',
+      p_profile_id: '11111111-1111-1111-1111-111111111111',
+      p_name: 'Attacker',
+    });
+    expect(error).not.toBeNull();
+    expect(error?.message).toMatch(/not authorized/i);
+  });
 });
