@@ -15,9 +15,12 @@ export async function getCurrentProfile(): Promise<Profile | null> {
 
 export async function requireRole(allowed: Role[]): Promise<Profile> {
   const profile = await getCurrentProfile();
-  if (!profile || !isRoleAllowed(profile.role, allowed)) {
-    const { redirect } = await import('next/navigation');
+  const { redirect } = await import('next/navigation');
+  if (!profile) {
     redirect('/auth/login');
+  }
+  if (!isRoleAllowed(profile!.role, allowed)) {
+    redirect(profile!.role === 'admin' ? '/admin' : '/dashboard');
   }
   return profile as Profile;
 }
