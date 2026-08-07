@@ -39,9 +39,12 @@ function AcceptInviteForm() {
     setError(null);
     const { data, error: signUpError } = await supabase.auth.signUp({ email: invite!.email, password });
     if (signUpError || !data.user) { setError(signUpError?.message ?? 'Could not create account.'); return; }
-    await supabase.from('profiles').insert({ id: data.user.id, role: invite!.role, name: invite!.email, email: invite!.email, status: invite!.team_lead_id || invite!.role !== 'agent' ? 'active' : 'unassigned' });
-    await supabase.from('agent_details').insert({ profile_id: data.user.id, team_lead_id: invite!.team_lead_id });
-    await supabase.from('invites').update({ status: 'accepted' }).eq('id', invite!.id);
+    const { error: profileError } = await supabase.from('profiles').insert({ id: data.user.id, role: invite!.role, name: invite!.email, email: invite!.email, status: invite!.team_lead_id || invite!.role !== 'agent' ? 'active' : 'unassigned' });
+    if (profileError) { setError(profileError.message); return; }
+    const { error: agentDetailsError } = await supabase.from('agent_details').insert({ profile_id: data.user.id, team_lead_id: invite!.team_lead_id });
+    if (agentDetailsError) { setError(agentDetailsError.message); return; }
+    const { error: inviteError } = await supabase.from('invites').update({ status: 'accepted' }).eq('id', invite!.id);
+    if (inviteError) { setError(inviteError.message); return; }
     router.push('/dashboard');
   }
 
