@@ -1,0 +1,47 @@
+import { SiteHeader } from '@/components/public/SiteHeader';
+import { AgentCard } from '@/components/public/AgentCard';
+import { LeadForm } from '@/components/public/LeadForm';
+import { createPublicClient } from '@/lib/supabase/public';
+
+export default async function AgentsPage() {
+  const supabase = createPublicClient();
+  const { data: agents } = await supabase
+    .from('profiles')
+    .select('id, name, agent_details!agent_details_profile_id_fkey(rating, coverage_areas, specialties)')
+    .eq('role', 'agent')
+    .eq('status', 'active');
+
+  const list = (agents ?? []).map((a: any) => ({
+    id: a.id,
+    name: a.name,
+    rating: a.agent_details?.rating ?? 0,
+    coverage_areas: a.agent_details?.coverage_areas ?? [],
+    specialties: a.agent_details?.specialties ?? [],
+  }));
+
+  return (
+    <div className="font-sans">
+      <SiteHeader />
+      <div className="px-12 pt-14 text-center">
+        <h1 className="font-serif text-4xl text-navy">Meet the People Behind Housus</h1>
+        <p className="mx-auto mt-3 max-w-xl text-sm text-navy/75">
+          Local expertise, personal attention. Every Housus agent is vetted for market knowledge and client care.
+        </p>
+        <div className="mx-auto mt-20 grid max-w-4xl grid-cols-3 gap-6 text-left">
+          {list.map((a) => <AgentCard key={a.id} agent={a} />)}
+        </div>
+      </div>
+      <div className="px-12 py-14">
+        <div className="flex items-center justify-between gap-10 rounded-lg bg-cream p-11">
+          <div className="max-w-sm">
+            <h2 className="font-serif text-2xl text-navy">Ready to work with one of us?</h2>
+            <p className="mt-2.5 text-sm text-navy/70">Tell us what you&apos;re looking for and we&apos;ll match you with the right agent.</p>
+          </div>
+          <div className="max-w-lg flex-1">
+            <LeadForm submitLabel="Get in touch →" showMessage={false} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
