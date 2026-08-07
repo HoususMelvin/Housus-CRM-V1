@@ -1,5 +1,10 @@
 export type ListingCategory = 'resale' | 'new_development';
 
+// Explicit column list matching the anon column grant in
+// supabase/migrations/0021_restrict_public_columns.sql. Keep in sync with that grant.
+export const PROPERTY_FIELDS =
+  'id, title, description, area, price, price_max, size, bedrooms, bathrooms, photos, listing_category, is_featured, listed_by_agent_id, created_at, verification_status' as const;
+
 export type PublicProperty = {
   id: string;
   title: string;

@@ -4,23 +4,26 @@ import { LeadForm } from '@/components/public/LeadForm';
 import { CompareToggle } from '@/components/public/CompareToggle';
 import { createPublicClient } from '@/lib/supabase/public';
 import { formatPrice, formatArea } from '@/lib/format';
-import type { PublicProperty } from '@/lib/listings';
+import { PROPERTY_FIELDS, type PublicProperty } from '@/lib/listings';
 
 export default async function ListingDetailPage({ params }: { params: { id: string } }) {
   const supabase = createPublicClient();
-  const { data: property } = await supabase.from('properties').select('*').eq('id', params.id).eq('verification_status', 'verified').maybeSingle();
+  const { data: property, error: propertyError } = await supabase.from('properties').select(PROPERTY_FIELDS).eq('id', params.id).eq('verification_status', 'verified').maybeSingle();
+  if (propertyError) console.error('Failed to load property:', propertyError);
   if (!property) notFound();
   const p = property as PublicProperty;
 
   let agent: { id: string; name: string; response_time_avg: number | null } | null = null;
   if (p.listed_by_agent_id) {
-    const { data } = await supabase.from('profiles').select('id, name').eq('id', p.listed_by_agent_id).maybeSingle();
+    const { data, error: agentError } = await supabase.from('profiles').select('id, name').eq('id', p.listed_by_agent_id).maybeSingle();
+    if (agentError) console.error('Failed to load agent:', agentError);
     if (data) {
-      const { data: details } = await supabase
+      const { data: details, error: detailsError } = await supabase
         .from('agent_details')
         .select('response_time_avg')
         .eq('profile_id', p.listed_by_agent_id)
         .maybeSingle();
+      if (detailsError) console.error('Failed to load agent details:', detailsError);
       agent = { ...data, response_time_avg: details?.response_time_avg ?? null };
     }
   }

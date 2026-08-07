@@ -3,18 +3,19 @@ import { PropertyCard } from '@/components/public/PropertyCard';
 import { ListingsFilterBar } from '@/components/public/ListingsFilterBar';
 import { LeadForm } from '@/components/public/LeadForm';
 import { createPublicClient } from '@/lib/supabase/public';
-import { parseListingFilters, type PublicProperty } from '@/lib/listings';
+import { parseListingFilters, PROPERTY_FIELDS, type PublicProperty } from '@/lib/listings';
 
 export default async function ListingsPage({ searchParams }: { searchParams: Record<string, string> }) {
   const filters = parseListingFilters(new URLSearchParams(searchParams));
   const supabase = createPublicClient();
-  let query = supabase.from('properties').select('*').eq('verification_status', 'verified');
+  let query = supabase.from('properties').select(PROPERTY_FIELDS).eq('verification_status', 'verified');
   if (filters.area) query = query.ilike('area', `%${filters.area}%`);
   if (filters.category) query = query.eq('listing_category', filters.category);
   if (filters.minPrice) query = query.gte('price', filters.minPrice);
   if (filters.maxPrice) query = query.lte('price', filters.maxPrice);
   if (filters.minBeds) query = query.gte('bedrooms', filters.minBeds);
-  const { data: listings } = await query;
+  const { data: listings, error } = await query;
+  if (error) console.error('Failed to load listings:', error);
 
   return (
     <div className="font-sans">

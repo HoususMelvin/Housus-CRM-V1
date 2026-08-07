@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { SiteHeader } from '@/components/public/SiteHeader';
 import { createPublicClient } from '@/lib/supabase/public';
 import { formatPrice, formatArea } from '@/lib/format';
-import type { PublicProperty } from '@/lib/listings';
+import { PROPERTY_FIELDS, type PublicProperty } from '@/lib/listings';
 
 const ROWS: { label: string; render: (p: PublicProperty) => string }[] = [
   { label: 'Price', render: (p) => formatPrice(p.price, p.price_max) },
@@ -15,9 +15,10 @@ const ROWS: { label: string; render: (p: PublicProperty) => string }[] = [
 export default async function ComparePage({ searchParams }: { searchParams: { ids?: string } }) {
   const ids = (searchParams.ids ?? '').split(',').filter(Boolean);
   const supabase = createPublicClient();
-  const { data } = ids.length
-    ? await supabase.from('properties').select('*').in('id', ids)
-    : { data: [] };
+  const { data, error } = ids.length
+    ? await supabase.from('properties').select(PROPERTY_FIELDS).in('id', ids)
+    : { data: [], error: null };
+  if (error) console.error('Failed to load properties for comparison:', error);
   const properties = (data ?? []) as PublicProperty[];
 
   return (

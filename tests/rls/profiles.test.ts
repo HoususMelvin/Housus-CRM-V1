@@ -11,7 +11,9 @@ const anonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 describe('profiles RLS', () => {
   it('only ever returns active-agent rows to an anonymous client', async () => {
     const client = createClient(url, anonKey);
-    const { data, error } = await client.from('profiles').select('*');
+    // 0021 grants anon column-level select only on this explicit list (not '*') --
+    // select the granted columns rather than everything.
+    const { data, error } = await client.from('profiles').select('id, name, bio, years_active, role, status');
     expect(error).toBeNull();
     for (const row of data ?? []) {
       expect(row.role).toBe('agent');

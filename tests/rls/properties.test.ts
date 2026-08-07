@@ -11,7 +11,13 @@ const anonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 describe('properties RLS', () => {
   it('only ever returns verified rows to an anonymous client', async () => {
     const client = createClient(url, anonKey);
-    const { data, error } = await client.from('properties').select('*');
+    // 0021 grants anon column-level select only on this explicit list (not '*') --
+    // select the granted columns rather than everything.
+    const { data, error } = await client
+      .from('properties')
+      .select(
+        'id, title, description, area, price, price_max, size, bedrooms, bathrooms, photos, listing_category, is_featured, listed_by_agent_id, created_at, verification_status'
+      );
     expect(error).toBeNull();
     for (const row of data ?? []) {
       expect(row.verification_status).toBe('verified');
