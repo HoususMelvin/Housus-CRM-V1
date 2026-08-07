@@ -11,5 +11,6 @@ describe('brand theme tokens', () => {
     expect(colors.slate).toBe('#8B99AE');
     expect(colors.brick).toBe('#B5484B');
     expect(colors.sage).toBe('#5B7A5E');
+    expect(colors.cream).toBe('#EFEBE3');
   });
 });

@@ -40,7 +40,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Rec
         )}
       </div>
       <div className="px-12 py-14">
-        <div className="flex items-center justify-between gap-10 rounded-lg bg-[#EFEBE3] p-10">
+        <div className="flex items-center justify-between gap-10 rounded-lg bg-cream p-10">
           <div className="max-w-sm">
             <h2 className="font-serif text-2xl text-navy">Can&apos;t find what you&apos;re looking for?</h2>
             <p className="mt-2 text-sm text-navy/65">Let us know and we&apos;ll find it for you.</p>

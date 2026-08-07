@@ -12,6 +12,7 @@ const config: Config = {
         slate: '#8B99AE',
         brick: '#B5484B',
         sage: '#5B7A5E',
+        cream: '#EFEBE3',
       },
       fontFamily: {
         serif: ['var(--font-lora)'],
