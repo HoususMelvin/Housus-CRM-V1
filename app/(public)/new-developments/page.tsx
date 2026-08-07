@@ -1,0 +1,32 @@
+import { SiteHeader } from '@/components/public/SiteHeader';
+import { PropertyCard } from '@/components/public/PropertyCard';
+import { createPublicClient } from '@/lib/supabase/public';
+import type { PublicProperty } from '@/lib/listings';
+
+export default async function NewDevelopmentsPage() {
+  const supabase = createPublicClient();
+  const { data } = await supabase
+    .from('properties')
+    .select('*')
+    .eq('verification_status', 'verified')
+    .eq('listing_category', 'new_development')
+    .order('is_featured', { ascending: false });
+  const listings = (data ?? []) as PublicProperty[];
+
+  return (
+    <div className="font-sans">
+      <SiteHeader />
+      <div className="px-12 py-9">
+        <h1 className="font-serif text-3xl text-navy">New Developments</h1>
+        <div className="my-3 h-px bg-sand" />
+        {listings.length === 0 ? (
+          <p className="py-12 text-center text-sm text-navy/40">No new developments listed right now.</p>
+        ) : (
+          <div className="grid grid-cols-3 gap-5">
+            {listings.map((p) => <PropertyCard key={p.id} property={p} />)}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
