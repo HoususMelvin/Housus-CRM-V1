@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateLead } from '../../lib/actions/leads';
+import { validateLead } from '../../lib/leads-validation';
 
 describe('validateLead', () => {
   it('requires name and email', () => {
