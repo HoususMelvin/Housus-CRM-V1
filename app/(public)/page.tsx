@@ -4,22 +4,26 @@ import { PropertyCard } from '@/components/public/PropertyCard';
 import { QuickInquiryBar } from '@/components/public/QuickInquiryBar';
 import { ARTICLES } from '@/lib/market-insights-data';
 import { createPublicClient } from '@/lib/supabase/public';
-import type { PublicProperty } from '@/lib/listings';
+import { PROPERTY_FIELDS, type PublicProperty } from '@/lib/listings';
+
+export const revalidate = 60;
 
 export default async function HomePage() {
   const supabase = createPublicClient();
-  const { data: recentListings } = await supabase
+  const { data: recentListings, error: recentListingsError } = await supabase
     .from('properties')
-    .select('*')
+    .select(PROPERTY_FIELDS)
     .eq('verification_status', 'verified')
     .order('created_at', { ascending: false })
     .limit(3);
-  const { data: newDevs } = await supabase
+  if (recentListingsError) console.error('Failed to load recent listings:', recentListingsError);
+  const { data: newDevs, error: newDevsError } = await supabase
     .from('properties')
-    .select('*')
+    .select(PROPERTY_FIELDS)
     .eq('verification_status', 'verified')
     .eq('listing_category', 'new_development')
     .limit(3);
+  if (newDevsError) console.error('Failed to load new developments:', newDevsError);
 
   return (
     <div className="font-sans">

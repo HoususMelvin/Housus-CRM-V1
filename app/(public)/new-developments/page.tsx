@@ -1,16 +1,19 @@
 import { SiteHeader } from '@/components/public/SiteHeader';
 import { PropertyCard } from '@/components/public/PropertyCard';
 import { createPublicClient } from '@/lib/supabase/public';
-import type { PublicProperty } from '@/lib/listings';
+import { PROPERTY_FIELDS, type PublicProperty } from '@/lib/listings';
+
+export const revalidate = 60;
 
 export default async function NewDevelopmentsPage() {
   const supabase = createPublicClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('properties')
-    .select('*')
+    .select(PROPERTY_FIELDS)
     .eq('verification_status', 'verified')
     .eq('listing_category', 'new_development')
     .order('is_featured', { ascending: false });
+  if (error) console.error('Failed to load new developments:', error);
   const listings = (data ?? []) as PublicProperty[];
 
   return (

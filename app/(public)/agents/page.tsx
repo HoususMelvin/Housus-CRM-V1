@@ -3,13 +3,16 @@ import { AgentCard } from '@/components/public/AgentCard';
 import { LeadForm } from '@/components/public/LeadForm';
 import { createPublicClient } from '@/lib/supabase/public';
 
+export const revalidate = 60;
+
 export default async function AgentsPage() {
   const supabase = createPublicClient();
-  const { data: agents } = await supabase
+  const { data: agents, error } = await supabase
     .from('profiles')
     .select('id, name, agent_details!agent_details_profile_id_fkey(rating, coverage_areas, specialties)')
     .eq('role', 'agent')
     .eq('status', 'active');
+  if (error) console.error('Failed to load agents:', error);
 
   const list = (agents ?? []).map((a: any) => ({
     id: a.id,
