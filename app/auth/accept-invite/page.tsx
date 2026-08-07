@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 
+type Invite = { id: string; email: string; role: string; team_lead_id: string | null; status: string };
+
 export default function AcceptInvitePage() {
   return (
     <Suspense fallback={null}>
@@ -16,17 +18,21 @@ export default function AcceptInvitePage() {
 function AcceptInviteForm() {
   const token = useSearchParams().get('token');
   const router = useRouter();
-  const [invite, setInvite] = useState<{ id: string; email: string; role: string; team_lead_id: string | null; status: string } | null>(null);
+  // undefined = still loading, null = not found/errored, object = found
+  const [invite, setInvite] = useState<Invite | null | undefined>(undefined);
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const supabase = createClient();
 
   useEffect(() => {
-    if (!token) return;
-    supabase.from('invites').select('id, email, role, team_lead_id, status').eq('token', token).maybeSingle()
-      .then(({ data }) => setInvite(data));
+    if (!token) { setInvite(null); return; }
+    supabase.rpc('invite_by_token', { p_token: token }).maybeSingle()
+      .then(({ data, error }) => setInvite(error ? null : (data as Invite | null)));
   }, [token]);
 
+  if (invite === undefined) {
+    return <div className="flex min-h-screen items-center justify-center bg-ivory"><p className="text-navy">Loading…</p></div>;
+  }
   if (!token || invite === null) {
     return <div className="flex min-h-screen items-center justify-center bg-ivory"><p className="text-navy">This invite link is invalid or has expired.</p></div>;
   }
@@ -39,12 +45,12 @@ function AcceptInviteForm() {
     setError(null);
     const { data, error: signUpError } = await supabase.auth.signUp({ email: invite!.email, password });
     if (signUpError || !data.user) { setError(signUpError?.message ?? 'Could not create account.'); return; }
-    const { error: profileError } = await supabase.from('profiles').insert({ id: data.user.id, role: invite!.role, name: invite!.email, email: invite!.email, status: invite!.team_lead_id || invite!.role !== 'agent' ? 'active' : 'unassigned' });
-    if (profileError) { setError(profileError.message); return; }
-    const { error: agentDetailsError } = await supabase.from('agent_details').insert({ profile_id: data.user.id, team_lead_id: invite!.team_lead_id });
-    if (agentDetailsError) { setError(agentDetailsError.message); return; }
-    const { error: inviteError } = await supabase.from('invites').update({ status: 'accepted' }).eq('id', invite!.id);
-    if (inviteError) { setError(inviteError.message); return; }
+    const { error: acceptError } = await supabase.rpc('accept_invite', {
+      p_token: token,
+      p_profile_id: data.user.id,
+      p_name: invite!.email,
+    });
+    if (acceptError) { setError(acceptError.message); return; }
     router.push('/dashboard');
   }
 
