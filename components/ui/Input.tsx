@@ -1,0 +1,3 @@
+export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
+  return <input className="rounded-md border border-stone bg-ivory px-3.5 py-2.5 text-sm text-navy placeholder:text-slate" {...props} />;
+}
