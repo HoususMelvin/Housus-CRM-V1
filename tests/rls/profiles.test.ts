@@ -4,12 +4,18 @@ import { createClient } from '@supabase/supabase-js';
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 
+// profiles_select_public_active_agents (0019) lets an anon client read active agents'
+// profile rows; it must never see any other profile. This asserts the real invariant --
+// every row an anon client can see must be an active agent -- rather than assuming the
+// table has no matching rows, which only held by coincidence before 0019.
 describe('profiles RLS', () => {
-  it('rejects anonymous select', async () => {
+  it('only ever returns active-agent rows to an anonymous client', async () => {
     const client = createClient(url, anonKey);
     const { data, error } = await client.from('profiles').select('*');
-    // anon (unauthenticated) has no matching policy -> empty result, not an error
     expect(error).toBeNull();
-    expect(data).toEqual([]);
+    for (const row of data ?? []) {
+      expect(row.role).toBe('agent');
+      expect(row.status).toBe('active');
+    }
   });
 });
