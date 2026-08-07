@@ -23,8 +23,8 @@ describe('requests RLS - anon lead insert', () => {
   it('allows a valid anonymous lead insert with no client_id (the real lead-capture path)', async () => {
     const client = createClient(url, anonKey);
     const { error } = await client.from('requests').insert({
-      client_name: 'Jane Doe',
-      client_email: 'jane@example.com',
+      client_name: '(TEST - safe to delete) RLS anon lead',
+      client_email: 'rls-test@housus.invalid',
       transaction_type: 'buy',
     });
     expect(error).toBeNull();
