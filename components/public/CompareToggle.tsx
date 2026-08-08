@@ -1,39 +1,20 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-
-const STORAGE_KEY = 'housus-compare';
-
-function readSelected(): string[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    return JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '[]');
-  } catch {
-    return [];
-  }
-}
+import { readCompareSelection, toggleCompareSelection } from '@/lib/compare-storage';
 
 export function CompareToggle({ propertyId }: { propertyId: string }) {
   const [selected, setSelected] = useState<string[]>([]);
   const router = useRouter();
 
-  useEffect(() => setSelected(readSelected()), []);
-
-  function toggle() {
-    const current = readSelected();
-    const next = current.includes(propertyId)
-      ? current.filter((id) => id !== propertyId)
-      : [...current, propertyId].slice(-3);
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    setSelected(next);
-  }
+  useEffect(() => setSelected(readCompareSelection()), []);
 
   const isSelected = selected.includes(propertyId);
 
   return (
     <div className="flex items-center justify-between">
       <button
-        onClick={toggle}
+        onClick={() => setSelected(toggleCompareSelection(propertyId))}
         className={`rounded-md border px-4 py-2 text-sm font-medium ${isSelected ? 'border-navy bg-navy text-ivory' : 'border-stone text-navy'}`}
       >
         {isSelected ? '✓ Selected to compare' : 'Add to compare'}
