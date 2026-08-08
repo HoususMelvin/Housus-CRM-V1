@@ -35,18 +35,18 @@ export default async function ListingsPage({ searchParams }: { searchParams: Rec
         {(listings ?? []).length === 0 ? (
           <p className="py-12 text-center text-sm text-navy/40">No listings match your search right now.</p>
         ) : (
-          <div className="grid grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {(listings as PublicProperty[]).map((p) => <PropertyCard key={p.id} property={p} />)}
           </div>
         )}
       </div>
       <div className="px-12 py-14">
-        <div className="flex items-center justify-between gap-10 rounded-lg bg-cream p-10">
+        <div className="flex flex-col items-start gap-6 rounded-lg bg-cream p-10 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
           <div className="max-w-sm">
             <h2 className="font-serif text-2xl text-navy">Can&apos;t find what you&apos;re looking for?</h2>
             <p className="mt-2 text-sm text-navy/65">Let us know and we&apos;ll find it for you.</p>
           </div>
-          <div className="max-w-lg flex-1">
+          <div className="w-full max-w-lg flex-1">
             <LeadForm submitLabel="Notify me →" showMessage={false} />
           </div>
         </div>

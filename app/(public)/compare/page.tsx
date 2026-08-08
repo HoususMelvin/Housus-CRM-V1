@@ -31,14 +31,22 @@ export default async function ComparePage({ searchParams }: { searchParams: { id
         {properties.length === 0 ? (
           <p className="py-12 text-center text-sm text-navy/40">Select properties from a listing page to compare them here.</p>
         ) : (
-          <div className="grid" style={{ gridTemplateColumns: `180px repeat(${properties.length}, 1fr)` }}>
-            <div />
-            {properties.map((p) => (
-              <div key={p.id} className="mt-3.5 font-serif text-lg text-navy">{p.title}</div>
-            ))}
-            {ROWS.map((row) => (
-              <RowCells key={row.label} row={row} properties={properties} />
-            ))}
+          <div className="overflow-x-auto">
+            <div
+              className="grid"
+              style={{
+                gridTemplateColumns: `140px repeat(${properties.length}, minmax(160px, 1fr))`,
+                minWidth: `${140 + properties.length * 160}px`,
+              }}
+            >
+              <div />
+              {properties.map((p) => (
+                <div key={p.id} className="mt-3.5 font-serif text-lg text-navy">{p.title}</div>
+              ))}
+              {ROWS.map((row) => (
+                <RowCells key={row.label} row={row} properties={properties} />
+              ))}
+            </div>
           </div>
         )}
       </div>

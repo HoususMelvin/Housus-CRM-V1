@@ -29,14 +29,16 @@ export default async function HomePage() {
 
   return (
     <div className="font-sans">
-      <div className="relative h-[640px]">
-        <div className="absolute inset-0 bg-navy" />
-        <div className="absolute inset-0 bg-gradient-to-b from-navy/0 to-navy/75" />
-        <SiteHeader transparent />
-        <QuickInquiryBar />
-        <div className="absolute bottom-36 left-12 max-w-xl font-serif text-5xl leading-tight text-ivory">
-          Curated Homes.<br />Timeless Investments.
+      <div className="relative">
+        <div className="relative h-[420px] md:h-[640px]">
+          <div className="absolute inset-0 bg-navy" />
+          <div className="absolute inset-0 bg-gradient-to-b from-navy/0 to-navy/75" />
+          <SiteHeader transparent />
+          <div className="absolute bottom-10 left-6 right-6 max-w-xl font-serif text-4xl leading-tight text-ivory md:bottom-36 md:left-12 md:right-auto md:text-5xl">
+            Curated Homes.<br />Timeless Investments.
+          </div>
         </div>
+        <QuickInquiryBar />
       </div>
 
       <section className="px-12 pb-8 pt-20">
@@ -45,7 +47,7 @@ export default async function HomePage() {
           <Link href="/new-developments" className="text-sm text-navy">View all →</Link>
         </div>
         <div className="my-3 h-px bg-sand" />
-        <div className="flex gap-5">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {(newDevs as PublicProperty[] ?? []).map((p) => <PropertyCard key={p.id} property={p} />)}
         </div>
       </section>
@@ -56,7 +58,7 @@ export default async function HomePage() {
           <Link href="/listings" className="text-sm text-navy">View all →</Link>
         </div>
         <div className="my-3 h-px bg-sand" />
-        <div className="flex gap-5">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {(recentListings as PublicProperty[] ?? []).map((p) => <PropertyCard key={p.id} property={p} />)}
         </div>
       </section>

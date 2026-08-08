@@ -26,7 +26,7 @@ export default async function NewDevelopmentsPage() {
         {listings.length === 0 ? (
           <p className="py-12 text-center text-sm text-navy/40">No new developments listed right now.</p>
         ) : (
-          <div className="grid grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {listings.map((p) => <PropertyCard key={p.id} property={p} />)}
           </div>
         )}

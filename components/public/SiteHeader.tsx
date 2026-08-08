@@ -1,3 +1,5 @@
+'use client';
+import { useState } from 'react';
 import Link from 'next/link';
 
 const NAV = [
@@ -10,22 +12,42 @@ const NAV = [
 ];
 
 export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const textColor = transparent ? 'text-ivory' : 'text-navy';
+
   return (
     <header
       className={
         transparent
-          ? 'absolute top-0 left-0 right-0 z-10 flex items-center justify-between px-12 py-6'
-          : 'flex items-center justify-between border-b border-stone px-12 py-5'
+          ? 'absolute top-0 left-0 right-0 z-10 px-6 py-6 md:px-12'
+          : 'border-b border-stone px-6 py-5 md:px-12'
       }
     >
-      <Link href="/" className={`font-serif text-lg tracking-[0.32em] ${transparent ? 'text-ivory' : 'text-navy'}`}>
-        HOUSUS
-      </Link>
-      <nav className={`flex gap-7 text-sm ${transparent ? 'text-ivory' : 'text-navy'}`}>
-        {NAV.map((item) => (
-          <Link key={item.href} href={item.href}>{item.label}</Link>
-        ))}
-      </nav>
+      <div className="flex items-center justify-between">
+        <Link href="/" className={`font-serif text-lg tracking-[0.32em] ${textColor}`}>
+          HOUSUS
+        </Link>
+        <nav className={`hidden gap-7 text-sm md:flex ${textColor}`}>
+          {NAV.map((item) => (
+            <Link key={item.href} href={item.href}>{item.label}</Link>
+          ))}
+        </nav>
+        <button
+          onClick={() => setOpen((v) => !v)}
+          aria-label="Toggle menu"
+          aria-expanded={open}
+          className={`text-xl md:hidden ${textColor}`}
+        >
+          {open ? '✕' : '☰'}
+        </button>
+      </div>
+      {open && (
+        <nav className={`mt-4 flex flex-col gap-4 text-sm md:hidden ${textColor}`}>
+          {NAV.map((item) => (
+            <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>{item.label}</Link>
+          ))}
+        </nav>
+      )}
     </header>
   );
 }

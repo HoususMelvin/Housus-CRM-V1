@@ -14,8 +14,8 @@ export function ListingsFilterBar() {
   }
 
   return (
-    <div className="mb-9 flex items-center gap-3">
-      <div className="flex flex-1 items-center gap-2.5 rounded-md border border-stone py-2 pl-4">
+    <div className="mb-9 flex flex-wrap items-center gap-3">
+      <div className="flex w-full items-center gap-2.5 rounded-md border border-stone py-2 pl-4 sm:w-auto sm:flex-1">
         <input
           value={area}
           onChange={(e) => setArea(e.target.value)}
@@ -26,7 +26,7 @@ export function ListingsFilterBar() {
         <button onClick={search} className="flex h-8 w-8 items-center justify-center rounded-md bg-navy text-ivory">⚲</button>
       </div>
       <span className="whitespace-nowrap rounded-md border border-stone px-4 py-2.5 text-sm text-navy">Buy ▾</span>
-      <span className="whitespace-nowrap rounded-md border border-stone px-4.5 py-2.5 text-sm text-navy">New Development / Subsale ▾</span>
+      <span className="rounded-md border border-stone px-4.5 py-2.5 text-sm text-navy">New Development / Subsale ▾</span>
     </div>
   );
 }

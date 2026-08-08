@@ -30,17 +30,17 @@ export default async function AgentsPage() {
         <p className="mx-auto mt-3 max-w-xl text-sm text-navy/75">
           Local expertise, personal attention. Every Housus agent is vetted for market knowledge and client care.
         </p>
-        <div className="mx-auto mt-20 grid max-w-4xl grid-cols-3 gap-6 text-left">
+        <div className="mx-auto mt-20 grid max-w-4xl grid-cols-1 gap-6 text-left sm:grid-cols-2 lg:grid-cols-3">
           {list.map((a) => <AgentCard key={a.id} agent={a} />)}
         </div>
       </div>
       <div className="px-12 py-14">
-        <div className="flex items-center justify-between gap-10 rounded-lg bg-cream p-11">
+        <div className="flex flex-col items-start gap-6 rounded-lg bg-cream p-11 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
           <div className="max-w-sm">
             <h2 className="font-serif text-2xl text-navy">Ready to work with one of us?</h2>
             <p className="mt-2.5 text-sm text-navy/70">Tell us what you&apos;re looking for and we&apos;ll match you with the right agent.</p>
           </div>
-          <div className="max-w-lg flex-1">
+          <div className="w-full max-w-lg flex-1">
             <LeadForm submitLabel="Get in touch →" showMessage={false} />
           </div>
         </div>

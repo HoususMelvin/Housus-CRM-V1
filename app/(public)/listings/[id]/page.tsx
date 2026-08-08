@@ -37,11 +37,11 @@ export default async function ListingDetailPage({ params }: { params: { id: stri
         <div className="flex gap-3">
           {p.photos[0] && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.photos[0]} alt={p.title} className="h-[340px] w-[600px] rounded-md object-cover" />
+            <img src={p.photos[0]} alt={p.title} className="h-[340px] w-full max-w-[600px] rounded-md object-cover" />
           )}
         </div>
 
-        <div className="mt-7 flex gap-10">
+        <div className="mt-7 flex flex-col gap-10 md:flex-row">
           <div className="flex-[1.3]">
             <h1 className="font-serif text-3xl text-navy">{p.title}</h1>
             <div className="my-4 h-px bg-stone" />
