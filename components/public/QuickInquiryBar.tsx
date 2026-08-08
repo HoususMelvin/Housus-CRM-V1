@@ -40,6 +40,12 @@ export function QuickInquiryBar() {
         <input
           value={area}
           onChange={(e) => setArea(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              handleAreaSearch();
+            }
+          }}
           placeholder="Area, e.g. Mont Kiara"
           className="flex-1 text-sm text-navy placeholder:text-slate outline-none"
         />
