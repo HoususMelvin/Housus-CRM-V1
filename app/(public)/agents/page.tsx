@@ -14,7 +14,13 @@ export default async function AgentsPage() {
     .eq('status', 'active');
   if (error) console.error('Failed to load agents:', error);
 
-  const list = (agents ?? []).map((a: any) => ({
+  type AgentRow = {
+    id: string;
+    name: string;
+    agent_details: { rating: number | null; coverage_areas: string[] | null; specialties: string[] | null } | null;
+  };
+
+  const list = ((agents ?? []) as unknown as AgentRow[]).map((a) => ({
     id: a.id,
     name: a.name,
     rating: a.agent_details?.rating ?? 0,

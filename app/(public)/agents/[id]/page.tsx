@@ -23,7 +23,9 @@ export default async function AgentDetailPage({ params }: { params: { id: string
     .order('created_at', { ascending: false });
   if (reviewsError) console.error('Failed to load agent reviews:', reviewsError);
 
-  const details = (agent as any).agent_details;
+  const details = (
+    agent as unknown as { agent_details: { rating: number | null; coverage_areas: string[] | null; specialties: string[] | null } | null }
+  ).agent_details;
   const initials = agent.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2);
 
   return (
