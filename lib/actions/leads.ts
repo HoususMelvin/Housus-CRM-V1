@@ -14,6 +14,9 @@ export async function submitLead(formData: FormData): Promise<{ ok: true } | { o
   const propertyId = String(formData.get('propertyId') ?? '') || null;
   const transactionType = String(formData.get('transactionType') ?? 'buy');
   const message = String(formData.get('message') ?? '');
+  const preferredLocation = String(formData.get('preferredLocation') ?? '') || null;
+  const budgetRange = String(formData.get('budgetRange') ?? '') || null;
+  const squareFt = String(formData.get('squareFt') ?? '') || null;
 
   const supabase = createPublicClient();
   const { error } = await supabase.from('requests').insert({
@@ -23,6 +26,9 @@ export async function submitLead(formData: FormData): Promise<{ ok: true } | { o
     property_id: propertyId,
     transaction_type: transactionType,
     status: 'pending_assignment',
+    preferred_location: preferredLocation,
+    budget_range: budgetRange,
+    square_ft: squareFt,
   });
   if (error) return { ok: false, error: 'Something went wrong. Please try again.' };
   void message;
