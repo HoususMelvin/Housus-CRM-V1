@@ -9,7 +9,7 @@ export default async function AgentsPage() {
   const supabase = createPublicClient();
   const { data: agents, error } = await supabase
     .from('profiles')
-    .select('id, name, agent_details!agent_details_profile_id_fkey(rating, coverage_areas, specialties)')
+    .select('id, name, agent_details!agent_details_profile_id_fkey(rating, coverage_areas, specialties, quote, blurb)')
     .eq('role', 'agent')
     .eq('status', 'active');
   if (error) console.error('Failed to load agents:', error);
@@ -17,7 +17,7 @@ export default async function AgentsPage() {
   type AgentRow = {
     id: string;
     name: string;
-    agent_details: { rating: number | null; coverage_areas: string[] | null; specialties: string[] | null } | null;
+    agent_details: { rating: number | null; coverage_areas: string[] | null; specialties: string[] | null; quote: string | null; blurb: string | null } | null;
   };
 
   const list = ((agents ?? []) as unknown as AgentRow[]).map((a) => ({
@@ -26,6 +26,8 @@ export default async function AgentsPage() {
     rating: a.agent_details?.rating ?? 0,
     coverage_areas: a.agent_details?.coverage_areas ?? [],
     specialties: a.agent_details?.specialties ?? [],
+    quote: a.agent_details?.quote ?? null,
+    blurb: a.agent_details?.blurb ?? null,
   }));
 
   return (
@@ -47,7 +49,7 @@ export default async function AgentsPage() {
             <p className="mt-2.5 text-sm text-navy/70">Tell us what you&apos;re looking for and we&apos;ll match you with the right agent.</p>
           </div>
           <div className="w-full max-w-lg flex-1">
-            <LeadForm submitLabel="Get in touch →" showMessage={false} />
+            <LeadForm submitLabel="Get in touch →" showMessage={false} showPreferences />
           </div>
         </div>
       </div>

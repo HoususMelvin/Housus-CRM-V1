@@ -6,6 +6,8 @@ type AgentSummary = {
   rating: number;
   coverage_areas: string[];
   specialties: string[];
+  quote: string | null;
+  blurb: string | null;
 };
 
 export function AgentCard({ agent }: { agent: AgentSummary }) {
@@ -18,6 +20,8 @@ export function AgentCard({ agent }: { agent: AgentSummary }) {
       <div className="font-serif text-base font-semibold text-navy">{agent.name}</div>
       <div className="mt-0.5 text-xs font-medium text-navy/70">{agent.specialties.join(', ')}</div>
       <div className="mx-auto my-3.5 h-0.5 w-10 bg-sand" />
+      {agent.quote && <p className="mb-2.5 text-xs italic leading-relaxed text-navy/75">{agent.quote}</p>}
+      {agent.blurb && <p className="mb-2.5 text-xs leading-relaxed text-navy/65">{agent.blurb}</p>}
       <div className="text-xs leading-relaxed text-navy/65">{agent.coverage_areas.join(' · ')}</div>
     </Link>
   );
