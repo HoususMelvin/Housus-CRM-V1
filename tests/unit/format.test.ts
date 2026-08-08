@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatPrice, formatArea } from '../../lib/format';
+import { formatPrice, formatArea, formatRelativeTime } from '../../lib/format';
 
 describe('formatPrice', () => {
   it('formats a single price', () => {
@@ -16,5 +16,20 @@ describe('formatPrice', () => {
 describe('formatArea', () => {
   it('formats sqft with thousands separator', () => {
     expect(formatArea(2400)).toBe('2,400 sqft');
+  });
+});
+
+describe('formatRelativeTime', () => {
+  it('formats under an hour as "Just now"', () => {
+    expect(formatRelativeTime(new Date(Date.now() - 10 * 60_000).toISOString())).toBe('Just now');
+  });
+  it('formats hours ago', () => {
+    expect(formatRelativeTime(new Date(Date.now() - 2 * 3_600_000).toISOString())).toBe('2 hrs ago');
+  });
+  it('formats exactly one day ago as Yesterday', () => {
+    expect(formatRelativeTime(new Date(Date.now() - 30 * 3_600_000).toISOString())).toBe('Yesterday');
+  });
+  it('formats multiple days ago', () => {
+    expect(formatRelativeTime(new Date(Date.now() - 50 * 3_600_000).toISOString())).toBe('2 days ago');
   });
 });
