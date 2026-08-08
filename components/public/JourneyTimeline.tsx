@@ -9,7 +9,7 @@ const STAGES = [
 export function JourneyTimeline() {
   return (
     <div className="relative py-10">
-      <svg viewBox="0 0 1000 40" className="absolute left-0 top-[38px] hidden w-full sm:block" preserveAspectRatio="none">
+      <svg viewBox="0 0 1000 40" className="absolute left-0 top-[38px] hidden h-10 w-full sm:block" preserveAspectRatio="none">
         <line x1="50" y1="20" x2="950" y2="20" stroke="#D9D7D2" strokeWidth={2} />
         <line
           x1="50" y1="20" x2="950" y2="20" stroke="#D8C6A6" strokeWidth={2}

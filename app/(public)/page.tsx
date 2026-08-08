@@ -59,7 +59,7 @@ export default async function HomePage() {
       <section className="px-12 py-6">
         <div className="flex items-baseline justify-between">
           <h2 className="font-serif text-2xl text-navy">Customer Feedbacks</h2>
-          <Link href="/market-insights" className="text-sm text-navy">Read more →</Link>
+          <Link href="/agents" className="text-sm text-navy">Read more →</Link>
         </div>
         <div className="my-3 h-px bg-sand" />
         {(testimonials ?? []).length === 0 ? (
@@ -106,7 +106,6 @@ export default async function HomePage() {
       <section className="px-12 py-10 text-center">
         <div className="mx-auto mb-7 h-px w-32 bg-sand" />
         <p className="font-serif text-xl text-navy">&quot;Curated. Trusted. Timeless. Personal. Elevated.&quot;</p>
-        <p className="mt-2.5 text-sm text-navy/60">One line on Housus&apos; approach to real estate.</p>
         <Link href="/about" className="mx-auto mt-4 block w-fit rounded-md border border-navy px-5 py-2.5 text-sm font-medium text-navy">
           Learn more about us
         </Link>

@@ -54,12 +54,16 @@ export function filterRelevantItems<T extends { title: string }>(items: T[], key
 export async function fetchInsights(): Promise<InsightItem[]> {
   const results = await Promise.allSettled(
     FEEDS.map(async ({ url, source }) => {
-      const res = await fetch(url, { next: { revalidate: 1800 } });
+      const res = await fetch(url, { next: { revalidate: 1800 }, signal: AbortSignal.timeout(5000) });
       if (!res.ok) throw new Error(`Feed ${source} returned ${res.status}`);
       const xml = await res.text();
       return parseFeedXml(xml, source);
     })
   );
+
+  results.forEach((r, i) => {
+    if (r.status === 'rejected') console.error(`Feed ${FEEDS[i].source} failed:`, r.reason);
+  });
 
   const items = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
   const relevant = filterRelevantItems(items, INSIGHT_KEYWORDS);
