@@ -33,6 +33,15 @@ export function ListingsFilterBar() {
     updateParams({ area: area || undefined });
   }
 
+  const currentMinPrice = searchParams.get('minPrice');
+  const currentMaxPrice = searchParams.get('maxPrice');
+  const priceIndex = PRICE_BANDS.findIndex(
+    (b) => (b.min?.toString() ?? '') === (currentMinPrice ?? '') && (b.max?.toString() ?? '') === (currentMaxPrice ?? '')
+  );
+
+  const currentMinBeds = searchParams.get('minBeds');
+  const bedsIndex = BED_BANDS.findIndex((b) => (b.min?.toString() ?? '') === (currentMinBeds ?? ''));
+
   return (
     <div className="mb-9 flex flex-wrap items-center gap-3">
       <div className="flex w-full items-center gap-2.5 rounded-md border border-stone py-2 pl-4 sm:w-auto sm:flex-1">
@@ -55,7 +64,7 @@ export function ListingsFilterBar() {
         <option value="new_development">New Development</option>
       </select>
       <select
-        defaultValue=""
+        defaultValue={priceIndex >= 0 ? priceIndex : 0}
         onChange={(e) => {
           const band = PRICE_BANDS[Number(e.target.value)];
           updateParams({ minPrice: band?.min?.toString(), maxPrice: band?.max?.toString() });
@@ -65,7 +74,7 @@ export function ListingsFilterBar() {
         {PRICE_BANDS.map((b, i) => <option key={b.label} value={i}>{b.label}</option>)}
       </select>
       <select
-        defaultValue=""
+        defaultValue={bedsIndex >= 0 ? bedsIndex : 0}
         onChange={(e) => {
           const band = BED_BANDS[Number(e.target.value)];
           updateParams({ minBeds: band?.min?.toString() });
