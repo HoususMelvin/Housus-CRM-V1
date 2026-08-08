@@ -14,6 +14,7 @@ export default async function HomePage() {
     .from('properties')
     .select(PROPERTY_FIELDS)
     .eq('verification_status', 'verified')
+    .eq('status', 'available')
     .order('created_at', { ascending: false })
     .limit(3);
   if (recentListingsError) console.error('Failed to load recent listings:', recentListingsError);
@@ -21,6 +22,7 @@ export default async function HomePage() {
     .from('properties')
     .select(PROPERTY_FIELDS)
     .eq('verification_status', 'verified')
+    .eq('status', 'available')
     .eq('listing_category', 'new_development')
     .limit(3);
   if (newDevsError) console.error('Failed to load new developments:', newDevsError);

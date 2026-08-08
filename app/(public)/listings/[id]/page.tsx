@@ -6,9 +6,11 @@ import { createPublicClient } from '@/lib/supabase/public';
 import { formatPrice, formatArea } from '@/lib/format';
 import { PROPERTY_FIELDS, type PublicProperty } from '@/lib/listings';
 
+export const revalidate = 60;
+
 export default async function ListingDetailPage({ params }: { params: { id: string } }) {
   const supabase = createPublicClient();
-  const { data: property, error: propertyError } = await supabase.from('properties').select(PROPERTY_FIELDS).eq('id', params.id).eq('verification_status', 'verified').maybeSingle();
+  const { data: property, error: propertyError } = await supabase.from('properties').select(PROPERTY_FIELDS).eq('id', params.id).eq('verification_status', 'verified').eq('status', 'available').maybeSingle();
   if (propertyError) console.error('Failed to load property:', propertyError);
   if (!property) notFound();
   const p = property as PublicProperty;

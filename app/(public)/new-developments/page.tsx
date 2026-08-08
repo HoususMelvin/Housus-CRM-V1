@@ -11,6 +11,7 @@ export default async function NewDevelopmentsPage() {
     .from('properties')
     .select(PROPERTY_FIELDS)
     .eq('verification_status', 'verified')
+    .eq('status', 'available')
     .eq('listing_category', 'new_development')
     .order('is_featured', { ascending: false });
   if (error) console.error('Failed to load new developments:', error);

@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation';
 import { SiteHeader } from '@/components/public/SiteHeader';
 import { createPublicClient } from '@/lib/supabase/public';
 
+export const revalidate = 60;
+
 export default async function AgentDetailPage({ params }: { params: { id: string } }) {
   const supabase = createPublicClient();
   const { data: agent, error: agentError } = await supabase

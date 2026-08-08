@@ -8,7 +8,7 @@ import { parseListingFilters, PROPERTY_FIELDS, type PublicProperty } from '@/lib
 export default async function ListingsPage({ searchParams }: { searchParams: Record<string, string> }) {
   const filters = parseListingFilters(new URLSearchParams(searchParams));
   const supabase = createPublicClient();
-  let query = supabase.from('properties').select(PROPERTY_FIELDS).eq('verification_status', 'verified');
+  let query = supabase.from('properties').select(PROPERTY_FIELDS).eq('verification_status', 'verified').eq('status', 'available');
   if (filters.area) query = query.ilike('area', `%${filters.area}%`);
   if (filters.category) query = query.eq('listing_category', filters.category);
   if (filters.minPrice) query = query.gte('price', filters.minPrice);
