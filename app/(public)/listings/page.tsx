@@ -47,7 +47,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Rec
             <p className="mt-2 text-sm text-navy/65">Let us know and we&apos;ll find it for you.</p>
           </div>
           <div className="w-full max-w-lg flex-1">
-            <LeadForm submitLabel="Notify me →" showMessage={false} />
+            <LeadForm submitLabel="Notify me →" showMessage={false} showPreferences />
           </div>
         </div>
       </div>

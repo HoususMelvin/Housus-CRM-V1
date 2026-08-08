@@ -2,15 +2,35 @@
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
+const PRICE_BANDS = [
+  { label: 'Any Price', min: undefined, max: undefined },
+  { label: 'Under RM 1 mil', min: undefined, max: 1_000_000 },
+  { label: 'RM 1–3 mil', min: 1_000_000, max: 3_000_000 },
+  { label: 'RM 3 mil+', min: 3_000_000, max: undefined },
+];
+
+const BED_BANDS = [
+  { label: '0+ Beds', min: undefined },
+  { label: '2+ Beds', min: 2 },
+  { label: '3+ Beds', min: 3 },
+  { label: '4+ Beds', min: 4 },
+];
+
 export function ListingsFilterBar() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [area, setArea] = useState(searchParams.get('area') ?? '');
 
-  function search() {
+  function updateParams(next: Record<string, string | undefined>) {
     const params = new URLSearchParams(searchParams.toString());
-    if (area) params.set('area', area); else params.delete('area');
+    for (const [key, value] of Object.entries(next)) {
+      if (value) params.set(key, value); else params.delete(key);
+    }
     router.push(`/listings?${params.toString()}`);
+  }
+
+  function search() {
+    updateParams({ area: area || undefined });
   }
 
   return (
@@ -25,8 +45,35 @@ export function ListingsFilterBar() {
         />
         <button onClick={search} className="flex h-8 w-8 items-center justify-center rounded-md bg-navy text-ivory">⚲</button>
       </div>
-      <span className="whitespace-nowrap rounded-md border border-stone px-4 py-2.5 text-sm text-navy">Buy ▾</span>
-      <span className="rounded-md border border-stone px-4.5 py-2.5 text-sm text-navy">New Development / Subsale ▾</span>
+      <select
+        defaultValue={searchParams.get('category') ?? ''}
+        onChange={(e) => updateParams({ category: e.target.value || undefined })}
+        className="rounded-md border border-stone px-4 py-2.5 text-sm text-navy"
+      >
+        <option value="">Buy ▾</option>
+        <option value="resale">Resale</option>
+        <option value="new_development">New Development</option>
+      </select>
+      <select
+        defaultValue=""
+        onChange={(e) => {
+          const band = PRICE_BANDS[Number(e.target.value)];
+          updateParams({ minPrice: band?.min?.toString(), maxPrice: band?.max?.toString() });
+        }}
+        className="rounded-md border border-stone px-4 py-2.5 text-sm text-navy"
+      >
+        {PRICE_BANDS.map((b, i) => <option key={b.label} value={i}>{b.label}</option>)}
+      </select>
+      <select
+        defaultValue=""
+        onChange={(e) => {
+          const band = BED_BANDS[Number(e.target.value)];
+          updateParams({ minBeds: band?.min?.toString() });
+        }}
+        className="rounded-md border border-stone px-4 py-2.5 text-sm text-navy"
+      >
+        {BED_BANDS.map((b, i) => <option key={b.label} value={i}>{b.label}</option>)}
+      </select>
     </div>
   );
 }
