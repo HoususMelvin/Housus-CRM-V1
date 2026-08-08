@@ -2,22 +2,16 @@ import Link from 'next/link';
 import { SiteHeader } from '@/components/public/SiteHeader';
 import { PropertyCard } from '@/components/public/PropertyCard';
 import { QuickInquiryBar } from '@/components/public/QuickInquiryBar';
-import { ARTICLES } from '@/lib/market-insights-data';
+import { fetchInsights } from '@/lib/market-insights';
 import { createPublicClient } from '@/lib/supabase/public';
 import { PROPERTY_FIELDS, type PublicProperty } from '@/lib/listings';
 
 export const revalidate = 60;
 
+type Testimonial = { id: string; client_name: string; client_area: string | null; stars: number; comment: string | null };
+
 export default async function HomePage() {
   const supabase = createPublicClient();
-  const { data: recentListings, error: recentListingsError } = await supabase
-    .from('properties')
-    .select(PROPERTY_FIELDS)
-    .eq('verification_status', 'verified')
-    .eq('status', 'available')
-    .order('created_at', { ascending: false })
-    .limit(3);
-  if (recentListingsError) console.error('Failed to load recent listings:', recentListingsError);
   const { data: newDevs, error: newDevsError } = await supabase
     .from('properties')
     .select(PROPERTY_FIELDS)
@@ -26,6 +20,16 @@ export default async function HomePage() {
     .eq('listing_category', 'new_development')
     .limit(3);
   if (newDevsError) console.error('Failed to load new developments:', newDevsError);
+
+  const { data: testimonials, error: testimonialsError } = await supabase
+    .from('agent_reviews')
+    .select('id, client_name, client_area, stars, comment')
+    .eq('is_published', true)
+    .order('created_at', { ascending: false })
+    .limit(3);
+  if (testimonialsError) console.error('Failed to load testimonials:', testimonialsError);
+
+  const insights = (await fetchInsights()).slice(0, 4);
 
   return (
     <div className="font-sans">
@@ -54,26 +58,46 @@ export default async function HomePage() {
 
       <section className="px-12 py-6">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-serif text-2xl text-navy">Recently Listed</h2>
-          <Link href="/listings" className="text-sm text-navy">View all →</Link>
+          <h2 className="font-serif text-2xl text-navy">Customer Feedbacks</h2>
+          <Link href="/market-insights" className="text-sm text-navy">Read more →</Link>
         </div>
         <div className="my-3 h-px bg-sand" />
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {(recentListings as PublicProperty[] ?? []).map((p) => <PropertyCard key={p.id} property={p} />)}
-        </div>
+        {(testimonials ?? []).length === 0 ? (
+          <p className="py-8 text-center text-sm text-navy/40">New to Housus — check back soon for client feedback.</p>
+        ) : (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+            {(testimonials as Testimonial[]).map((t) => (
+              <div key={t.id} className="flex flex-col gap-2.5 rounded-md border border-stone p-5">
+                <div className="text-sand">{'★'.repeat(Math.round(t.stars))}</div>
+                {t.comment && <p className="font-serif text-sm text-navy">&quot;{t.comment}&quot;</p>}
+                <div className="flex items-center gap-1.5 text-xs text-navy/60">
+                  <span>— {t.client_name}{t.client_area ? `, ${t.client_area}` : ''}</span>
+                  <span title="Verified client" className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-navy">
+                    <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#F8F6F2" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="px-12 py-6">
-        <div className="flex items-baseline justify-between">
-          <h2 className="font-serif text-2xl text-navy">Market Insights</h2>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <h2 className="font-serif text-2xl text-navy">Market Insights</h2>
+            <span className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wide text-brick">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brick" />Live feed
+            </span>
+          </div>
           <Link href="/market-insights" className="text-sm text-navy">Read more →</Link>
         </div>
         <div className="my-3 h-px bg-sand" />
         <div className="flex flex-col">
-          {ARTICLES.map((a) => (
-            <div key={a.id} className="flex items-baseline justify-between gap-6 border-b border-stone py-4">
+          {insights.map((a) => (
+            <div key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-stone py-4">
               <div className="font-serif text-base text-navy">{a.title}</div>
-              <span className="whitespace-nowrap text-xs text-navy/50">{a.source} · {a.time}</span>
+              <span className="whitespace-nowrap text-xs text-navy/50">{a.source}</span>
             </div>
           ))}
         </div>
@@ -82,6 +106,7 @@ export default async function HomePage() {
       <section className="px-12 py-10 text-center">
         <div className="mx-auto mb-7 h-px w-32 bg-sand" />
         <p className="font-serif text-xl text-navy">&quot;Curated. Trusted. Timeless. Personal. Elevated.&quot;</p>
+        <p className="mt-2.5 text-sm text-navy/60">One line on Housus&apos; approach to real estate.</p>
         <Link href="/about" className="mx-auto mt-4 block w-fit rounded-md border border-navy px-5 py-2.5 text-sm font-medium text-navy">
           Learn more about us
         </Link>
