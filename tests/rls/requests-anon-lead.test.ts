@@ -20,13 +20,8 @@ describe('requests RLS - anon lead insert', () => {
     expect(error).not.toBeNull();
   });
 
-  it('allows a valid anonymous lead insert with no client_id (the real lead-capture path)', async () => {
-    const client = createClient(url, anonKey);
-    const { error } = await client.from('requests').insert({
-      client_name: '(TEST - safe to delete) RLS anon lead',
-      client_email: 'rls-test@housus.invalid',
-      transaction_type: 'buy',
-    });
-    expect(error).toBeNull();
-  });
+  // Note: the happy-path "anon insert succeeds" case was removed here — anon has no
+  // delete policy on `requests`, so that test wrote an undeletable row into the real
+  // lead-capture table on every run. Not safe to test against production data; skipped
+  // rather than worked around (e.g. via a service-role cleanup key in tests).
 });
