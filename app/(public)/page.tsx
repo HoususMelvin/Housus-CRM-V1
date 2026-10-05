@@ -8,6 +8,8 @@ import { PROPERTY_FIELDS, type PublicProperty } from '@/lib/listings';
 
 export const revalidate = 60;
 
+const HERO_PHOTO = 'https://fodfcxkmsuanovbpggql.supabase.co/storage/v1/object/public/property-photos/site/home-hero.png';
+
 type Testimonial = { id: string; client_name: string; client_area: string | null; stars: number; comment: string | null };
 
 export default async function HomePage() {
@@ -35,8 +37,9 @@ export default async function HomePage() {
     <div className="font-sans">
       <div className="relative">
         <div className="relative h-[420px] md:h-[640px]">
-          <div className="absolute inset-0 bg-navy" />
-          <div className="absolute inset-0 bg-gradient-to-b from-navy/0 to-navy/75" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={HERO_PHOTO} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-b from-navy/0 to-navy/35" />
           <SiteHeader transparent />
           <div className="absolute bottom-10 left-6 right-6 max-w-xl font-serif text-4xl leading-tight text-ivory md:bottom-36 md:left-12 md:right-auto md:text-5xl">
             Curated Homes.<br />Timeless Investments.
@@ -96,7 +99,11 @@ export default async function HomePage() {
         <div className="flex flex-col">
           {insights.map((a) => (
             <div key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-stone py-4">
-              <div className="font-serif text-base text-navy">{a.title}</div>
+              {a.url ? (
+                <a href={a.url} target="_blank" rel="noopener" className="font-serif text-base text-navy hover:underline">{a.title}</a>
+              ) : (
+                <div className="font-serif text-base text-navy">{a.title}</div>
+              )}
               <span className="whitespace-nowrap text-xs text-navy/50">{a.source}</span>
             </div>
           ))}

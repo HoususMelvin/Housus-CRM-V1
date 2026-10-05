@@ -7,7 +7,7 @@ const config: Config = {
       colors: {
         navy: '#1E2C52',
         ivory: '#F8F6F2',
-        sand: '#D8C6A6',
+        sand: '#C9B28A',
         stone: '#D9D7D2',
         slate: '#8B99AE',
         brick: '#B5484B',
@@ -15,8 +15,8 @@ const config: Config = {
         cream: '#EFEBE3',
       },
       fontFamily: {
-        serif: ['var(--font-lora)'],
-        sans: ['var(--font-jost)'],
+        serif: ['var(--font-canela)'],
+        sans: ['var(--font-avenir)'],
       },
     },
   },

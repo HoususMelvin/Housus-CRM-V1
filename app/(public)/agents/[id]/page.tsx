@@ -8,7 +8,7 @@ export default async function AgentDetailPage({ params }: { params: { id: string
   const supabase = createPublicClient();
   const { data: agent, error: agentError } = await supabase
     .from('profiles')
-    .select('id, name, bio, years_active, agent_details!agent_details_profile_id_fkey(rating, coverage_areas, specialties)')
+    .select('id, name, bio, years_active, agent_details!agent_details_profile_id_fkey(rating, coverage_areas, specialties, photo_url)')
     .eq('id', params.id)
     .eq('role', 'agent')
     .maybeSingle();
@@ -24,7 +24,7 @@ export default async function AgentDetailPage({ params }: { params: { id: string
   if (reviewsError) console.error('Failed to load agent reviews:', reviewsError);
 
   const details = (
-    agent as unknown as { agent_details: { rating: number | null; coverage_areas: string[] | null; specialties: string[] | null } | null }
+    agent as unknown as { agent_details: { rating: number | null; coverage_areas: string[] | null; specialties: string[] | null; photo_url: string | null } | null }
   ).agent_details;
   const initials = agent.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2);
 
@@ -32,7 +32,12 @@ export default async function AgentDetailPage({ params }: { params: { id: string
     <div className="font-sans">
       <SiteHeader />
       <div className="px-12 py-12 text-center">
-        <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-navy font-serif text-3xl text-ivory">{initials}</div>
+        {details?.photo_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={details.photo_url} alt={agent.name} className="mx-auto h-24 w-24 rounded-full object-cover object-top" />
+        ) : (
+          <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-navy font-serif text-3xl text-ivory">{initials}</div>
+        )}
         <h1 className="mt-4 font-serif text-3xl text-navy">{agent.name}</h1>
         <p className="mt-1 text-sm text-navy/60">
           {details?.rating ? `★ ${details.rating.toFixed(1)}` : ''}

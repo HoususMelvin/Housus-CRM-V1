@@ -3,9 +3,9 @@ import { LeadForm } from '@/components/public/LeadForm';
 import { JourneyTimeline } from '@/components/public/JourneyTimeline';
 
 const ESSENCE = [
-  { n: '01', label: 'Vision', headline: 'To be the name you trust with your most important property decisions.' },
-  { n: '02', label: 'Mission', headline: 'To make buying, selling, or renting a home feel simple and stress-free.' },
-  { n: '03', label: 'Values', headline: 'Honesty, care, and a personal touch, together with you.' },
+  { n: '01', label: 'Vision', headline: 'To be the name you trust with your most important property decisions.', caption: 'The kind of trust you keep coming back for.' },
+  { n: '02', label: 'Mission', headline: 'To make buying, selling, or renting a home feel simple and stress-free.', caption: 'Clear guidance, every step of the way.' },
+  { n: '03', label: 'Values', headline: 'Honesty, care, and a personal touch, together with you.', caption: "The way we'd want to be treated ourselves." },
 ];
 
 const HERO_PHOTO = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80';
@@ -25,7 +25,7 @@ export default function AboutPage() {
 
       <div className="flex flex-col gap-8 px-12 py-14 md:flex-row md:items-center">
         <div className="flex-1">
-          <p className="font-serif text-2xl italic text-navy">
+          <p className="font-serif text-2xl italic text-[#C1652E]">
             &quot;Buying or selling a home deserves the same care and discretion as any major life decision.&quot;
           </p>
           <p className="mt-5 max-w-2xl text-sm leading-relaxed text-navy/75">
@@ -44,9 +44,10 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
           {ESSENCE.map((e) => (
             <div key={e.n} className="rounded-lg bg-cream p-9">
-              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-full bg-navy font-serif text-ivory">{e.n}</div>
-              <div className="text-xs font-medium uppercase tracking-widest text-navy/60">{e.label}</div>
+              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-full bg-[#E8804A] font-serif text-ivory">{e.n}</div>
+              <div className="text-xs font-medium uppercase tracking-widest text-[#C1652E]">{e.label}</div>
               <p className="mt-2.5 font-serif text-lg leading-snug text-navy">{e.headline}</p>
+              <p className="mt-3 text-xs leading-relaxed text-navy/55">{e.caption}</p>
             </div>
           ))}
         </div>

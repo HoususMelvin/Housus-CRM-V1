@@ -5,6 +5,8 @@ import { LeadForm } from '@/components/public/LeadForm';
 import { createPublicClient } from '@/lib/supabase/public';
 import { parseListingFilters, PROPERTY_FIELDS, type PublicProperty } from '@/lib/listings';
 
+export const revalidate = 60;
+
 export default async function ListingsPage({ searchParams }: { searchParams: Record<string, string> }) {
   const filters = parseListingFilters(new URLSearchParams(searchParams));
   const supabase = createPublicClient();

@@ -5,7 +5,7 @@ import { fetchInsights } from '@/lib/market-insights';
 export const revalidate = 1800;
 
 export default async function MarketInsightsPage() {
-  const items = (await fetchInsights()).slice(0, 15);
+  const items = (await fetchInsights()).slice(0, 10);
 
   return (
     <div className="font-sans">

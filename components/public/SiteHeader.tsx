@@ -29,7 +29,13 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
         </Link>
         <nav className={`hidden gap-7 text-sm md:flex ${textColor}`}>
           {NAV.map((item) => (
-            <Link key={item.href} href={item.href}>{item.label}</Link>
+            <Link
+              key={item.href}
+              href={item.href}
+              className="relative inline-block pb-1 transition-transform duration-300 ease-out hover:-translate-y-0.5 after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-sand after:transition-all after:duration-300 hover:after:w-full"
+            >
+              {item.label}
+            </Link>
           ))}
         </nav>
         <button

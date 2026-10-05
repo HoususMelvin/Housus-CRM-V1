@@ -16,8 +16,14 @@ export function PropertyCard({ property }: { property: PublicProperty }) {
         {badge.text}
       </span>
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/90 to-transparent p-4 pt-9">
-        <div className="font-medium text-ivory">{formatPrice(property.price, property.price_max)}</div>
-        <div className="text-xs text-ivory/80">{property.area}{property.size ? ` · ${formatArea(property.size)}` : ''}</div>
+        <div className="font-serif text-lg text-ivory">{property.title}</div>
+        {property.listing_category === 'new_development' ? (
+          <div className="mt-0.5 text-xs text-ivory/80">{property.area}{property.completion_stage ? ` · ${property.completion_stage}` : ''}</div>
+        ) : (
+          <div className="mt-0.5 text-xs text-ivory/80">
+            {formatPrice(property.price, property.price_max)} · {property.area}{property.size ? ` · ${formatArea(property.size)}` : ''}
+          </div>
+        )}
       </div>
     </Link>
   );

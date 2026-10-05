@@ -12,7 +12,8 @@ export async function submitLead(formData: FormData): Promise<{ ok: true } | { o
   if (!validation.ok) return validation;
 
   const propertyId = String(formData.get('propertyId') ?? '') || null;
-  const transactionType = String(formData.get('transactionType') ?? 'buy');
+  const rawTransactionType = String(formData.get('transactionType') ?? 'buy');
+  const transactionType = rawTransactionType === 'rent' ? 'rental' : rawTransactionType;
   const message = String(formData.get('message') ?? '');
   const preferredLocation = String(formData.get('preferredLocation') ?? '') || null;
   const budgetRange = String(formData.get('budgetRange') ?? '') || null;
@@ -29,8 +30,8 @@ export async function submitLead(formData: FormData): Promise<{ ok: true } | { o
     preferred_location: preferredLocation,
     budget_range: budgetRange,
     square_ft: squareFt,
+    message: message.trim() || null,
   });
   if (error) return { ok: false, error: 'Something went wrong. Please try again.' };
-  void message;
   return { ok: true };
 }

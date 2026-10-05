@@ -6,9 +6,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const profile = await requireRole(['agent', 'team_lead']);
   const navItems = getNavItems(profile.role);
   return (
-    <div className="flex min-h-screen">
+    <div className="min-h-screen md:flex">
       <Sidebar navItems={navItems} profile={profile} />
-      <main className="flex-1 bg-ivory p-8">{children}</main>
+      <main className="flex-1 bg-ivory p-4 md:p-8">{children}</main>
     </div>
   );
 }

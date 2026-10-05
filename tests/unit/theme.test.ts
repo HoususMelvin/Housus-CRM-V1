@@ -6,7 +6,7 @@ describe('brand theme tokens', () => {
     const colors = (config.theme?.extend?.colors ?? {}) as Record<string, string>;
     expect(colors.navy).toBe('#1E2C52');
     expect(colors.ivory).toBe('#F8F6F2');
-    expect(colors.sand).toBe('#D8C6A6');
+    expect(colors.sand).toBe('#C9B28A');
     expect(colors.stone).toBe('#D9D7D2');
     expect(colors.slate).toBe('#8B99AE');
     expect(colors.brick).toBe('#B5484B');

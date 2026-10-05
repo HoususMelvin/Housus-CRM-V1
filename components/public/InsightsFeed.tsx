@@ -11,7 +11,7 @@ const RANGES: { label: string; hours: number }[] = [
 ];
 
 export function InsightsFeed({ items }: { items: InsightItem[] }) {
-  const [rangeHours, setRangeHours] = useState(Infinity);
+  const [rangeHours, setRangeHours] = useState(24);
   const now = Date.now();
   const filtered = items.filter((item) => {
     if (rangeHours === Infinity) return true;
@@ -43,13 +43,13 @@ export function InsightsFeed({ items }: { items: InsightItem[] }) {
                 {a.featured && (
                   <span className="rounded bg-sand px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-navy">Featured</span>
                 )}
-                <div className="font-serif text-base text-navy">{a.title}</div>
+                {a.url ? (
+                  <a href={a.url} target="_blank" rel="noopener" className="font-serif text-base text-navy hover:underline">{a.title}</a>
+                ) : (
+                  <div className="font-serif text-base text-navy">{a.title}</div>
+                )}
               </div>
-              {a.url ? (
-                <a href={a.url} target="_blank" rel="noopener" className="whitespace-nowrap text-xs text-navy/50">{a.source} · {formatRelativeTime(a.publishedAt)}</a>
-              ) : (
-                <span className="whitespace-nowrap text-xs text-navy/50">{a.source} · {formatRelativeTime(a.publishedAt)}</span>
-              )}
+              <span className="whitespace-nowrap text-xs text-navy/50">{a.source} · {formatRelativeTime(a.publishedAt)}</span>
             </div>
           ))
         )}

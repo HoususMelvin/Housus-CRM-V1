@@ -1,6 +1,14 @@
 export type ListingCategory = 'resale' | 'new_development';
 
-export type UnitType = { type: string; size: number; price: number };
+export type UnitType = {
+  type: string;
+  layout: string | null;
+  size: number;
+  units: number | null;
+  bedBath: string | null;
+  parking: string | null;
+  price: number | null;
+};
 
 // Explicit column list matching the anon column grant in
 // supabase/migrations/0021_restrict_public_columns.sql and 0024_public_site_fidelity.sql.

@@ -10,7 +10,7 @@ import { PROPERTY_FIELDS, getListingBadge, type PublicProperty, type UnitType } 
 
 export const revalidate = 60;
 
-type AgentSummary = { id: string; name: string; response_time_avg: number | null };
+type AgentSummary = { id: string; name: string; response_time_avg: number | null; photo_url: string | null };
 
 export default async function ListingDetailPage({ params }: { params: { id: string } }) {
   const supabase = createPublicClient();
@@ -27,37 +27,50 @@ export default async function ListingDetailPage({ params }: { params: { id: stri
     if (primary) {
       const { data: primaryDetails, error: primaryDetailsError } = await supabase
         .from('agent_details')
-        .select('response_time_avg, coverage_areas')
+        .select('response_time_avg, coverage_areas, photo_url')
         .eq('profile_id', p.listed_by_agent_id)
         .maybeSingle();
       if (primaryDetailsError) console.error('Failed to load agent details:', primaryDetailsError);
-      agents.push({ id: primary.id, name: primary.name, response_time_avg: primaryDetails?.response_time_avg ?? null });
+      agents.push({ id: primary.id, name: primary.name, response_time_avg: primaryDetails?.response_time_avg ?? null, photo_url: primaryDetails?.photo_url ?? null });
 
       const firstArea = primaryDetails?.coverage_areas?.[0];
       if (firstArea) {
         const { data: similar, error: similarError } = await supabase
           .from('agent_details')
-          .select('response_time_avg, profiles!agent_details_profile_id_fkey(id, name)')
+          .select('response_time_avg, photo_url, profiles!agent_details_profile_id_fkey(id, name)')
           .contains('coverage_areas', [firstArea])
           .neq('profile_id', p.listed_by_agent_id)
           .limit(1);
         if (similarError) console.error('Failed to load similar agent:', similarError);
-        const other = (similar ?? [])[0] as unknown as { response_time_avg: number | null; profiles: { id: string; name: string } | null } | undefined;
+        const other = (similar ?? [])[0] as unknown as { response_time_avg: number | null; photo_url: string | null; profiles: { id: string; name: string } | null } | undefined;
         if (other?.profiles) {
-          agents.push({ id: other.profiles.id, name: other.profiles.name, response_time_avg: other.response_time_avg ?? null });
+          agents.push({ id: other.profiles.id, name: other.profiles.name, response_time_avg: other.response_time_avg ?? null, photo_url: other.photo_url ?? null });
         }
       }
     }
   }
 
-  const { data: similarData, error: similarPropsError } = await supabase
+  let similarQuery = supabase
     .from('properties')
     .select(PROPERTY_FIELDS)
     .eq('verification_status', 'verified')
     .eq('status', 'available')
-    .eq('area', p.area)
     .neq('id', p.id)
     .limit(3);
+  // Prefer listings in the same area; fall back to the same category
+  // (new development vs resale) when nothing else shares the area, so the
+  // section isn't empty just because inventory is thin in one area.
+  const { count: sameAreaCount } = await supabase
+    .from('properties')
+    .select('id', { count: 'exact', head: true })
+    .eq('verification_status', 'verified')
+    .eq('status', 'available')
+    .eq('area', p.area)
+    .neq('id', p.id);
+  similarQuery = sameAreaCount && sameAreaCount > 0
+    ? similarQuery.eq('area', p.area)
+    : similarQuery.eq('listing_category', p.listing_category);
+  const { data: similarData, error: similarPropsError } = await similarQuery;
   if (similarPropsError) console.error('Failed to load similar properties:', similarPropsError);
   const similarProperties = (similarData ?? []) as PublicProperty[];
 
@@ -81,7 +94,8 @@ export default async function ListingDetailPage({ params }: { params: { id: stri
               {p.bedrooms !== null && <Field label="Bedrooms" value={String(p.bedrooms)} />}
               {p.bathrooms !== null && <Field label="Bathrooms" value={String(p.bathrooms)} />}
               {p.tenure && <Field label="Tenure" value={p.tenure} />}
-              {p.developer && <Field label="Developer" value={p.developer} />}
+              {p.developer && <Field label="Developer / Contractor" value={p.developer} />}
+              {p.completion_stage && <Field label="Completion / Stage" value={p.completion_stage} />}
               {p.maintenance_fee !== null && <Field label="Maintenance Fee" value={`RM ${p.maintenance_fee.toFixed(2)} psf/mo`} />}
             </div>
             {p.description && (
@@ -104,9 +118,14 @@ export default async function ListingDetailPage({ params }: { params: { id: stri
                 <div className="flex flex-col gap-3">
                   {agents.map((agent) => (
                     <div key={agent.id} className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-navy font-serif text-ivory">
-                        {agent.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
-                      </div>
+                      {agent.photo_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={agent.photo_url} alt={agent.name} className="h-11 w-11 flex-shrink-0 rounded-full object-cover object-top" />
+                      ) : (
+                        <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-navy font-serif text-ivory">
+                          {agent.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
+                        </div>
+                      )}
                       <div>
                         <div className="text-sm font-medium text-navy">{agent.name}</div>
                         <div className="text-xs text-sand">
@@ -138,6 +157,12 @@ function Field({ label, value }: { label: string; value: string }) {
 }
 
 function UnitTypesTable({ unitTypes }: { unitTypes: UnitType[] }) {
+  const hasUnits = unitTypes.some((u) => u.units !== null);
+  const hasLayout = unitTypes.some((u) => u.layout);
+  const hasBedBath = unitTypes.some((u) => u.bedBath);
+  const hasParking = unitTypes.some((u) => u.parking);
+  const hasPrice = unitTypes.some((u) => u.price !== null);
+  const totalUnits = hasUnits ? unitTypes.reduce((sum, u) => sum + (u.units ?? 0), 0) : null;
   return (
     <div className="mt-6">
       <div className="mb-2 text-xs font-medium uppercase tracking-wide text-navy/50">Unit Types</div>
@@ -145,8 +170,12 @@ function UnitTypesTable({ unitTypes }: { unitTypes: UnitType[] }) {
         <thead>
           <tr className="border-b border-stone text-xs uppercase tracking-wide text-navy/50">
             <th className="py-2 font-medium">Type</th>
-            <th className="py-2 font-medium">Size</th>
-            <th className="py-2 font-medium">Price</th>
+            <th className="py-2 font-medium">Built-up</th>
+            {hasUnits && <th className="py-2 font-medium">Units</th>}
+            {hasLayout && <th className="py-2 font-medium">Layout</th>}
+            {hasBedBath && <th className="py-2 font-medium">Bed/Bath</th>}
+            {hasParking && <th className="py-2 font-medium">Parking</th>}
+            {hasPrice && <th className="py-2 font-medium">Price</th>}
           </tr>
         </thead>
         <tbody>
@@ -154,9 +183,24 @@ function UnitTypesTable({ unitTypes }: { unitTypes: UnitType[] }) {
             <tr key={u.type} className="border-b border-stone/60">
               <td className="py-2">{u.type}</td>
               <td className="py-2">{formatArea(u.size)}</td>
-              <td className="py-2">{formatPrice(u.price)}</td>
+              {hasUnits && <td className="py-2">{u.units ?? '—'}</td>}
+              {hasLayout && <td className="py-2">{u.layout ?? '—'}</td>}
+              {hasBedBath && <td className="py-2">{u.bedBath ?? '—'}</td>}
+              {hasParking && <td className="py-2">{u.parking ?? '—'}</td>}
+              {hasPrice && <td className="py-2">{u.price !== null ? formatPrice(u.price) : '—'}</td>}
             </tr>
           ))}
+          {totalUnits !== null && (
+            <tr>
+              <td className="pt-2 font-medium">Total</td>
+              <td className="pt-2" />
+              <td className="pt-2 font-medium">{totalUnits}</td>
+              {hasLayout && <td className="pt-2" />}
+              {hasBedBath && <td className="pt-2" />}
+              {hasParking && <td className="pt-2" />}
+              {hasPrice && <td className="pt-2" />}
+            </tr>
+          )}
         </tbody>
       </table>
     </div>

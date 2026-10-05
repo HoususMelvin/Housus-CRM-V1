@@ -9,7 +9,7 @@ export default async function AgentsPage() {
   const supabase = createPublicClient();
   const { data: agents, error } = await supabase
     .from('profiles')
-    .select('id, name, agent_details!agent_details_profile_id_fkey(rating, coverage_areas, specialties, quote, blurb)')
+    .select('id, name, agent_details!agent_details_profile_id_fkey(rating, coverage_areas, specialties, quote, blurb, photo_url)')
     .eq('role', 'agent')
     .eq('status', 'active');
   if (error) console.error('Failed to load agents:', error);
@@ -17,7 +17,7 @@ export default async function AgentsPage() {
   type AgentRow = {
     id: string;
     name: string;
-    agent_details: { rating: number | null; coverage_areas: string[] | null; specialties: string[] | null; quote: string | null; blurb: string | null } | null;
+    agent_details: { rating: number | null; coverage_areas: string[] | null; specialties: string[] | null; quote: string | null; blurb: string | null; photo_url: string | null } | null;
   };
 
   const list = ((agents ?? []) as unknown as AgentRow[]).map((a) => ({
@@ -28,6 +28,7 @@ export default async function AgentsPage() {
     specialties: a.agent_details?.specialties ?? [],
     quote: a.agent_details?.quote ?? null,
     blurb: a.agent_details?.blurb ?? null,
+    photo_url: a.agent_details?.photo_url ?? null,
   }));
 
   return (
@@ -35,10 +36,10 @@ export default async function AgentsPage() {
       <SiteHeader />
       <div className="px-12 pt-14 text-center">
         <h1 className="font-serif text-4xl text-navy">Meet the People Behind Housus</h1>
-        <p className="mx-auto mt-3 max-w-xl text-sm text-navy/75">
+        <p className="mx-auto mt-3 max-w-2xl text-sm text-navy/75 sm:whitespace-nowrap">
           Local expertise, personal attention. Every Housus agent is vetted for market knowledge and client care.
         </p>
-        <div className="mx-auto mt-20 grid max-w-4xl grid-cols-1 gap-6 text-left sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mx-auto mt-20 grid max-w-4xl grid-cols-1 gap-x-6 gap-y-24 text-left sm:grid-cols-2 lg:grid-cols-3">
           {list.map((a) => <AgentCard key={a.id} agent={a} />)}
         </div>
       </div>
