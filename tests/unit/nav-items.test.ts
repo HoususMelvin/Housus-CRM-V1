@@ -14,10 +14,8 @@ describe('getNavItems', () => {
       'Profile',
     ]);
   });
-  it('gives team leads the additional Approvals and Team links', () => {
-    const items = getNavItems('team_lead').map((i) => i.label);
-    expect(items).toContain('Approvals');
-    expect(items).toContain('Team');
+  it('gives team leads the same nav as agents, with no links to unbuilt pages', () => {
+    expect(getNavItems('team_lead')).toEqual(getNavItems('agent'));
   });
   it('gives admins a separate nav', () => {
     const items = getNavItems('admin').map((i) => i.label);

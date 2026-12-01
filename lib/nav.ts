@@ -8,7 +8,7 @@ export function getNavItems(role: Role): { label: string; href: string }[] {
       { label: 'Listings', href: '/admin/listings' },
     ];
   }
-  const base = [
+  return [
     { label: 'Home', href: '/dashboard' },
     { label: 'Pipeline', href: '/dashboard/pipeline' },
     { label: 'Clients', href: '/dashboard/clients' },
@@ -17,8 +17,4 @@ export function getNavItems(role: Role): { label: string; href: string }[] {
     { label: 'Notifications', href: '/dashboard/notifications' },
     { label: 'Profile', href: '/dashboard/profile' },
   ];
-  if (role === 'team_lead') {
-    base.splice(6, 0, { label: 'Approvals', href: '/dashboard/approvals' }, { label: 'Team', href: '/dashboard/team' });
-  }
-  return base;
 }
