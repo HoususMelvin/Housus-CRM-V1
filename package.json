@@ -12,16 +12,24 @@
   "dependencies": {
     "@supabase/ssr": "^0.12.4",
     "@supabase/supabase-js": "^2.112.2",
+    "clsx": "^2.1.1",
     "fast-xml-parser": "^5.10.1",
+    "framer-motion": "^11.18.2",
     "lucide-react": "^1.89.0",
+    "mapbox-gl": "^3.37.0",
     "next": "14.2.35",
+    "nodemailer": "^10.6.7",
     "react": "^18",
-    "react-dom": "^18"
+    "react-dom": "^18",
+    "tailwind-merge": "^3.7.3",
+    "three": "^0.170.0"
   },
   "devDependencies": {
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "@types/three": "^0.170.0",
     "@vitejs/plugin-react": "^6.0.5",
     "eslint": "^8",
     "eslint-config-next": "14.2.35",

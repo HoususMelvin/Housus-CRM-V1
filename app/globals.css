@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+}
+
 @layer components {
   .container-site {
     @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-10;
@@ -11,6 +18,9 @@
   }
   .eyebrow {
     @apply font-display text-xs font-medium uppercase tracking-[0.18em] text-muted;
+  }
+  .page-header + * {
+    @apply relative z-10 -mt-8 rounded-t-[28px] bg-paper;
   }
   .field {
     @apply h-11 w-full rounded-md border border-line bg-surface px-3 text-[15px] text-ink outline-none transition-colors duration-200 focus:border-accent;
@@ -30,4 +40,40 @@
   .field-chevron {
     @apply pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted;
   }
+}
+
+@keyframes word-rise {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+}
+.word-rise {
+  display: inline-block;
+  animation: word-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-rise { animation: none; }
+}
+
+@keyframes partner-belt {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.partner-belt {
+  animation: partner-belt 70s linear infinite;
+}
+.partner-belt:hover {
+  animation-play-state: paused;
+}
+.partner-belt-window {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .partner-belt { animation: none; }
 }

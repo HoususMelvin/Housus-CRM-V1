@@ -10,7 +10,7 @@ export default async function ProfilePage() {
   const supabase = await createServerClient();
 
   const [{ data: agentDetails }, { data: closedDeals }, { data: reviews }] = await Promise.all([
-    supabase.from('agent_details').select('rating, coverage_areas, specialties').eq('profile_id', profile!.id).single(),
+    supabase.from('agent_details').select('rating, coverage_areas, specialties, ren_number').eq('profile_id', profile!.id).single(),
     supabase.from('transactions').select('type, deal_value').eq('agent_id', profile!.id).eq('current_stage', 'Closed').order('created_at', { ascending: false }),
     supabase.from('reviews').select('id, stars, comment, created_at, transactions(client_name, requests(client_name))').eq('agent_id', profile!.id).order('created_at', { ascending: false }),
   ]);
@@ -23,7 +23,7 @@ export default async function ProfilePage() {
       <div className="mt-6">
         <h2 className="text-lg font-medium text-navy">Account</h2>
         <div className="mt-3">
-          <AccountSettings name={profile!.name} phone={profile!.phone} email={profile!.email} />
+          <AccountSettings name={profile!.name} phone={profile!.phone} email={profile!.email} renNumber={agentDetails?.ren_number ?? null} />
         </div>
       </div>
 
