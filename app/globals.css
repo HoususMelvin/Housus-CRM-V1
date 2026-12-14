@@ -1,3 +1,33 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-10;
+  }
+  .section {
+    @apply py-16 lg:py-28;
+  }
+  .eyebrow {
+    @apply font-display text-xs font-medium uppercase tracking-[0.18em] text-muted;
+  }
+  .field {
+    @apply h-11 w-full rounded-md border border-line bg-surface px-3 text-[15px] text-ink outline-none transition-colors duration-200 focus:border-accent;
+  }
+  .field-label {
+    @apply mb-1 block text-xs font-medium text-ink/80;
+  }
+  .field-sm {
+    @apply h-9 w-full rounded-md border border-line bg-surface px-3 text-[15px] text-ink outline-none transition-colors duration-200 focus:border-accent;
+  }
+  .field-select {
+    @apply cursor-pointer appearance-none truncate pr-8;
+  }
+  .field-empty {
+    @apply text-gray-400;
+  }
+  .field-chevron {
+    @apply pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted;
+  }
+}
