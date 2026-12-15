@@ -7,6 +7,20 @@
     scroll-behavior: smooth;
     overflow-x: clip;
   }
+  .public-content-protected h1,
+  .public-content-protected h2,
+  .public-content-protected h3 {
+    @apply font-serif tracking-tight;
+  }
+  .public-content-protected :where(h1, h2, h3, h4) {
+    text-wrap: balance;
+  }
+  .public-content-protected :where(p, li, dd) {
+    text-wrap: pretty;
+  }
+  .public-content-protected :where(h1, h2, h3, h4, p, li, dd, a) {
+    overflow-wrap: break-word;
+  }
 }
 
 @layer components {
@@ -76,4 +90,15 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .partner-belt { animation: none; }
+}
+
+/* Public site content protection: blocks iOS/Android long-press save callout & image drag/select */
+.public-content-protected img,
+.public-content-protected picture,
+.public-content-protected video,
+.public-content-protected canvas {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
