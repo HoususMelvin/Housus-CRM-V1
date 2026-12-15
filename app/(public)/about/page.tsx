@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import heroResidence from "@assets/home-hero.png";
-import cofounders from "@/assets/cofounders-portrait.jpg";
+import cofounders from "@/assets/cofounders-seated.jpg";
 import houseV2Cream from "@/assets/house-v2-cream.svg";
 import logoV2Cream from "@/assets/logo-v2-cream.svg";
 import { Reveal } from "@/components/ui/Reveal";
@@ -155,10 +155,10 @@ export default function AboutPage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#2E0F10]/85 via-[#2E0F10]/15 to-transparent" />
 
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 text-[#E8DED2] sm:p-7">
-                  <div>
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-[#E8DED2] sm:p-6">
+                  <div className="min-w-0">
                     <p className="eyebrow text-taupe">The Co-Founders</p>
-                    <p className="mt-1 font-serif text-xl text-[#E8DED2] sm:text-2xl">
+                    <p className="mt-1 whitespace-nowrap font-serif text-lg text-[#E8DED2] sm:text-[20px]">
                       Melvin, Christine &amp; Jonathan
                     </p>
                   </div>
