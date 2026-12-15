@@ -5,10 +5,11 @@
 drop policy if exists "transactions_select_public_tracker" on transactions;
 revoke select on transactions from anon;
 
+drop function if exists get_public_transaction_status(uuid);
 create or replace function get_public_transaction_status(p_id uuid)
-returns table (id uuid, type text, current_stage text, created_at timestamptz)
+returns table (id uuid, type text, current_stage text, is_dead boolean, created_at timestamptz)
 language sql stable security definer set search_path = public as $$
-  select t.id, t.type::text, t.current_stage, t.created_at
+  select t.id, t.type::text, t.current_stage, t.is_dead, t.created_at
   from transactions t
   where t.id = p_id
   limit 1;
