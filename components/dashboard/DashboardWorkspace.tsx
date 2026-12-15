@@ -622,13 +622,10 @@ export function DashboardWorkspace({
                 <button
                   type="button"
                   onClick={() => setActiveTab("requests")}
-                  className="group cursor-pointer rounded-xl bg-alabaster/90 p-6 text-left shadow-editorial hairline-border transition hover:border-oxblood/45"
+                  className="group grid grid-rows-[1.5rem_3.5rem_minmax(0,1fr)] cursor-pointer rounded-xl bg-alabaster/90 p-6 text-left shadow-editorial hairline-border transition hover:border-oxblood/45"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="micro-label text-onyx/60">New Leads</span>
-                    <span className="rounded-full bg-oxblood/10 px-2 py-0.5 text-[11px] font-medium tabular-nums text-oxblood">
-                      +{openRequestsCount} Assigned
-                    </span>
+                  <div>
+                    <span className="micro-label whitespace-nowrap text-onyx/60">New Leads</span>
                   </div>
                   <div className="mt-4 flex items-baseline gap-2">
                     <span className="font-serif text-3xl font-medium tabular-nums text-onyx sm:text-4xl">
@@ -636,11 +633,8 @@ export function DashboardWorkspace({
                     </span>
                     <span className="text-xs text-onyx/55">Awaiting Accept</span>
                   </div>
-                  <div className="mt-3 flex items-center justify-between pt-3 text-xs text-onyx/65 hairline-t">
+                  <div className="mt-3 border-t-2 border-t-yellow-600 pt-3 text-xs text-onyx/65 hairline-t">
                     <span>Website • WhatsApp • Ads</span>
-                    <span className="text-oxblood transition-transform group-hover:translate-x-0.5">
-                      Requests →
-                    </span>
                   </div>
                 </button>
 
@@ -648,11 +642,12 @@ export function DashboardWorkspace({
                 <button
                   type="button"
                   onClick={() => setActiveTab("pipeline")}
-                  className="group cursor-pointer rounded-xl bg-alabaster/90 p-6 text-left shadow-editorial hairline-border transition hover:border-oxblood/45"
+                  className="group grid grid-rows-[1.5rem_3.5rem_minmax(0,1fr)] cursor-pointer rounded-xl bg-alabaster/90 p-6 text-left shadow-editorial hairline-border transition hover:border-oxblood/45"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="micro-label text-onyx/60">Active Transactions</span>
-                    <span className="micro-label text-[9px] text-taupe">6 Stages</span>
+                  <div>
+                    <span className="micro-label whitespace-nowrap text-onyx/60">
+                      Active Transactions
+                    </span>
                   </div>
                   <div className="mt-4 flex items-baseline gap-2">
                     <span className="font-serif text-3xl font-medium tabular-nums text-oxblood sm:text-4xl">
@@ -660,26 +655,20 @@ export function DashboardWorkspace({
                     </span>
                     <span className="text-xs text-onyx/55">In Pipeline</span>
                   </div>
-                  <div className="mt-3 flex items-center justify-between pt-3 text-xs text-onyx/65 hairline-t">
+                  <div className="mt-3 border-t-2 border-t-green-700 pt-3 text-xs text-onyx/65 hairline-t">
                     <span>
                       <strong className="font-medium tabular-nums text-onyx">
                         {formatMYR(deals.reduce((s, d) => s + d.price, 0))}
                       </strong>{" "}
                       volume
                     </span>
-                    <span className="text-oxblood transition-transform group-hover:translate-x-0.5">
-                      Pipeline →
-                    </span>
                   </div>
                 </button>
 
                 {/* 3. Pending Docs */}
-                <div className="rounded-xl bg-alabaster/90 p-6 shadow-editorial hairline-border transition hover:border-oxblood/45">
-                  <div className="flex items-center justify-between">
-                    <span className="micro-label text-onyx/60">Pending Docs</span>
-                    <span className="text-[11px] font-medium tabular-nums text-onyx/75">
-                      SPA &amp; Loan
-                    </span>
+                <div className="grid grid-rows-[1.5rem_3.5rem_minmax(0,1fr)] rounded-xl bg-alabaster/90 p-6 shadow-editorial hairline-border transition hover:border-oxblood/45">
+                  <div>
+                    <span className="micro-label whitespace-nowrap text-onyx/60">Pending Docs</span>
                   </div>
                   <div className="mt-4 flex items-baseline gap-2">
                     <span className="font-serif text-3xl font-medium tabular-nums text-onyx sm:text-4xl">
@@ -687,7 +676,7 @@ export function DashboardWorkspace({
                     </span>
                     <span className="text-xs text-onyx/55">Files Due</span>
                   </div>
-                  <div className="mt-3 space-y-1.5 pt-3 hairline-t">
+                  <div className="mt-3 space-y-1.5 border-t-2 border-t-orange-600 pt-3 hairline-t">
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-taupe/25">
                       <div
                         className="h-full rounded-full bg-oxblood"
@@ -702,11 +691,10 @@ export function DashboardWorkspace({
                 </div>
 
                 {/* 4. Follow-Ups Due */}
-                <div className="rounded-xl bg-alabaster/90 p-6 shadow-editorial hairline-border transition hover:border-oxblood/45">
-                  <div className="flex items-center justify-between">
-                    <span className="micro-label text-onyx/60">Follow-Ups Due</span>
-                    <span className="text-[11px] font-medium tabular-nums text-oxblood">
-                      {appointments.length} Scheduled
+                <div className="grid grid-rows-[1.5rem_3.5rem_minmax(0,1fr)] rounded-xl bg-alabaster/90 p-6 shadow-editorial hairline-border transition hover:border-oxblood/45">
+                  <div>
+                    <span className="micro-label whitespace-nowrap text-onyx/60">
+                      Follow-Ups Due
                     </span>
                   </div>
                   <div className="mt-4 flex items-baseline gap-2">
@@ -715,7 +703,7 @@ export function DashboardWorkspace({
                     </span>
                     <span className="text-xs text-onyx/55">Priority Tasks</span>
                   </div>
-                  <div className="mt-3 flex items-center justify-between pt-3 text-xs text-onyx/65 hairline-t">
+                  <div className="mt-3 flex items-center justify-between border-t-2 border-t-red-700 pt-3 text-xs text-onyx/65 hairline-t">
                     <span>Hot &amp; Warm Leads</span>
                     <span className="font-medium text-oxblood">Today</span>
                   </div>
