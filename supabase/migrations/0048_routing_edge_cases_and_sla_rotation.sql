@@ -84,7 +84,7 @@ begin
       select (value#>>'{}')::numeric into v_sla_hours from settings where key = 'sla_hours';
       new.assigned_agent_id := v_agent;
       new.status := 'assigned';
-      new.sla_deadline := now() + make_interval(hours => coalesce(v_sla_hours, 2));
+      new.sla_deadline := now() + (coalesce(v_sla_hours, 2) * interval '1 hour');
       update agent_details set assignments_count = assignments_count + 1 where profile_id = v_agent;
     end if;
   end if;
@@ -160,7 +160,7 @@ begin
       update requests
       set assigned_agent_id = v_next_agent,
           status = 'assigned',
-          sla_deadline = now() + make_interval(hours => v_sla_hours)
+          sla_deadline = now() + (v_sla_hours * interval '1 hour')
       where id = v_req.id;
 
       update agent_details
