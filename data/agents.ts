@@ -22,7 +22,7 @@ export const MASTER_AGENT_CONTACTS: Record<string, string[]> = {
   "Jason Yap Jia Wey": ["011-54542768"],
   "Lee Gy Zhe": ["017-6109727"],
   "Michelle Lim": ["019-2353696"],
-  "Sheena Madonna": ["012-6968441"],
+  "Sheena Monterio": ["012-6968441"],
   "Rachael Koh": ["018-6605338"],
   "Ee Vonne Lim": ["012-3230551"],
   "Edmund": ["016-6645297"],
@@ -78,7 +78,7 @@ export const agents: Agent[] = [
   { name: "Daryl Toh", role: "Housus Real Estate", photo: daryl, phone: "019-3179883", photoBg: "#FAFAFA" },
   { name: "Rachael Koh", role: "Housus Real Estate", photo: rachael, phone: "018-6605338" },
   { name: "Zarina Suleymanova", role: "Housus Real Estate", photo: zarina, phone: "019-2223915" },
-  { name: "Sheena Madonna", role: "Housus Real Estate", photo: sheena, phone: "012-6968441" },
+  { name: "Sheena Monterio", role: "Housus Real Estate", photo: sheena, phone: "012-6968441" },
   { name: "Ee Vonne Lim", role: "Housus Real Estate", photo: eeVonne, phone: "012-3230551" },
   { name: "Isaac Lee", role: "Housus Real Estate", photo: isaac, phone: "017-6109727" }, // folder name "LEE GY ZHE"
   { name: "Daphne Poh", role: "Housus Real Estate", photo: daphne, phone: "012-2196448" },

@@ -62,7 +62,7 @@ const AGENTS = [
   { name: "Jason Yap Jia Wey", phone: "011-54542768", email: "jason.yap@pending.housus.co", role: "agent", ren_number: null, coverage_areas: DEFAULT_AREAS },
   { name: "Lee Gy Zhe (Isaac)", phone: "017-6109727", email: "isaac.lee@pending.housus.co", role: "agent", ren_number: null, coverage_areas: DEFAULT_AREAS },
   { name: "Michelle Lim", phone: "019-2353696", email: "michelle.lim@pending.housus.co", role: "agent", ren_number: null, coverage_areas: DEFAULT_AREAS },
-  { name: "Sheena Madonna", phone: "012-6968441", email: "sheena.madonna@pending.housus.co", role: "agent", ren_number: null, coverage_areas: DEFAULT_AREAS },
+  { name: "Sheena Monterio", phone: "012-6968441", email: "sheena.madonna@pending.housus.co", role: "agent", ren_number: null, coverage_areas: DEFAULT_AREAS },
   { name: "Rachael Koh", phone: "018-6605338", email: "rachael.koh@pending.housus.co", role: "agent", ren_number: null, coverage_areas: DEFAULT_AREAS },
   { name: "Ee Vonne Lim", phone: "012-3230551", email: "eevonne.lim@pending.housus.co", role: "agent", ren_number: null, coverage_areas: DEFAULT_AREAS },
   { name: "Edmund", phone: "016-6645297", email: "edmund@pending.housus.co", role: "agent", ren_number: null, coverage_areas: DEFAULT_AREAS },
