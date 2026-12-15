@@ -1,4 +1,5 @@
 import type { StaticImageData } from "next/image";
+import type { PropertyImage } from "./properties";
 
 /**
  * Type definitions and fallback stubs for property asset discovery.
@@ -22,7 +23,7 @@ export function heroImagesFor(_slug: string, fallback: StaticImageData[] = []): 
 
 export function facilityImagesFor(
   _slug: string,
-  fallback: { name: string; image: StaticImageData }[] = [],
-): { name: string; image: StaticImageData }[] {
+  fallback: { name: string; image: PropertyImage }[] = [],
+): { name: string; image: PropertyImage }[] {
   return fallback;
 }

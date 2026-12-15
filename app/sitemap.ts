@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { MetadataRoute } from "next";
-import { properties } from "@/data/properties";
+import { getPublicProperties } from "@/lib/public-data";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://housus.co").replace(/\/+$/, "");
 const PUBLIC_APP_DIR = path.join(process.cwd(), "app/(public)");
@@ -19,8 +19,9 @@ function findPublicPages(dir: string, route = ""): string[] {
   return routes;
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
+  const properties = await getPublicProperties();
   return [
     ...findPublicPages(PUBLIC_APP_DIR).map((route) => ({
       url: `${SITE}${route}`,

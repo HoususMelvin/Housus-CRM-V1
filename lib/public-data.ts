@@ -2,12 +2,29 @@ import type { StaticImageData } from 'next/image';
 import { createPublicClient } from '@/lib/supabase/public';
 import { agents as staticAgents, getAgentPhones, type Agent } from '@/data/agents';
 import { reviews as staticReviews, type Review } from '@/data/reviews';
-import defaultAvatar from '@assets/melvin-teh.png';
+import { properties as staticProperties, type Property } from '@/data/properties';
+import { getPropertyDetails, type FloorPlan, type PropertyDetails } from '@/data/propertyDetails';
+import { PROPERTY_FIELDS, type PublicProperty, type UnitType } from '@/lib/listings';
 
 export type PublicAgent = Omit<Agent, 'photo'> & {
   id?: string;
   photo: StaticImageData | string;
 };
+
+const FOUNDER_ORDER = ['melvin teh', 'christine cheng', 'jonathan cheng'];
+
+function sortPublicAgents(list: PublicAgent[]): PublicAgent[] {
+  return [...list].sort((a, b) => {
+    const ai = FOUNDER_ORDER.indexOf(a.name.toLowerCase());
+    const bi = FOUNDER_ORDER.indexOf(b.name.toLowerCase());
+    if (ai !== -1 || bi !== -1) {
+      if (ai === -1) return 1;
+      if (bi === -1) return -1;
+      return ai - bi;
+    }
+    return a.name.localeCompare(b.name);
+  });
+}
 
 function hasPublicSupabaseEnv(): boolean {
   return Boolean(
@@ -25,11 +42,62 @@ function initialsFromName(name: string): string {
     .slice(0, 2);
 }
 
+type AgentRow = {
+  id: string;
+  name: string | null;
+  phone?: string | null;
+  ren_number: string | null;
+  photo_url: string | null;
+  specialties: string[] | null;
+};
+
+function mapRowsToPublicAgents(rows: AgentRow[]): PublicAgent[] {
+  const mapped: PublicAgent[] = [];
+
+  for (const row of rows) {
+    const name = row.name?.trim();
+    if (!name) continue;
+
+    const staticMatch = staticAgents.find(
+      (a) => a.name.toLowerCase() === name.toLowerCase(),
+    );
+    const photo = row.photo_url?.trim() || staticMatch?.photo;
+    const phone = row.phone?.trim() || staticMatch?.phone || getAgentPhones(name)[0];
+
+    // Never render an agent card without a name, phone, and real photo
+    if (!photo || !phone) continue;
+
+    mapped.push({
+      id: row.id,
+      name,
+      role:
+        staticMatch?.role ??
+        (row.specialties?.length ? row.specialties.join(' · ') : 'Housus Real Estate'),
+      photo,
+      phone,
+      email: staticMatch?.email,
+      ren: row.ren_number ?? staticMatch?.ren,
+      photoBg: staticMatch?.photoBg,
+    });
+  }
+
+  return sortPublicAgents(mapped);
+}
+
 export async function getPublicAgents(): Promise<PublicAgent[]> {
   if (!hasPublicSupabaseEnv()) return staticAgents;
 
   try {
     const supabase = createPublicClient();
+
+    // Prefer the get_public_agents() RPC so active admins (Melvin) and phone numbers
+    // are returned safely without exposing profiles.email or opening raw phone column grants.
+    const { data: rpcData, error: rpcError } = await supabase.rpc('get_public_agents');
+    if (!rpcError && Array.isArray(rpcData) && rpcData.length > 0) {
+      const agents = mapRowsToPublicAgents(rpcData as AgentRow[]);
+      if (agents.length > 0) return agents;
+    }
+
     const { data, error } = await supabase
       .from('profiles')
       .select(
@@ -42,38 +110,26 @@ export async function getPublicAgents(): Promise<PublicAgent[]> {
       return staticAgents;
     }
 
-    type Row = {
+    type FallbackRow = {
       id: string;
-      name: string;
+      name: string | null;
       agent_details: {
         ren_number: string | null;
         photo_url: string | null;
         specialties: string[] | null;
-        quote: string | null;
-        blurb: string | null;
       } | null;
     };
 
-    return (data as unknown as Row[]).map((row) => {
-      const staticMatch = staticAgents.find(
-        (a) => a.name.toLowerCase() === row.name.toLowerCase(),
-      );
-      const phones = getAgentPhones(row.name);
-      return {
-        id: row.id,
-        name: row.name,
-        role:
-          staticMatch?.role ??
-          (row.agent_details?.specialties?.length
-            ? row.agent_details.specialties.join(' · ')
-            : 'Housus Real Estate'),
-        photo: row.agent_details?.photo_url || staticMatch?.photo || defaultAvatar,
-        phone: staticMatch?.phone ?? phones[0],
-        email: staticMatch?.email,
-        ren: row.agent_details?.ren_number ?? staticMatch?.ren,
-        photoBg: staticMatch?.photoBg,
-      };
-    });
+    const rows: AgentRow[] = (data as unknown as FallbackRow[]).map((r) => ({
+      id: r.id,
+      name: r.name,
+      ren_number: r.agent_details?.ren_number ?? null,
+      photo_url: r.agent_details?.photo_url ?? null,
+      specialties: r.agent_details?.specialties ?? null,
+    }));
+
+    const agents = mapRowsToPublicAgents(rows);
+    return agents.length > 0 ? agents : staticAgents;
   } catch {
     return staticAgents;
   }
@@ -171,5 +227,173 @@ export async function getAssignedAgentForProperty(
     };
   } catch {
     return { propertyId: null, agentId: null, ...fallback };
+  }
+}
+
+type DbPropertyRow = PublicProperty & { slug: string | null };
+
+function slugifyTitle(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function bedroomsFromUnitTypes(unitTypes: UnitType[] | null, fallbackBedrooms: number | null): number[] {
+  if (unitTypes && unitTypes.length > 0) {
+    const set = new Set<number>();
+    for (const u of unitTypes) {
+      const m = u.bedBath?.match(/^(\d+)/);
+      if (m) set.add(Number(m[1]));
+      else if (u.bedBath?.toLowerCase().includes('suite') || u.bedBath?.toLowerCase().includes('office')) {
+        set.add(0);
+      }
+    }
+    if (set.size > 0) return Array.from(set).sort((a, b) => a - b);
+  }
+  return fallbackBedrooms != null ? [fallbackBedrooms] : [0];
+}
+
+function mapDbRowToProperty(row: DbPropertyRow): Property {
+  const slug = row.slug?.trim() || slugifyTitle(row.title);
+  const staticMatch = staticProperties.find((s) => s.slug === slug);
+
+  const unitSizes = (row.unit_types ?? [])
+    .map((u) => u.size)
+    .filter((n): n is number => typeof n === 'number' && n > 0);
+  const sizeFrom = row.size ?? (unitSizes.length > 0 ? Math.min(...unitSizes) : staticMatch?.sizeFrom ?? 0);
+  const sizeTo =
+    unitSizes.length > 0
+      ? Math.max(...unitSizes)
+      : staticMatch?.sizeTo ?? row.size ?? sizeFrom;
+
+  const images =
+    row.photos && row.photos.length > 0
+      ? row.photos
+      : staticMatch?.images ?? [];
+
+  return {
+    slug,
+    name: row.title || staticMatch?.name || 'Untitled Property',
+    area: row.area || staticMatch?.area || 'Kuala Lumpur',
+    type: row.listing_category === 'resale' ? 'for-sale' : 'new-launch',
+    priceFrom: row.price ?? staticMatch?.priceFrom ?? 0,
+    priceTo: row.price_max ?? row.price ?? staticMatch?.priceTo ?? 0,
+    sizeFrom,
+    sizeTo,
+    bedrooms: staticMatch?.bedrooms ?? bedroomsFromUnitTypes(row.unit_types, row.bedrooms),
+    tenure: row.tenure || staticMatch?.tenure || 'Freehold',
+    completion: row.completion_stage || staticMatch?.completion || 'To be confirmed',
+    usp: row.highlight || staticMatch?.usp || '',
+    images,
+    mapPosition: staticMatch?.mapPosition ?? { x: 50, y: 50 },
+    lngLat: staticMatch?.lngLat ?? [101.6869, 3.139],
+  };
+}
+
+export async function getPublicProperties(): Promise<Property[]> {
+  if (!hasPublicSupabaseEnv()) return staticProperties;
+
+  try {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from('properties')
+      .select(`slug, ${PROPERTY_FIELDS}`)
+      .eq('verification_status', 'verified');
+
+    if (error || !data || data.length === 0) {
+      return staticProperties;
+    }
+
+    const rows = data as unknown as DbPropertyRow[];
+    const staticOrder = new Map(staticProperties.map((p, idx) => [p.slug, idx]));
+    const mapped = rows.map(mapDbRowToProperty);
+
+    mapped.sort((a, b) => {
+      const ai = staticOrder.get(a.slug);
+      const bi = staticOrder.get(b.slug);
+      if (ai !== undefined && bi !== undefined) return ai - bi;
+      if (ai !== undefined) return -1;
+      if (bi !== undefined) return 1;
+      return a.name.localeCompare(b.name);
+    });
+
+    return mapped;
+  } catch {
+    return staticProperties;
+  }
+}
+
+export async function getPublicPropertyBySlug(
+  slug: string,
+): Promise<{ property: Property; details: PropertyDetails; index: number } | null> {
+  const all = await getPublicProperties();
+  const index = all.findIndex((p) => p.slug === slug);
+  if (index === -1) return null;
+
+  const property = all[index];
+  const baseDetails = getPropertyDetails(property, index);
+
+  if (!hasPublicSupabaseEnv()) {
+    return { property, details: baseDetails, index };
+  }
+
+  try {
+    const supabase = createPublicClient();
+    const { data } = await supabase
+      .from('properties')
+      .select(`slug, ${PROPERTY_FIELDS}`)
+      .eq('slug', slug)
+      .eq('verification_status', 'verified')
+      .maybeSingle();
+
+    if (!data) {
+      return { property, details: baseDetails, index };
+    }
+
+    const row = data as unknown as DbPropertyRow;
+    const paragraphs = (row.description ?? '')
+      .split(/\n\s*\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const overview: [string, string] =
+      paragraphs.length >= 2
+        ? [paragraphs[0], paragraphs.slice(1).join('\n\n')]
+        : paragraphs.length === 1
+          ? [paragraphs[0], baseDetails.overview[1]]
+          : baseDetails.overview;
+
+    const floorPlans: FloorPlan[] =
+      baseDetails.floorPlans.length > 0
+        ? baseDetails.floorPlans
+        : (row.unit_types ?? []).map((u) => {
+            const m = u.bedBath?.match(/^(\d+)/);
+            return {
+              type: u.type,
+              bedrooms: m ? Number(m[1]) : 0,
+              bathrooms: 1,
+              layoutLabel: u.layout ?? u.bedBath ?? undefined,
+              builtUp: u.size,
+              priceFrom: u.price ?? 0,
+              priceTo: u.price ?? 0,
+            };
+          });
+
+    const details: PropertyDetails = {
+      ...baseDetails,
+      developer: row.developer || baseDetails.developer,
+      overview,
+      floorPlans,
+      facilityDecks:
+        baseDetails.facilityDecks.length > 0
+          ? baseDetails.facilityDecks
+          : row.amenities && row.amenities.length > 0
+            ? [{ level: 'Facilities', name: 'Amenities', items: row.amenities }]
+            : baseDetails.facilityDecks,
+    };
+
+    return { property, details, index };
+  } catch {
+    return { property, details: baseDetails, index };
   }
 }

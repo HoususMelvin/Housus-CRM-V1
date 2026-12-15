@@ -1,5 +1,5 @@
 import type { StaticImageData } from "next/image";
-import type { Property } from "./properties";
+import type { Property, PropertyImage } from "./properties";
 import { facilityImagesFor } from "./propertyAssets";
 import { agents, type Agent } from "./agents";
 
@@ -116,7 +116,7 @@ export type PropertyDetails = {
   brochureUrl: string | null;
   videoUrl: string | null;
   floorPlans: FloorPlan[];
-  facilities: { name: string; image: StaticImageData }[];
+  facilities: { name: string; image: PropertyImage }[];
   facilityDecks: { level: string; name: string; items: string[] }[];
   facilityCount: number;
   address: string;

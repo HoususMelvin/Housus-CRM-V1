@@ -3,6 +3,7 @@ import { heroImagesFor } from "@/data/propertyAssets";
 import type { StaticImageData } from "next/image";
 
 export type ListingType = "new-launch" | "for-sale";
+export type PropertyImage = StaticImageData | string;
 
 export type Property = {
   slug: string;
@@ -17,7 +18,7 @@ export type Property = {
   tenure: string;
   completion: string;
   usp: string;
-  images: StaticImageData[];
+  images: PropertyImage[];
   /** Pin position on the placeholder map, as % from left / top. Replace with lat/lng when a real map is added. */
   mapPosition: { x: number; y: number };
   /** Approximate real location [longitude, latitude] for the street map. Placeholder until client gives exact addresses. */
