@@ -8,6 +8,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "New launches | Housus Real Estate",
   description: "The newest developments in Kuala Lumpur, marketed by Housus Real Estate.",
+  alternates: { canonical: "/new-launches" },
 };
 
 export default async function NewLaunchesPage() {

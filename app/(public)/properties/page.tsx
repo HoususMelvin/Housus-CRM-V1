@@ -5,7 +5,12 @@ import { parseFilters } from "@/data/properties";
 import { getPublicProperties } from "@/lib/public-data";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: "Properties | Housus Real Estate" };
+export const metadata: Metadata = {
+  title: "Luxury Homes for Sale in Kuala Lumpur | Housus Real Estate",
+  description:
+    "Browse luxury condos, bungalows and new launches in Kuala Lumpur. Filter by price, bedrooms and area in Bukit Bintang, Damansara Heights and U-Thant.",
+  alternates: { canonical: "/properties" },
+};
 
 type Props = { searchParams: Record<string, string | string[] | undefined> };
 

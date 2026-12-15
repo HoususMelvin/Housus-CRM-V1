@@ -50,9 +50,6 @@ export const metadata: Metadata = {
   title: 'Housus Real Estate | Luxury Property in Kuala Lumpur',
   description:
     'Luxury new developments and resale homes in Kuala Lumpur. Filter by price, bedrooms and area, then speak to a dedicated Housus advisor.',
-  alternates: {
-    canonical: '/',
-  },
   openGraph: {
     type: 'website',
     locale: 'en_MY',

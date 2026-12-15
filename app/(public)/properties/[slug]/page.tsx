@@ -37,7 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await getPublicPropertyBySlug(params.slug);
   const p = found?.property;
   return p
-    ? { title: `${formatPropertyTitle(p.name, p.area)} | Housus Real Estate`, description: `${p.usp}. ${formatPriceRange(p.priceFrom, p.priceTo)}.` }
+    ? {
+        title: `${formatPropertyTitle(p.name, p.area)} | Housus Real Estate`,
+        description: `${p.usp}. ${formatPriceRange(p.priceFrom, p.priceTo)}.`,
+        alternates: { canonical: `/properties/${p.slug}` },
+      }
     : { title: "Property not found" };
 }
 

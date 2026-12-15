@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { HeroSection } from "@/components/home/HeroSection";
 import { FeaturedLaunches } from "@/components/home/FeaturedLaunches";
 import { PartnersBelt, StatementSection } from "@/components/home/StatementSection";
@@ -13,6 +14,9 @@ import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { getPublicProperties, getPublicReviews } from "@/lib/public-data";
 
 export const revalidate = 60;
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default async function HomePage() {
   const [reviews, properties] = await Promise.all([getPublicReviews(), getPublicProperties()]);

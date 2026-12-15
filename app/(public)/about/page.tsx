@@ -11,7 +11,10 @@ import { AboutAdvisors } from "@/components/about/AboutAdvisors";
 import { ContactSection } from "@/components/home/ContactSection";
 
 export const metadata: Metadata = {
-  title: "About Housus | Housus Real Estate",
+  title: "About Housus | Kuala Lumpur Luxury Real Estate Advisory",
+  description:
+    "Housus Real Estate is a Kuala Lumpur luxury property advisory built on real transaction benchmarks, clear numbers and curated KL homes.",
+  alternates: { canonical: "/about" },
 };
 
 const STORY_PILLARS = [

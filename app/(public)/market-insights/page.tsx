@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 
-export const metadata: Metadata = { title: "Market insights | Housus Real Estate" };
+export const metadata: Metadata = {
+  title: "KL Property Market Insights & Guides | Housus Real Estate",
+  description:
+    "Data-backed market insights, area guides and buyer advice for Kuala Lumpur luxury real estate, new launches and investment properties.",
+  alternates: { canonical: "/market-insights" },
+};
 
 export default function MarketInsightsPage() {
   return (

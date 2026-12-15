@@ -9,7 +9,10 @@ import { AgentsRoster } from "@/components/agents/AgentsRoster";
 import { ContactSection } from "@/components/home/ContactSection";
 
 export const metadata: Metadata = {
-  title: "Our Team | Housus Real Estate",
+  title: "Kuala Lumpur Luxury Real Estate Agents | Housus Real Estate",
+  description:
+    "Meet Housus Real Estate's dedicated property advisors in Kuala Lumpur. Get data-backed guidance on luxury condos, landed homes and new launches.",
+  alternates: { canonical: "/agents" },
 };
 
 const STAGGER_S = 0.06;

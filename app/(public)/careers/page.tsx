@@ -5,6 +5,7 @@ import { Reveal } from "@/components/ui/Reveal";
 export const metadata: Metadata = {
   title: "Careers | Housus Real Estate",
   description: "Join Housus Real Estate as an agent and sell Kuala Lumpur's finest homes.",
+  alternates: { canonical: "/careers" },
 };
 
 export default function CareersPage() {
