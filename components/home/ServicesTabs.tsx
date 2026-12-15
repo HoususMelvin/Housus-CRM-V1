@@ -377,13 +377,13 @@ const services: ServiceItem[] = [
     kind: "sell",
     title: "Sell",
     body: "Priced against recent sales and shown to buyers who are ready to move.",
-    cta: { label: "Request a free valuation", href: "/#contact" },
+    cta: { label: "Request a free valuation", href: "/?enquiry=valuation#contact" },
   },
   {
     kind: "manage",
     title: "Property Management",
     body: "Renovation, interior design, rental, marketing and asset disposal handled end to end.",
-    cta: { label: "Talk to our team", href: "/#contact" },
+    cta: { label: "Talk to our team", href: "/?enquiry=manage#contact" },
   },
 ];
 
@@ -406,7 +406,19 @@ export function ServicesTabs() {
           {services.map((service) => (
             <RevealItem key={service.title}>
               {/* Hover: the illustration lifts slightly; the link arrow nudges up-right. */}
-              <Link href={service.cta.href} className="group flex flex-col items-center text-center text-ink">
+              <Link
+                href={service.cta.href}
+                onClick={() => {
+                  if (service.kind === "sell" || service.kind === "manage") {
+                    window.dispatchEvent(
+                      new CustomEvent("housus:contact-enquiry", {
+                        detail: service.kind === "sell" ? "sell" : "manage",
+                      }),
+                    );
+                  }
+                }}
+                className="group flex flex-col items-center text-center text-ink"
+              >
                 <div className="h-[204px] w-[204px] transition-transform duration-500 ease-out group-hover:-translate-y-1">
                   {service.kind === "buy" && <BuyCrest />}
                   {service.kind === "sell" && <SellCrest />}

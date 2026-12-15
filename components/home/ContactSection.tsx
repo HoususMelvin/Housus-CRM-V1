@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { properties } from "@/data/properties";
 import { Button } from "@/components/ui/SiteButton";
 import { Reveal } from "@/components/ui/Reveal";
@@ -10,11 +10,40 @@ import { ChevronDown, MapPin, MessageCircle, Phone } from "lucide-react";
 import { AGENCY, whatsappLink } from "@/lib/utils";
 import logoV2Cream from "@/assets/logo-v2-cream.svg";
 
+type EnquiryType = "" | "buy" | "sell" | "rent" | "manage" | "general";
+
+const TOPIC_OPTIONS: { value: Exclude<EnquiryType, "">; label: string }[] = [
+  { value: "buy", label: "Buying" },
+  { value: "sell", label: "Selling / Free Valuation" },
+  { value: "rent", label: "Renting" },
+  { value: "manage", label: "Property Management" },
+  { value: "general", label: "General Enquiry" },
+];
+
 // Shared enquiry form (card style from the Veyora reference, Aariz 4 Dec), used by the homepage/About contact section and the /contact page.
 function ContactForm({ className = "" }: { className?: string }) {
+  const [enquiryType, setEnquiryType] = useState<EnquiryType>("");
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("enquiry");
+    if (param === "valuation" || param === "sell") setEnquiryType("sell");
+    else if (param === "manage") setEnquiryType("manage");
+    else if (param === "buy") setEnquiryType("buy");
+    else if (param === "rent") setEnquiryType("rent");
+    else if (param === "general") setEnquiryType("general");
+
+    const onSelect = (e: Event) => {
+      const detail = (e as CustomEvent<EnquiryType>).detail;
+      if (detail === "buy" || detail === "sell" || detail === "rent" || detail === "manage" || detail === "general") {
+        setEnquiryType(detail);
+      }
+    };
+    window.addEventListener("housus:contact-enquiry", onSelect);
+    return () => window.removeEventListener("housus:contact-enquiry", onSelect);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -23,6 +52,21 @@ function ContactForm({ className = "" }: { className?: string }) {
     setErrorMsg("");
     setSent(false);
     setSubmitting(true);
+
+    const propertyLocation = String(f.get("propertyLocation") ?? "").trim();
+    const selectedDevelopment = String(f.get("development") ?? "").trim();
+    const development =
+      enquiryType === "buy" || enquiryType === "rent"
+        ? selectedDevelopment || (enquiryType === "rent" ? "Renting" : "Buying")
+        : enquiryType === "sell"
+          ? propertyLocation
+            ? `Free Valuation: ${propertyLocation}`
+            : "Free Valuation"
+          : enquiryType === "manage"
+            ? propertyLocation
+              ? `Property Management: ${propertyLocation}`
+              : "Property Management"
+            : "General Enquiry";
 
     try {
       const res = await fetch("/api/enquiries", {
@@ -33,7 +77,8 @@ function ContactForm({ className = "" }: { className?: string }) {
           name: String(f.get("name") ?? "").trim(),
           phone: String(f.get("phone") ?? "").trim(),
           email: String(f.get("email") ?? "").trim(),
-          development: String(f.get("development") ?? "").trim(),
+          development,
+          area: enquiryType === "sell" || enquiryType === "manage" ? propertyLocation : undefined,
           message: String(f.get("message") ?? "").trim(),
         }),
       });
@@ -61,16 +106,54 @@ function ContactForm({ className = "" }: { className?: string }) {
       <input className="field" name="phone" placeholder="Phone number *" required />
       <input className="field sm:col-span-2" name="email" type="email" placeholder="Email" />
       <span className="relative block sm:col-span-2">
-        <select className="field field-select" name="development" defaultValue="">
-          <option value="">Which property are you interested in?</option>
-          {properties.map((p) => (
-            <option key={p.slug}>{p.name}</option>
+        <select
+          className={`field field-select ${enquiryType === "" ? "field-empty" : ""}`}
+          name="topic"
+          value={enquiryType}
+          onChange={(e) => setEnquiryType(e.target.value as EnquiryType)}
+          aria-label="Select a topic"
+        >
+          <option value="">Select a Topic</option>
+          {TOPIC_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
           ))}
-          <option>Not sure yet</option>
         </select>
         <ChevronDown className="field-chevron" aria-hidden />
       </span>
-      <textarea className="field h-28 py-2 sm:col-span-2" name="message" placeholder="Message (optional)" />
+      {(enquiryType === "buy" || enquiryType === "rent") && (
+        <span className="relative block sm:col-span-2">
+          <select className="field field-select" name="development" defaultValue="">
+            <option value="">Which property are you interested in?</option>
+            {properties.map((p) => (
+              <option key={p.slug}>{p.name}</option>
+            ))}
+            <option>Not sure yet</option>
+          </select>
+          <ChevronDown className="field-chevron" aria-hidden />
+        </span>
+      )}
+      {(enquiryType === "sell" || enquiryType === "manage") && (
+        <input
+          className="field sm:col-span-2"
+          name="propertyLocation"
+          placeholder={
+            enquiryType === "sell"
+              ? "Property name or area for valuation (e.g. Mont Kiara, Bangsar)"
+              : "Property name or area (e.g. KLCC, Damansara Heights)"
+          }
+        />
+      )}
+      <textarea
+        className="field h-28 py-2 sm:col-span-2"
+        name="message"
+        placeholder={
+          enquiryType === "sell"
+            ? "Property type, approximate size, or preferred time to speak (optional)"
+            : "Message (optional)"
+        }
+      />
       <Button type="submit" disabled={submitting} className="sm:col-span-2">
         {submitting ? "Sending…" : "Send enquiry"}
       </Button>
@@ -127,7 +210,7 @@ export function ContactPageBody() {
             <h1 className="mt-3 text-5xl leading-[1.05] lg:text-[80px]">Get in touch</h1>
           </div>
           <p className="max-w-md text-lg text-muted lg:text-right">
-            Whether you&apos;re buying, renting or simply exploring, we&apos;re here to help.
+            Whether you&apos;re buying, selling, renting or simply exploring, we&apos;re here to help.
           </p>
         </div>
 
