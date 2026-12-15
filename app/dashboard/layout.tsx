@@ -1,6 +1,12 @@
+import type { Metadata } from 'next';
 import { requireRole } from '@/lib/auth';
 import { getNavItems } from '@/lib/nav';
 import { Sidebar } from '@/components/Sidebar';
+
+export const metadata: Metadata = {
+  title: 'Agent Dashboard | Housus',
+  robots: { index: false, follow: false },
+};
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireRole(['agent', 'team_lead']);

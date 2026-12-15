@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { FooterSlot } from '@/components/layout/FooterSlot';
+import { ContentProtection } from '@/components/layout/ContentProtection';
 import { CurrencyProvider } from '@/components/ui/CurrencyProvider';
 
 const sans = localFont({
@@ -42,14 +43,37 @@ const display = localFont({
   variable: '--font-display',
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://housus.co';
+
 export const metadata: Metadata = {
-  title: 'Housus Real Estate | Luxury property in Kuala Lumpur',
-  description: 'Luxury new developments and resale homes in Kuala Lumpur. Filter by price, bedrooms and area, then speak to an agent.',
+  metadataBase: new URL(SITE_URL),
+  title: 'Housus Real Estate | Luxury Property in Kuala Lumpur',
+  description:
+    'Luxury new developments and resale homes in Kuala Lumpur. Filter by price, bedrooms and area, then speak to a dedicated Housus advisor.',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_MY',
+    url: SITE_URL,
+    siteName: 'Housus Real Estate',
+    title: 'Housus Real Estate | Luxury Property in Kuala Lumpur',
+    description:
+      'Luxury new developments and resale homes in Kuala Lumpur. Filter by price, bedrooms and area, then speak to a dedicated Housus advisor.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Housus Real Estate | Luxury Property in Kuala Lumpur',
+    description:
+      'Luxury new developments and resale homes in Kuala Lumpur.',
+  },
 };
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`${sans.variable} ${serif.variable} ${display.variable} flex min-h-screen flex-col bg-paper font-sans text-ink antialiased`}>
+    <div className={`${sans.variable} ${serif.variable} ${display.variable} public-content-protected flex min-h-screen flex-col bg-paper font-sans text-ink antialiased`}>
+      <ContentProtection />
       <CurrencyProvider>
         <Navbar />
         <main className="flex-1 bg-paper">{children}</main>
