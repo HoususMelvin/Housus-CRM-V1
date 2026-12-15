@@ -54,6 +54,37 @@
   .field-chevron {
     @apply pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted;
   }
+
+  /* Editorial CRM utilities */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+  .hairline-border {
+    border: 1px solid rgba(184, 168, 151, 0.42);
+  }
+  .hairline-b {
+    border-bottom: 1px solid rgba(184, 168, 151, 0.38);
+  }
+  .hairline-t {
+    border-top: 1px solid rgba(184, 168, 151, 0.38);
+  }
+  .hairline-l {
+    border-left: 1px solid rgba(184, 168, 151, 0.38);
+  }
+  .micro-label {
+    @apply font-display;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .paper-texture {
+    background-image: radial-gradient(rgba(46, 15, 16, 0.03) 1px, transparent 0);
+    background-size: 24px 24px;
+  }
+  .debossed-crest {
+    filter: drop-shadow(0px 1px 0px rgba(239, 230, 218, 0.45)) drop-shadow(0px -1px 1px rgba(46, 15, 16, 0.18));
+  }
 }
 
 @keyframes word-rise {

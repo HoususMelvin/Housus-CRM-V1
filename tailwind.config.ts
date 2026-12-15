@@ -15,6 +15,8 @@ const config: Config = {
         cream: '#EFEBE3',
         // Website design system tokens
         paper: '#EFE6DA',
+        bone: '#EFE6DA',
+        alabaster: '#F6F0E8',
         surface: '#FFFFFF',
         ink: '#0B0909',
         muted: '#5F5A55',
@@ -24,6 +26,10 @@ const config: Config = {
         mahogany: '#2E0F10',
         onyx: '#0B0909',
         accent: { DEFAULT: '#0B0909', dark: '#2E0F10', soft: '#E4D9CC' },
+      },
+      boxShadow: {
+        editorial: '0 10px 30px -10px rgba(11, 9, 9, 0.06)',
+        dossier: '-12px 0 40px rgba(11, 9, 9, 0.14)',
       },
       fontFamily: {
         sans: ['var(--font-sans, var(--font-avenir))', 'system-ui', 'sans-serif'],
