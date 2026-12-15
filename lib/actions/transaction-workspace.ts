@@ -49,7 +49,11 @@ export async function updateDocumentStatus(documentId: string, transactionId: st
   const { data: transaction } = await supabase.from('transactions').select('agent_id').eq('id', transactionId).single();
   if (!transaction || transaction.agent_id !== user.id) return { ok: false, error: 'Not your transaction.' };
 
-  const { error } = await supabase.from('documents').update({ status }).eq('id', documentId);
+  const { error } = await supabase
+    .from('documents')
+    .update({ status })
+    .eq('id', documentId)
+    .eq('transaction_id', transactionId);
   if (error) return { ok: false, error: error.message };
 
   revalidatePath(`/dashboard/transactions/${transactionId}`);

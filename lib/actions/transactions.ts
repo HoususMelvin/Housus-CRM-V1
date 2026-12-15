@@ -73,7 +73,14 @@ export async function addManualClientsBulk(rows: ManualClientInput[]): Promise<A
 
 export async function deleteManualClient(transactionId: string): Promise<ActionResult> {
   const supabase = await createServerClient();
-  const { error } = await supabase.from('transactions').delete().eq('id', transactionId);
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: 'Not signed in.' };
+
+  const { error } = await supabase
+    .from('transactions')
+    .delete()
+    .eq('id', transactionId)
+    .eq('agent_id', user.id);
   if (error) return { ok: false, error: error.message };
 
   revalidatePath('/dashboard/clients');
@@ -103,7 +110,14 @@ export async function updateLeadQuality(transactionId: string, quality: string):
   if (!LEAD_QUALITIES.includes(quality)) return { ok: false, error: 'Invalid lead quality.' };
 
   const supabase = await createServerClient();
-  const { error } = await supabase.from('transactions').update({ lead_quality: quality }).eq('id', transactionId);
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: 'Not signed in.' };
+
+  const { error } = await supabase
+    .from('transactions')
+    .update({ lead_quality: quality })
+    .eq('id', transactionId)
+    .eq('agent_id', user.id);
   if (error) return { ok: false, error: error.message };
 
   revalidatePath(`/dashboard/clients/${transactionId}`);

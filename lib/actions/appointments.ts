@@ -34,7 +34,8 @@ export async function updateAppointment(id: string, title: string, type: string,
   const { error } = await supabase
     .from('appointments')
     .update({ title: title.trim(), type, scheduled_at: scheduledAt })
-    .eq('id', id);
+    .eq('id', id)
+    .eq('agent_id', user.id);
   if (error) return { ok: false, error: error.message };
 
   revalidatePath('/dashboard/calendar');
