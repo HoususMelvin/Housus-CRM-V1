@@ -251,11 +251,19 @@ async function main() {
       continue;
     }
 
-    const { error: propErr } = await supabase
+    const { data: existingProp, error: findErr } = await supabase
       .from("properties")
-      .upsert({ ...row, listed_by_agent_id: listedBy }, { onConflict: "slug" });
-    if (propErr) throw new Error(`Failed upserting property ${row.slug}: ${propErr.message}`);
-    console.log(`[property] upserted ${row.slug}`);
+      .select("id")
+      .eq("slug", row.slug)
+      .maybeSingle();
+    if (findErr) throw new Error(`Failed checking property ${row.slug}: ${findErr.message}`);
+
+    const payload = { ...row, listed_by_agent_id: listedBy };
+    const { error: propErr } = existingProp
+      ? await supabase.from("properties").update(payload).eq("id", existingProp.id)
+      : await supabase.from("properties").insert(payload);
+    if (propErr) throw new Error(`Failed saving property ${row.slug}: ${propErr.message}`);
+    console.log(`[property] ${existingProp ? "updated" : "inserted"} ${row.slug}`);
   }
 
   console.log(`Properties processed: ${PROPERTIES.length}`);

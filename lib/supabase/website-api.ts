@@ -115,14 +115,32 @@ export async function upsertClient(input: {
   const email = input.email?.trim().toLowerCase() || null;
 
   try {
-    const query = phoneNormalized ? "clients?on_conflict=phone_normalized" : "clients";
-    const prefer = phoneNormalized
-      ? "resolution=merge-duplicates,return=representation"
-      : "return=representation";
+    // Check existing client by normalized phone first (works cleanly with partial unique index)
+    if (phoneNormalized) {
+      const findRes = await fetch(
+        `${cfg.url}/rest/v1/clients?phone_normalized=eq.${encodeURIComponent(phoneNormalized)}&select=id&limit=1`,
+        { headers: buildHeaders(cfg.key) },
+      );
+      if (findRes.ok) {
+        const existing = (await findRes.json()) as { id: string }[];
+        if (existing[0]?.id) {
+          await fetch(`${cfg.url}/rest/v1/clients?id=eq.${encodeURIComponent(existing[0].id)}`, {
+            method: "PATCH",
+            headers: buildHeaders(cfg.key),
+            body: JSON.stringify({
+              name: input.name,
+              ...(email ? { email } : {}),
+              updated_at: new Date().toISOString(),
+            }),
+          });
+          return existing[0].id;
+        }
+      }
+    }
 
-    const res = await fetch(`${cfg.url}/rest/v1/${query}`, {
+    const res = await fetch(`${cfg.url}/rest/v1/clients`, {
       method: "POST",
-      headers: buildHeaders(cfg.key, { Prefer: prefer }),
+      headers: buildHeaders(cfg.key, { Prefer: "return=representation" }),
       body: JSON.stringify({
         name: input.name,
         phone: input.phone || null,
