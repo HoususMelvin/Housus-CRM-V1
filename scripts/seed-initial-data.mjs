@@ -199,9 +199,9 @@ async function main() {
       continue;
     }
 
+    const isPending = emailLower.endsWith("@pending.housus.co");
     let userId = existingUser?.id;
     if (!userId) {
-      const isPending = emailLower.endsWith("@pending.housus.co");
       const { data: created, error: createErr } = await supabase.auth.admin.createUser({
         email: agent.email,
         email_confirm: !isPending,
@@ -221,7 +221,7 @@ async function main() {
         name: agent.name,
         phone: agent.phone,
         email: agent.email,
-        status: "active",
+        status: isPending ? "unassigned" : "active",
       },
       { onConflict: "id" },
     );
