@@ -26,9 +26,9 @@ const config: Config = {
         accent: { DEFAULT: '#0B0909', dark: '#2E0F10', soft: '#E4D9CC' },
       },
       fontFamily: {
-        serif: ['var(--font-canela)', 'Georgia', 'serif'],
-        sans: ['var(--font-avenir)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-avenir)', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans, var(--font-avenir))', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-serif, var(--font-canela))', 'Georgia', 'serif'],
+        display: ['var(--font-display, var(--font-sans, var(--font-avenir)))', 'system-ui', 'sans-serif'],
       },
       maxWidth: { site: '2200px' },
     },
