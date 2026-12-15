@@ -1,14 +1,32 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { createPublicClient } from '@/lib/supabase/public';
 import { PIPELINE_STAGES } from '@/lib/pipeline';
 
+export const metadata: Metadata = {
+  title: 'Journey Tracker | Housus',
+  robots: { index: false, follow: false },
+};
+
 const TYPE_LABEL: Record<string, string> = { buy: 'Buy', sell: 'Sell', rental: 'Rent' };
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function ClientJourneyTrackerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (!UUID_RE.test(id)) notFound();
+
   const supabase = createPublicClient();
 
-  const { data: transaction } = await supabase.from('transactions').select('id, type, current_stage').eq('id', id).single();
+  // Prefer the single-UUID RPC (migration 0046); fall back to narrow select if 0046 isn't applied yet.
+  let transaction: { id: string; type: string; current_stage: string } | null = null;
+  const rpcRes = await supabase.rpc('get_public_transaction_status', { p_id: id });
+  if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+    transaction = rpcRes.data[0] ?? null;
+  } else if (rpcRes.error?.code === 'PGRST202') {
+    const { data } = await supabase.from('transactions').select('id, type, current_stage').eq('id', id).single();
+    transaction = data;
+  }
+
   if (!transaction) notFound();
 
   const currentStageIndex = PIPELINE_STAGES.indexOf(transaction.current_stage as (typeof PIPELINE_STAGES)[number]);
