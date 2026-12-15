@@ -12,7 +12,7 @@ import isaac from "@assets/agents/isaac-lee.jpg";
 import daphne from "@assets/agents/daphne.jpg";
 
 export const MASTER_AGENT_CONTACTS: Record<string, string[]> = {
-  "Daphne Poh Cing-Vern": ["012-2196448"],
+  "Daphne Poh": ["012-2196448"],
   "Mani Mala A/P Ponnampalam": ["012-5153982", "016-2025725"],
   "Tan Chee Yun": ["013-3487468"],
   "Daryl Toh Chen Chien": ["019-3179883"],
@@ -78,8 +78,8 @@ export const agents: Agent[] = [
   { name: "Daryl Toh", role: "Housus Real Estate", photo: daryl, phone: "019-3179883", photoBg: "#FAFAFA" },
   { name: "Rachael Koh", role: "Housus Real Estate", photo: rachael, phone: "018-6605338" },
   { name: "Zarina Suleymanova", role: "Housus Real Estate", photo: zarina, phone: "019-2223915" },
-  { name: "Sheena Madonna Monterio", role: "Housus Real Estate", photo: sheena, phone: "012-6968441" },
+  { name: "Sheena Madonna", role: "Housus Real Estate", photo: sheena, phone: "012-6968441" },
   { name: "Ee Vonne Lim", role: "Housus Real Estate", photo: eeVonne, phone: "012-3230551" },
   { name: "Isaac Lee", role: "Housus Real Estate", photo: isaac, phone: "017-6109727" }, // folder name "LEE GY ZHE"
-  { name: "Daphne Poh Cing-Vern", role: "Housus Real Estate", photo: daphne, phone: "012-2196448" },
+  { name: "Daphne Poh", role: "Housus Real Estate", photo: daphne, phone: "012-2196448" },
 ];
