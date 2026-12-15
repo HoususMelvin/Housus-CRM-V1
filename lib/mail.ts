@@ -3,7 +3,6 @@ import path from "node:path";
 import nodemailer from "nodemailer";
 import type Mail from "nodemailer/lib/mailer";
 
-export const DEFAULT_SMTP_HOST = "smtp.gmail.com";
 export const DEFAULT_SMTP_PORT = 465;
 export const DEFAULT_SMTP_USER = "support@housus.co";
 export const DEFAULT_CAREERS_RECIPIENTS = [
@@ -87,7 +86,10 @@ export function stripHeaderBreaks(value: string): string {
 }
 
 export function getSmtpConfig() {
-  const host = (process.env.SMTP_HOST || DEFAULT_SMTP_HOST).trim();
+  const host = process.env.SMTP_HOST?.trim();
+  if (!host) {
+    throw new SmtpConfigError("SMTP_HOST is not configured.");
+  }
   const parsedPort = Number.parseInt(process.env.SMTP_PORT || "", 10);
   const port = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : DEFAULT_SMTP_PORT;
   const secure =
