@@ -277,7 +277,7 @@ export default async function PropertyPage({ params }: Props) {
             <Link key={o.slug} href={`/properties/${o.slug}`} className="group">
               <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-ink/5">
                 {o.images[0] ? (
-                  <Image src={o.images[0]} alt={o.name} fill placeholder="blur" sizes="(min-width: 1024px) 22vw, 45vw" className="object-cover transition-transform duration-300 group-hover:scale-105" />
+                  <Image src={o.images[0]} alt={o.name} fill placeholder={typeof o.images[0] === "string" ? undefined : "blur"} sizes="(min-width: 1024px) 22vw, 45vw" className="object-cover transition-transform duration-300 group-hover:scale-105" />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-xs uppercase tracking-[0.16em] text-muted">
                     Photos coming soon

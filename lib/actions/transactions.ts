@@ -24,6 +24,8 @@ type ManualClientInput = {
   interest?: string;
   stage?: string;
   temperature?: string;
+  dealValue?: number;
+  note?: string;
 };
 
 function normalizeManualClient(input: ManualClientInput, agentId: string) {
@@ -37,6 +39,7 @@ function normalizeManualClient(input: ManualClientInput, agentId: string) {
     client_phone: input.phone?.trim() || null,
     client_email: input.email?.trim() || null,
     client_interest: input.interest?.trim() || null,
+    ...(typeof input.dealValue === 'number' && input.dealValue > 0 ? { deal_value: input.dealValue } : {}),
   };
 }
 
@@ -47,8 +50,20 @@ export async function addManualClient(input: ManualClientInput): Promise<ActionR
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: 'Not signed in.' };
 
-  const { error } = await supabase.from('transactions').insert(normalizeManualClient(input, user.id));
+  const { data: inserted, error } = await supabase
+    .from('transactions')
+    .insert(normalizeManualClient(input, user.id))
+    .select('id')
+    .single();
   if (error) return { ok: false, error: error.message };
+
+  if (inserted?.id && input.note?.trim()) {
+    await supabase.from('notes').insert({
+      transaction_id: inserted.id,
+      author_id: user.id,
+      body: input.note.trim(),
+    });
+  }
 
   revalidatePath('/dashboard/clients');
   revalidatePath('/dashboard/pipeline');

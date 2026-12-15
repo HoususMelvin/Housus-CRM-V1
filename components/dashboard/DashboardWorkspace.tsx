@@ -15,6 +15,8 @@ import {
   Home,
   Inbox,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   User,
   Users,
@@ -132,6 +134,7 @@ export function DashboardWorkspace({
   };
   const [activeTab, setActiveTab] = useState<DashboardTab>(initialTab);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [deals, setDeals] = useState<DealRecord[]>(initialData.deals);
   const [stageFilter, setStageFilter] = useState<"All" | PipelineStage>("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -261,11 +264,13 @@ export function DashboardWorkspace({
     router.refresh();
   }
 
-  async function handleCreateDeal(input: Omit<DealRecord, "id" | "fee" | "probability" | "notes">) {
+  async function handleCreateDeal(input: Omit<DealRecord, "id" | "fee" | "probability" | "notes"> & { notes?: string[] }) {
     const res = await addManualClient({
       name: input.buyer,
       interest: input.property,
       stage: input.stage,
+      dealValue: input.price,
+      note: input.notes?.[0],
     });
     if (!res.ok) {
       showToast(res.error);
@@ -371,9 +376,9 @@ export function DashboardWorkspace({
 
       {/* LEFT SIDEBAR (Rich Mahogany #2E0F10) */}
       <aside
-        className={`fixed left-0 top-0 z-50 flex h-screen w-72 shrink-0 flex-col justify-between border-r border-taupe/20 bg-mahogany text-[#E8DED2] transition-transform duration-300 lg:sticky lg:translate-x-0 ${
+        className={`fixed left-0 top-0 z-50 flex h-screen w-72 shrink-0 flex-col justify-between overflow-hidden border-r border-taupe/20 bg-mahogany text-[#E8DED2] transition-all duration-300 ease-in-out lg:sticky lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        } ${sidebarOpen ? "lg:w-72 lg:opacity-100" : "lg:w-0 lg:border-r-0 lg:opacity-0"}`}
       >
         <div>
           <div className="relative flex flex-col items-center border-b border-taupe/15 px-7 pb-6 pt-6 text-center">
@@ -486,15 +491,30 @@ export function DashboardWorkspace({
         {/* TOP EDITORIAL HEADER BAR */}
         <div className="sticky top-0 z-20 bg-bone/90 px-5 py-5 backdrop-blur-md hairline-b sm:px-8 lg:px-10">
           <div className="mx-auto flex max-w-[1440px] flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <span className="micro-label text-oxblood">Kuala Lumpur Agent Desk</span>
-                <span className="text-taupe">•</span>
-                <span className="text-xs tracking-wide text-onyx/65">{todayFormatted}</span>
+            <div className="flex items-start gap-3">
+              <button
+                type="button"
+                onClick={() => setSidebarOpen((v) => !v)}
+                aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+                title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+                className="mt-0.5 hidden cursor-pointer rounded-lg bg-alabaster/85 p-2 text-onyx/75 hairline-border transition hover:border-oxblood hover:text-oxblood lg:inline-flex"
+              >
+                {sidebarOpen ? (
+                  <PanelLeftClose className="h-4 w-4" aria-hidden />
+                ) : (
+                  <PanelLeftOpen className="h-4 w-4" aria-hidden />
+                )}
+              </button>
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <span className="micro-label text-oxblood">Kuala Lumpur Agent Desk</span>
+                  <span className="text-taupe">•</span>
+                  <span className="text-xs tracking-wide text-onyx/65">{todayFormatted}</span>
+                </div>
+                <h1 className="mt-0.5 font-serif text-2xl font-medium tracking-tight text-onyx sm:text-3xl">
+                  {TAB_TITLES[activeTab]}
+                </h1>
               </div>
-              <h1 className="mt-0.5 font-serif text-2xl font-medium tracking-tight text-onyx sm:text-3xl">
-                {TAB_TITLES[activeTab]}
-              </h1>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -628,12 +648,12 @@ export function DashboardWorkspace({
                     <span className="micro-label whitespace-nowrap text-onyx/60">New Leads</span>
                   </div>
                   <div className="mt-4 flex items-baseline gap-2">
-                    <span className="font-serif text-3xl font-medium tabular-nums text-onyx sm:text-4xl">
+                    <span className="font-serif text-4xl font-medium tabular-nums text-onyx sm:text-5xl">
                       {openRequestsCount}
                     </span>
                     <span className="text-xs text-onyx/55">Awaiting Accept</span>
                   </div>
-                  <div className="mt-3 border-t-2 border-t-yellow-600 pt-3 text-xs text-onyx/65 hairline-t">
+                  <div className="mt-3 pt-3 text-xs text-onyx/65 hairline-t">
                     <span>Website • WhatsApp • Ads</span>
                   </div>
                 </button>
@@ -650,12 +670,12 @@ export function DashboardWorkspace({
                     </span>
                   </div>
                   <div className="mt-4 flex items-baseline gap-2">
-                    <span className="font-serif text-3xl font-medium tabular-nums text-oxblood sm:text-4xl">
+                    <span className="font-serif text-4xl font-medium tabular-nums text-oxblood sm:text-5xl">
                       {activeTransactionsCount}
                     </span>
                     <span className="text-xs text-onyx/55">In Pipeline</span>
                   </div>
-                  <div className="mt-3 border-t-2 border-t-green-700 pt-3 text-xs text-onyx/65 hairline-t">
+                  <div className="mt-3 pt-3 text-xs text-onyx/65 hairline-t">
                     <span>
                       <strong className="font-medium tabular-nums text-onyx">
                         {formatMYR(deals.reduce((s, d) => s + d.price, 0))}
@@ -671,12 +691,12 @@ export function DashboardWorkspace({
                     <span className="micro-label whitespace-nowrap text-onyx/60">Pending Docs</span>
                   </div>
                   <div className="mt-4 flex items-baseline gap-2">
-                    <span className="font-serif text-3xl font-medium tabular-nums text-onyx sm:text-4xl">
+                    <span className="font-serif text-4xl font-medium tabular-nums text-onyx sm:text-5xl">
                       {pendingDocsCount}
                     </span>
                     <span className="text-xs text-onyx/55">Files Due</span>
                   </div>
-                  <div className="mt-3 space-y-1.5 border-t-2 border-t-orange-600 pt-3 hairline-t">
+                  <div className="mt-3 space-y-1.5 pt-3 hairline-t">
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-taupe/25">
                       <div
                         className="h-full rounded-full bg-oxblood"
@@ -698,12 +718,12 @@ export function DashboardWorkspace({
                     </span>
                   </div>
                   <div className="mt-4 flex items-baseline gap-2">
-                    <span className="font-serif text-3xl font-medium tabular-nums text-onyx sm:text-4xl">
+                    <span className="font-serif text-4xl font-medium tabular-nums text-onyx sm:text-5xl">
                       {openFollowUpsCount}
                     </span>
                     <span className="text-xs text-onyx/55">Priority Tasks</span>
                   </div>
-                  <div className="mt-3 flex items-center justify-between border-t-2 border-t-red-700 pt-3 text-xs text-onyx/65 hairline-t">
+                  <div className="mt-3 flex items-center justify-between pt-3 text-xs text-onyx/65 hairline-t">
                     <span>Hot &amp; Warm Leads</span>
                     <span className="font-medium text-oxblood">Today</span>
                   </div>
@@ -912,7 +932,7 @@ export function DashboardWorkspace({
                       <button
                         type="button"
                         onClick={() => setActiveTab("calendar")}
-                        className="cursor-pointer rounded-full border border-taupe/25 bg-oxblood px-2.5 py-1 micro-label text-[9px] text-[#E8DED2] transition hover:bg-oxblood/80"
+                        className="cursor-pointer rounded-full bg-bone px-3 py-1.5 micro-label text-[9px] text-mahogany transition hover:bg-alabaster"
                       >
                         Calendar →
                       </button>

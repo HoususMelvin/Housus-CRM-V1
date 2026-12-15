@@ -69,7 +69,7 @@ export function WhoIsHousus() {
                   src={houseV2Cream}
                   alt=""
                   aria-hidden="true"
-                  className="h-10 w-8 shrink-0 object-contain opacity-90"
+                  className="h-12 w-10 shrink-0 object-contain opacity-95 sm:h-14 sm:w-11"
                 />
               </div>
             </div>

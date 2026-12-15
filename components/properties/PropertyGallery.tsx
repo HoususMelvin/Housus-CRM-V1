@@ -24,8 +24,12 @@ type Props = {
 // "View all photos" and opens a full-screen viewer with left/right arrows. Every photo in the viewer
 // sits in the same 16:10 frame.
 export function PropertyGallery({ name, subtitle, images, moreImages = [], viewerOnlyImages = [] }: Props) {
-  const imageKey = (i: PropertyImage) =>
-    typeof i === "string" ? i : i.blurDataURL ? `${i.width}x${i.height}:${i.blurDataURL}` : i.src;
+  const imageKey = (i: PropertyImage) => {
+    const raw = typeof i === "string" ? i : i.src;
+    const file = raw.split("?")[0].split("/").pop() ?? raw;
+    // Strip Next.js content hash (e.g. name.a1b2c3d4.jpg) and extension so Supabase URLs and StaticImageData match
+    return file.replace(/(\.[a-f0-9]{6,})?\.[a-z0-9]+$/i, "").toLowerCase();
+  };
   const seen = new Set(images.map(imageKey));
   const dedupe = (list: PropertyImage[]) =>
     list.filter((i) => {

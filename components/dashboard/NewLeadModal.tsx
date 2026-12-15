@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
+import { StyledSelect } from "@/components/ui/StyledSelect";
 import { PIPELINE_STAGES, type DealRecord, type PipelineStage } from "@/data/dashboard";
 
 export function NewLeadModal({
@@ -84,17 +85,18 @@ export function NewLeadModal({
               <label className="mb-1.5 block micro-label text-[9px] text-onyx/70">
                 KL Enclave
               </label>
-              <select
+              <StyledSelect
                 value={enclave}
                 onChange={(e) => setEnclave(e.target.value)}
-                className="w-full rounded-lg bg-bone/60 px-3.5 py-2.5 text-sm hairline-border focus:border-oxblood focus:outline-none"
+                wrapperClassName="w-full"
+                className="rounded-lg bg-bone/60 py-2.5 text-sm"
               >
                 <option value="KLCC">KLCC</option>
                 <option value="Damansara Heights">Damansara Heights</option>
                 <option value="Taman Desa">Taman Desa</option>
                 <option value="Bangsar">Bangsar</option>
                 <option value="Mont Kiara">Mont Kiara</option>
-              </select>
+              </StyledSelect>
             </div>
             <div>
               <label className="mb-1.5 block micro-label text-[9px] text-onyx/70">
@@ -131,17 +133,18 @@ export function NewLeadModal({
               <label className="mb-1.5 block micro-label text-[9px] text-onyx/70">
                 Pipeline Stage
               </label>
-              <select
+              <StyledSelect
                 value={stage}
                 onChange={(e) => setStage(e.target.value as PipelineStage)}
-                className="w-full rounded-lg bg-bone/60 px-3.5 py-2.5 text-sm hairline-border focus:border-oxblood focus:outline-none"
+                wrapperClassName="w-full"
+                className="rounded-lg bg-bone/60 py-2.5 text-sm"
               >
                 {PIPELINE_STAGES.map((st) => (
                   <option key={st} value={st}>
                     {st}
                   </option>
                 ))}
-              </select>
+              </StyledSelect>
             </div>
           </div>
 

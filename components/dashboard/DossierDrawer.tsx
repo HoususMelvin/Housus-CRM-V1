@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { X } from "lucide-react";
 import { PIPELINE_STAGES, type DealRecord } from "@/data/dashboard";
 
@@ -123,6 +124,20 @@ export function DossierDrawer({
                     Docs &amp; Legal Status
                   </span>
                   <p className="leading-relaxed text-onyx/80">{deal.legalStatus}</p>
+                  <div className="flex flex-wrap gap-3 pt-2 hairline-t">
+                    <Link
+                      href={`/dashboard/transactions/${deal.id}`}
+                      className="micro-label text-[9px] text-oxblood hover:underline"
+                    >
+                      Open Financials &amp; Docs →
+                    </Link>
+                    <Link
+                      href={`/dashboard/clients/${deal.id}`}
+                      className="micro-label text-[9px] text-onyx/75 hover:text-oxblood hover:underline"
+                    >
+                      Open Client Record →
+                    </Link>
+                  </div>
                 </div>
 
                 <div className="space-y-2 pt-2">
