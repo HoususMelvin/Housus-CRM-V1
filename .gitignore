@@ -41,3 +41,6 @@ deno.lock
 
 # legal documents
 *.docx
+
+# confidential agent onboarding documents
+assets/Agent_s Info/
