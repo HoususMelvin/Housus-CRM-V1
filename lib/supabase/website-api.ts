@@ -180,6 +180,65 @@ export async function findPropertyIdBySlug(slug: string): Promise<string | null>
   }
 }
 
+/**
+ * Checks if the same client already submitted an enquiry for the same property
+ * and transaction type within `windowMinutes` (guards against double-click retries).
+ */
+export async function findRecentDuplicateRequest(input: {
+  clientId: string;
+  propertyId: string | null;
+  transactionType: WebsiteTransactionType;
+  windowMinutes?: number;
+}): Promise<{ id: string; created_at: string; assigned_agent_id: string | null } | null> {
+  const cfg = getSupabaseServerConfig();
+  if (!cfg || !input.clientId) return null;
+
+  const since = new Date(Date.now() - (input.windowMinutes ?? 2) * 60_000).toISOString();
+  const params = new URLSearchParams({
+    client_id: `eq.${input.clientId}`,
+    created_at: `gte.${since}`,
+    property_id: input.propertyId ? `eq.${input.propertyId}` : "is.null",
+    transaction_type: input.transactionType ? `eq.${input.transactionType}` : "is.null",
+    select: "id,created_at,assigned_agent_id",
+    order: "created_at.desc",
+    limit: "1",
+  });
+
+  try {
+    const res = await fetch(`${cfg.url}/rest/v1/requests?${params.toString()}`, {
+      headers: buildHeaders(cfg.key),
+    });
+    if (!res.ok) return null;
+    const rows = (await res.json()) as { id: string; created_at: string; assigned_agent_id: string | null }[];
+    return rows[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Looks up an internal CRM profile (name + email) by UUID so enquiry emails
+ * reflect the actual CRM-assigned agent instead of a static website fallback.
+ */
+export async function findProfileById(
+  profileId: string,
+): Promise<{ id: string; name: string; email: string | null } | null> {
+  const cfg = getSupabaseServerConfig();
+  if (!cfg || !profileId) return null;
+
+  try {
+    const res = await fetch(
+      `${cfg.url}/rest/v1/profiles?id=eq.${encodeURIComponent(profileId)}&select=id,name,email&limit=1`,
+      { headers: buildHeaders(cfg.key) },
+    );
+    if (!res.ok) return null;
+    const rows = (await res.json()) as { id: string; name: string; email: string | null }[];
+    return rows[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function insertCareerApplication(
   row: CareerApplicationInsert,
 ): Promise<CareerApplicationRow | null> {

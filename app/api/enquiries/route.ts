@@ -10,7 +10,9 @@ import {
   stripHeaderBreaks,
 } from "@/lib/mail";
 import {
+  findProfileById,
   findPropertyIdBySlug,
+  findRecentDuplicateRequest,
   insertPropertyRequest,
   isSupabaseConfigured,
   upsertClient,
@@ -129,6 +131,9 @@ export async function POST(req: NextRequest) {
             ? null
             : "buy";
 
+  let effectiveAgentEmail = agentEmail;
+  let savedToDb = false;
+
   if (isSupabaseConfigured()) {
     try {
       const [clientId, resolvedPropertyId] = await Promise.all([
@@ -145,6 +150,24 @@ export async function POST(req: NextRequest) {
             : Promise.resolve(null),
       ]);
 
+      // Guard against double-click / rapid duplicate submissions (2-minute window)
+      if (clientId) {
+        const recent = await findRecentDuplicateRequest({
+          clientId,
+          propertyId: resolvedPropertyId,
+          transactionType,
+          windowMinutes: 2,
+        });
+        if (recent) {
+          return NextResponse.json({
+            success: true,
+            message: "Enquiry submitted successfully.",
+            id: recent.id,
+            deduplicated: true,
+          });
+        }
+      }
+
       const saved = await insertPropertyRequest({
         ...(clientId ? { client_id: clientId } : {}),
         client_name: enquiry.name,
@@ -159,8 +182,22 @@ export async function POST(req: NextRequest) {
         message: crmMessageParts.length > 0 ? crmMessageParts.join(" | ") : null,
       });
       if (saved) {
+        savedToDb = true;
         enquiry.id = saved.id;
         enquiry.createdAt = saved.created_at;
+
+        // Sync email display & recipient with the actual CRM auto-assigned agent
+        if (saved.assigned_agent_id) {
+          const assignedProfile = await findProfileById(saved.assigned_agent_id);
+          if (assignedProfile) {
+            enquiry.agentName = assignedProfile.name;
+            if (assignedProfile.email && !assignedProfile.email.toLowerCase().endsWith("@pending.housus.co")) {
+              effectiveAgentEmail = assignedProfile.email;
+            }
+          }
+        } else {
+          enquiry.agentName = "Pending Assignment";
+        }
       }
     } catch (err) {
       console.error("[Enquiry Supabase Error]:", err);
@@ -184,7 +221,7 @@ export async function POST(req: NextRequest) {
 
   try {
     await sendMail({
-      to: getEnquiryRecipients(agentEmail),
+      to: getEnquiryRecipients(effectiveAgentEmail),
       subject,
       text,
       html,
@@ -192,17 +229,19 @@ export async function POST(req: NextRequest) {
       attachments,
     });
   } catch (err) {
-    console.error("[Enquiry Email Error]:", err);
-    if (err instanceof SmtpConfigError) {
+    console.error(savedToDb ? "[Enquiry Email Error (lead saved in CRM)]:" : "[Enquiry Email Error]:", err);
+    if (!savedToDb) {
+      if (err instanceof SmtpConfigError) {
+        return NextResponse.json(
+          { error: "Email delivery is not configured yet. Please message us on WhatsApp." },
+          { status: 503 },
+        );
+      }
       return NextResponse.json(
-        { error: "Email delivery is not configured yet. Please message us on WhatsApp." },
-        { status: 503 },
+        { error: "Unable to send your enquiry right now. Please try again or message us on WhatsApp." },
+        { status: 502 },
       );
     }
-    return NextResponse.json(
-      { error: "Unable to send your enquiry right now. Please try again or message us on WhatsApp." },
-      { status: 502 },
-    );
   }
 
   return NextResponse.json({
