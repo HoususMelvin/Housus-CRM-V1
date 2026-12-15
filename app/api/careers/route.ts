@@ -11,14 +11,20 @@ import {
   stripHeaderBreaks,
 } from "@/lib/mail";
 import { insertCareerApplication, isSupabaseConfigured } from "@/lib/supabase/website-api";
+import { checkRateLimit, clip, getClientIp, isHoneypotTriggered } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export type { CareerApplication };
 
-// In-memory store for development/preview
-const submissions: CareerApplication[] = [];
-
 export async function POST(req: NextRequest) {
+  const limit = checkRateLimit(`careers:${getClientIp(req)}`, 5, 10 * 60 * 1000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many submissions. Please wait a few minutes and try again." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } },
+    );
+  }
+
   let data: Record<string, unknown>;
   try {
     data = await req.json();
@@ -29,12 +35,19 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const firstName = String(data.firstName || data.name || "").trim();
-  const lastName = String(data.lastName || "").trim();
-  const phone = String(data.phone || "").trim();
-  const email = stripHeaderBreaks(String(data.email || ""));
-  const country = String(data.country || "Malaysia").trim();
-  const state = String(data.state || "Kuala Lumpur").trim();
+  if (isHoneypotTriggered(data)) {
+    return NextResponse.json({
+      success: true,
+      message: "Application submitted successfully.",
+    });
+  }
+
+  const firstName = clip(data.firstName || data.name, 100);
+  const lastName = clip(data.lastName, 100);
+  const phone = clip(data.phone, 40);
+  const email = stripHeaderBreaks(clip(data.email, 160));
+  const country = clip(data.country || "Malaysia", 80);
+  const state = clip(data.state || "Kuala Lumpur", 80);
   const optIn = Boolean(data.optIn);
 
   if (!firstName || !phone || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -49,10 +62,10 @@ export async function POST(req: NextRequest) {
     lastName,
     phone,
     email,
-    income: data.income ? String(data.income).trim() : undefined,
+    income: data.income ? clip(data.income, 100) : undefined,
     teamSize:
       data.teamSize !== undefined && data.teamSize !== null && String(data.teamSize).trim() !== ""
-        ? String(data.teamSize).trim()
+        ? clip(data.teamSize, 80)
         : undefined,
     country,
     state,
@@ -88,8 +101,7 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  submissions.push(application);
-  console.log("[Careers Application Received]:", application);
+  console.log("[Careers Application Received]:", { id: application.id, state: application.state });
 
   const fullName = stripHeaderBreaks([firstName, lastName].filter(Boolean).join(" "));
   const attachments = await loadHoususLogoAttachment();
@@ -124,12 +136,5 @@ export async function POST(req: NextRequest) {
     success: true,
     message: "Application submitted successfully.",
     id: application.id,
-  });
-}
-
-export async function GET() {
-  return NextResponse.json({
-    count: submissions.length,
-    applications: submissions,
   });
 }

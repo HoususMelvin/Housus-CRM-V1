@@ -10,10 +10,19 @@ import {
   stripHeaderBreaks,
 } from "@/lib/mail";
 import { insertPropertyRequest, isSupabaseConfigured } from "@/lib/supabase/website-api";
+import { checkRateLimit, clip, getClientIp, isHoneypotTriggered } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
+  const limit = checkRateLimit(`enquiries:${getClientIp(req)}`, 8, 10 * 60 * 1000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many enquiries sent. Please wait a few minutes or message us on WhatsApp." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } },
+    );
+  }
+
   let data: Record<string, unknown>;
   try {
     data = await req.json();
@@ -24,12 +33,19 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  if (isHoneypotTriggered(data)) {
+    return NextResponse.json({
+      success: true,
+      message: "Enquiry submitted successfully.",
+    });
+  }
+
   const source = data.source === "property" ? "property" : "contact";
-  const firstName = String(data.firstName || "").trim();
-  const lastName = String(data.lastName || "").trim();
-  const name = stripHeaderBreaks(String(data.name || `${firstName} ${lastName}`).trim());
-  const phone = stripHeaderBreaks(String(data.phone || "").trim());
-  const email = stripHeaderBreaks(String(data.email || "").trim());
+  const firstName = clip(data.firstName, 100);
+  const lastName = clip(data.lastName, 100);
+  const name = stripHeaderBreaks(clip(data.name || `${firstName} ${lastName}`, 160));
+  const phone = stripHeaderBreaks(clip(data.phone, 40));
+  const email = stripHeaderBreaks(clip(data.email, 160));
 
   if (!name || !phone) {
     return NextResponse.json(
@@ -65,10 +81,10 @@ export async function POST(req: NextRequest) {
   const intent: PropertyEnquiry["intent"] =
     rawIntent === "price" ? "price" : rawIntent === "viewing" ? "viewing" : "general";
 
-  const unitType = String(data.unitType || data.unit || "").trim() || undefined;
-  const budget = String(data.budget || "").trim() || undefined;
-  const size = String(data.size || "").trim() || undefined;
-  const visitorMessage = String(data.message || "").trim() || undefined;
+  const unitType = clip(data.unitType || data.unit, 80) || undefined;
+  const budget = clip(data.budget, 80) || undefined;
+  const size = clip(data.size, 80) || undefined;
+  const visitorMessage = clip(data.message, 2000) || undefined;
 
   const enquiry: PropertyEnquiry = {
     source,
@@ -122,7 +138,11 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  console.log("[Website Enquiry Received]:", enquiry);
+  console.log("[Website Enquiry Received]:", {
+    id: enquiry.id,
+    source: enquiry.source,
+    projectName: enquiry.projectName,
+  });
 
   const attachments = await loadHoususLogoAttachment();
   const { subject, text, html } = formatEnquiryEmail(enquiry, {
