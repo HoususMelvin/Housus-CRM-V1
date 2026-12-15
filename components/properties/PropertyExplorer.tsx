@@ -36,7 +36,7 @@ export function PropertyExplorer({
         </button>
       </div>
     ) : (
-      <div className={cn("grid gap-x-6 gap-y-10 sm:grid-cols-2", !withMap && "lg:grid-cols-3")}>
+      <div className={cn("grid gap-x-6 gap-y-10 sm:grid-cols-2", !withMap && "lg:grid-cols-3 2xl:grid-cols-4")}>
         {results.map((p) => (
           <div key={p.slug} className="h-full" onMouseEnter={() => setHovered(p.slug)} onMouseLeave={() => setHovered(null)}>
             <PropertyCard property={p} />

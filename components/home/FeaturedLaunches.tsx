@@ -18,7 +18,7 @@ export function FeaturedLaunches({ properties = staticProperties }: { properties
       <Reveal className="container-site flex flex-wrap items-end justify-between gap-6">
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/60">New launches</p>
-          <h2 className="mt-3 text-3xl leading-tight lg:text-[44px]">The newest developments in Kuala Lumpur</h2>
+          <h2 className="mt-3 text-3xl leading-tight lg:text-[44px] 2xl:text-[52px]">The newest developments in Kuala Lumpur</h2>
           <p className="mt-3 max-w-lg text-white/70">Be first in line for units, floor plans and launch prices.</p>
         </div>
         <Button href="/new-launches" className="rounded-full bg-surface text-ink hover:bg-surface/90">

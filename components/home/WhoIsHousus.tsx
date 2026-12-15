@@ -11,7 +11,7 @@ export function WhoIsHousus() {
   return (
     <section id="team" className="section scroll-mt-24 bg-paper">
       <div className="container-site">
-        <div className="grid items-center gap-10 lg:grid-cols-[1fr_400px] lg:gap-14">
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_400px] lg:gap-14 2xl:grid-cols-[1fr_480px] 2xl:gap-20">
           <Reveal className="relative min-w-0">
             <Image
               src={houseV2Mahogany}
@@ -25,7 +25,7 @@ export function WhoIsHousus() {
                 <span className="h-px w-8 bg-ink/40" aria-hidden />
                 <p className="eyebrow">Who is Housus</p>
               </div>
-              <h2 className="mt-4 text-3xl leading-tight lg:text-[44px]">
+              <h2 className="mt-4 text-3xl leading-tight lg:text-[44px] 2xl:text-[52px]">
                 Kuala Lumpur&apos;s finest homes, sold by people who know the city
               </h2>
               <div className="mt-5 space-y-4 text-lg text-muted">
@@ -45,7 +45,7 @@ export function WhoIsHousus() {
           <Reveal
             variant="clip"
             delay={0.1}
-            className="relative z-10 mx-auto w-full max-w-[400px] rounded-lg border border-ink/15 bg-surface/60 p-3 sm:p-4"
+            className="relative z-10 mx-auto w-full max-w-[400px] rounded-lg border border-ink/15 bg-surface/60 p-3 sm:p-4 2xl:max-w-[480px]"
           >
             <div className="relative aspect-[2/3] overflow-hidden rounded-md bg-[#2E0F10]">
               <Image

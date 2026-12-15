@@ -18,7 +18,7 @@ export async function AgentsSection({ count = 3, className = "bg-paper" }: { cou
           <div className="min-w-0">
             <p className="eyebrow">Our People</p>
             {/* PLACEHOLDER copy: confirm with the client. */}
-            <h2 className="mt-3 text-3xl leading-tight lg:text-[44px]">Agents who know Kuala Lumpur inside out</h2>
+            <h2 className="mt-3 text-3xl leading-tight lg:text-[44px] 2xl:text-[52px]">Agents who know Kuala Lumpur inside out</h2>
             <p className="mt-5 text-lg text-muted">
               Every Housus agent works the neighbourhoods they sell in, and answers your WhatsApp the same day.
             </p>

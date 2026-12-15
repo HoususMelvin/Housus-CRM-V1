@@ -24,7 +24,7 @@ export function HeroSection() {
       <div className="container-site pointer-events-none relative z-[3] py-28 text-center">
         <Reveal y={20} className="pointer-events-auto">
           <p className="text-xs font-medium uppercase tracking-[0.22em] text-white/80">Housus Real Estate · Kuala Lumpur</p>
-          <h1 className="mt-4 text-[40px] leading-[1.05] [text-shadow:0_2px_24px_rgba(0,0,0,0.35)] sm:text-5xl lg:whitespace-nowrap lg:text-[min(54px,3.4vw)]">
+          <h1 className="mt-4 text-[40px] leading-[1.05] [text-shadow:0_2px_24px_rgba(0,0,0,0.35)] sm:text-5xl lg:whitespace-nowrap lg:text-[min(54px,3.4vw)] 2xl:text-[min(64px,3.4vw)]">
             Explore the most luxurious residences in Kuala Lumpur
           </h1>
         </Reveal>

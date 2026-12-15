@@ -120,12 +120,12 @@ function CrestFrame({
         <text
           fill="#2E0F10"
           fontFamily="var(--font-serif), Georgia, serif"
-          fontSize="32"
+          fontSize="29"
           fontWeight="600"
-          letterSpacing="4.6"
+          letterSpacing="3.8"
         >
           <textPath href="#crestTopArc" startOffset="50%" textAnchor="middle">
-            HOUSUS HOLDINGS
+            HOUSUS REAL ESTATE
           </textPath>
         </text>
         <text
@@ -150,7 +150,7 @@ function CrestFrame({
 
 function BuyCrest({ delay = 0 }: { delay?: number }) {
   return (
-    <CrestFrame label="Housus Holdings Luxury Residences Buy Crest" delay={delay}>
+    <CrestFrame label="Housus Real Estate Luxury Residences Buy Crest" delay={delay}>
       {/* Vectorized ornate key glides smoothly up into place */}
       <motion.g
         style={{ transformBox: "fill-box", transformOrigin: "center" }}
@@ -168,7 +168,7 @@ function BuyCrest({ delay = 0 }: { delay?: number }) {
 // Simplified vector crest for Sell: quill, wax-sealed envelope, ribbon tails, and laurel branches.
 function SellCrest({ delay = 0.14 }: { delay?: number }) {
   return (
-    <CrestFrame label="Housus Holdings Luxury Residences Sell Crest" delay={delay}>
+    <CrestFrame label="Housus Real Estate Luxury Residences Sell Crest" delay={delay}>
       <g transform="translate(200, 202)">
         <motion.g
           style={{ transformBox: "fill-box", transformOrigin: "center" }}
@@ -282,7 +282,7 @@ function SellCrest({ delay = 0.14 }: { delay?: number }) {
 // Simplified vector crest for Property Management: grand estate gate, pillars with urns, hanging lantern, and HOUSUS monogram.
 function PropertyManagementCrest({ delay = 0.28 }: { delay?: number }) {
   return (
-    <CrestFrame label="Housus Holdings Luxury Residences Property Management Crest" delay={delay}>
+    <CrestFrame label="Housus Real Estate Luxury Residences Property Management Crest" delay={delay}>
       <g transform="translate(200, 206)">
         {/* Overhead wrought-iron arch draws cleanly */}
         <motion.path

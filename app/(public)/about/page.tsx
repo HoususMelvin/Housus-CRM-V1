@@ -78,7 +78,7 @@ export default function AboutPage() {
         <Link
           href="/properties"
           aria-label="View our portfolio in KLCC, Damansara and Bangsar"
-          className="group absolute right-14 top-1/2 z-20 hidden w-72 -translate-y-1/2 border border-[#E8DED2]/20 bg-[#2E0F10]/60 p-3.5 transition-colors duration-300 hover:border-[#E8DED2]/45 lg:block xl:right-24 xl:w-80"
+          className="group absolute right-14 top-1/2 z-20 hidden w-72 -translate-y-1/2 border border-[#E8DED2]/20 bg-[#2E0F10]/60 p-3.5 transition-colors duration-300 hover:border-[#E8DED2]/45 lg:block xl:right-24 xl:w-80 2xl:right-[max(6rem,calc((100vw-2200px)/2+3.5rem))] 2xl:w-96"
         >
           <span aria-hidden className="pointer-events-none absolute -left-1.5 -top-1.5 h-3 w-3 border-l border-t border-[#E8DED2]/50" />
           <span aria-hidden className="pointer-events-none absolute -bottom-1.5 -right-1.5 h-3 w-3 border-b border-r border-[#E8DED2]/50" />
@@ -114,7 +114,7 @@ export default function AboutPage() {
               <p className="eyebrow text-taupe">About Housus</p>
             </div>
 
-            <h1 className="text-4xl leading-[1.08] text-[#E8DED2] sm:text-5xl lg:text-6xl">
+            <h1 className="text-4xl leading-[1.08] text-[#E8DED2] sm:text-5xl lg:text-6xl 2xl:text-7xl">
               Curated Homes.
               <br />
               Timeless Investments.
@@ -144,7 +144,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
             {/* Left 5 Columns: Founders Portrait */}
             <Reveal className="lg:col-span-5">
-              <div className="relative mx-auto aspect-[2/3] w-full max-w-[400px] overflow-hidden rounded-lg bg-[#2E0F10] lg:mx-0">
+              <div className="relative mx-auto aspect-[2/3] w-full max-w-[400px] overflow-hidden rounded-lg bg-[#2E0F10] lg:mx-0 2xl:max-w-[480px]">
                 <Image
                   src={cofounders}
                   alt="Melvin Teh, Christine Cheng and Jonathan Cheng, co-founders of Housus"

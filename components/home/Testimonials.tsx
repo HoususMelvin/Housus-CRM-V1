@@ -51,7 +51,7 @@ export function Testimonials({ reviews = staticReviews }: { reviews?: Review[] }
         <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="eyebrow">Client stories</p>
-            <h2 className="mt-3 text-3xl leading-tight lg:text-[44px]">What our clients say about us</h2>
+            <h2 className="mt-3 text-3xl leading-tight lg:text-[44px] 2xl:text-[52px]">What our clients say about us</h2>
             <p className="mt-3 max-w-xl text-base text-muted sm:text-lg">
               Real reviews from our clients on Google.
             </p>

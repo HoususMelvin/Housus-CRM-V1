@@ -175,11 +175,11 @@ export function ContactSection() {
       id="contact"
       className="relative flex min-h-[calc(100svh-64px)] scroll-mt-16 items-center overflow-hidden border-t border-line bg-surface py-20 text-ink lg:min-h-[calc(100svh-68px)] lg:scroll-mt-[68px]"
     >
-      <div className="container-site relative grid w-full items-center gap-12 lg:grid-cols-2">
+      <div className="container-site relative grid w-full items-center gap-12 lg:grid-cols-2 2xl:gap-20">
         <Reveal>
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted">Contact</p>
-          <h2 className="mt-3 text-4xl lg:text-[56px] lg:leading-[1.05]">Speak to an agent</h2>
-          <p className="mt-5 max-w-md text-lg text-muted">
+          <h2 className="mt-3 text-4xl lg:text-[56px] lg:leading-[1.05] 2xl:text-[64px]">Speak to an agent</h2>
+          <p className="mt-5 max-w-md text-lg text-muted 2xl:max-w-xl">
             Send your details and we reply within one working day, or message us now on WhatsApp.
           </p>
           <WhatsAppButton className="mt-8 rounded-full" />
@@ -207,9 +207,9 @@ export function ContactPageBody() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="eyebrow">Contact us</p>
-            <h1 className="mt-3 text-5xl leading-[1.05] lg:text-[80px]">Get in touch</h1>
+            <h1 className="mt-3 text-5xl leading-[1.05] lg:text-[80px] 2xl:text-[92px]">Get in touch</h1>
           </div>
-          <p className="max-w-md text-lg text-muted lg:text-right">
+          <p className="max-w-md text-lg text-muted lg:text-right 2xl:max-w-lg">
             Whether you&apos;re buying, selling, renting or simply exploring, we&apos;re here to help.
           </p>
         </div>

@@ -27,7 +27,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="eyebrow">Featured properties</p>
-              <h2 className="mt-3 text-3xl lg:text-[44px]">Homes we&apos;re selling now</h2>
+              <h2 className="mt-3 text-3xl lg:text-[44px] 2xl:text-[52px]">Homes we&apos;re selling now</h2>
             </div>
             <Button href="/properties" variant="secondary" className="rounded-full">
               View all properties
