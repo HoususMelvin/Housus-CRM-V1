@@ -28,10 +28,8 @@ const nextConfig = {
       { source: '/api/:path*', headers: noIndexHeaders },
     ];
   },
-  experimental: {
-    outputFileTracingIncludes: {
-      '/api/**': ['./public/housus-logo-cream.png'],
-    },
+  outputFileTracingIncludes: {
+    '/api/**': ['./public/housus-logo-cream.png'],
   },
   images: {
     remotePatterns: [

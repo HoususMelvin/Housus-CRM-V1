@@ -19,6 +19,6 @@ describe('getNavItems', () => {
   });
   it('gives admins a separate nav', () => {
     const items = getNavItems('admin').map((i) => i.label);
-    expect(items).toEqual(['Agents', 'Settings', 'Listings']);
+    expect(items).toEqual(['Overview', 'Agents', 'Leads & Careers', 'Listings', 'Settings']);
   });
 });

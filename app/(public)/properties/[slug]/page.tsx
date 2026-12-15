@@ -24,7 +24,7 @@ import { CurrencySelect } from "@/components/ui/CurrencySelect";
 
 // Development page, built from wireframe Website/Inspo/01-desktop.png (section numbers in comments).
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 export const revalidate = 60;
 
@@ -34,7 +34,8 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const found = await getPublicPropertyBySlug(params.slug);
+  const { slug } = await params;
+  const found = await getPublicPropertyBySlug(slug);
   const p = found?.property;
   return p
     ? {
@@ -65,7 +66,7 @@ function SectionTitle({ children, aside }: { children: React.ReactNode; aside?: 
 }
 
 export default async function PropertyPage({ params }: Props) {
-  const slug = params.slug;
+  const { slug } = await params;
   const [found, allProperties] = await Promise.all([
     getPublicPropertyBySlug(slug),
     getPublicProperties(),

@@ -12,12 +12,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/properties" },
 };
 
-type Props = { searchParams: Record<string, string | string[] | undefined> };
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function PropertiesPage({ searchParams }: Props) {
-  const filters = parseFilters(searchParams);
+  const sp = await searchParams;
+  const filters = parseFilters(sp);
   // The old "New launches" link (/properties?type=new-launch) now lives at /new-launches.
-  if (searchParams.type === "new-launch") redirect("/new-launches");
+  if (sp.type === "new-launch") redirect("/new-launches");
   const properties = await getPublicProperties();
   return (
     <>
