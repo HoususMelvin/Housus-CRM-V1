@@ -1,19 +1,18 @@
 "use client";
 
-import { properties } from "@/data/properties";
+import { properties as staticProperties, type Property } from "@/data/properties";
 import { Button } from "@/components/ui/SiteButton";
 import { Belt } from "@/components/ui/Belt";
 import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { LaunchCard } from "@/components/properties/LaunchCard";
-
-const launches = properties.filter((p) => p.type === "new-launch");
 
 // Card width as a share of the screen: on desktop a card is 1/3 of the screen,
 // so you see about 3 cards at once, on a laptop or a big monitor alike.
 const CARD_VW = { desktop: 33, tablet: 55, phone: 80 };
 
 // New Launches conveyor belt. Drift, hover and arrow behaviour live in the shared Belt component.
-export function FeaturedLaunches() {
+export function FeaturedLaunches({ properties = staticProperties }: { properties?: Property[] }) {
+  const launches = properties.filter((p) => p.type === "new-launch");
   return (
     <section className="section overflow-hidden bg-ink text-white">
       <Reveal className="container-site flex flex-wrap items-end justify-between gap-6">

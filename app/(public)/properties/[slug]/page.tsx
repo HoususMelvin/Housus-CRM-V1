@@ -4,9 +4,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Building2, Car, Download, MapPin, ShieldCheck, TrainFront, Trees, Waves } from "lucide-react";
 import whatsappLogo from "@/assets/whatsapp-logo.png";
-import { getProperty, properties } from "@/data/properties";
-import { getPropertyDetails } from "@/data/propertyDetails";
-import { getAssignedAgentForProperty, getPublicReviews } from "@/lib/public-data";
+import {
+  getAssignedAgentForProperty,
+  getPublicProperties,
+  getPublicPropertyBySlug,
+  getPublicReviews,
+} from "@/lib/public-data";
 import { FacilityRows, PropertyGallery } from "@/components/properties/PropertyGallery";
 import { SectionNav } from "@/components/properties/SectionNav";
 import { NearbyPlaces } from "@/components/properties/NearbyPlaces";
@@ -23,12 +26,16 @@ import { CurrencySelect } from "@/components/ui/CurrencySelect";
 
 type Props = { params: { slug: string } };
 
-export function generateStaticParams() {
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const properties = await getPublicProperties();
   return properties.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = getProperty(params.slug);
+  const found = await getPublicPropertyBySlug(params.slug);
+  const p = found?.property;
   return p
     ? { title: `${formatPropertyTitle(p.name, p.area)} | Housus Real Estate`, description: `${p.usp}. ${formatPriceRange(p.priceFrom, p.priceTo)}.` }
     : { title: "Property not found" };
@@ -55,10 +62,12 @@ function SectionTitle({ children, aside }: { children: React.ReactNode; aside?: 
 
 export default async function PropertyPage({ params }: Props) {
   const slug = params.slug;
-  const index = properties.findIndex((x) => x.slug === slug);
-  const p = properties[index];
-  if (!p) notFound();
-  const d = getPropertyDetails(p, index);
+  const [found, allProperties] = await Promise.all([
+    getPublicPropertyBySlug(slug),
+    getPublicProperties(),
+  ]);
+  if (!found) notFound();
+  const { property: p, details: d } = found;
   const gallery = p.images.filter((img) => img !== d.mapImage);
   const minBed = Math.min(...p.bedrooms);
   const maxBed = Math.max(...p.bedrooms);
@@ -67,7 +76,7 @@ export default async function PropertyPage({ params }: Props) {
     minBed === 0
       ? `Studio - ${maxBed} bedroom${maxBed === 1 ? "" : "s"}`
       : `${minBed === maxBed ? minBed : `${minBed}–${maxBed}`} bedroom${maxBed === 1 ? "" : "s"}`;
-  const others = properties.filter((x) => x.slug !== p.slug).slice(0, 4);
+  const others = allProperties.filter((x) => x.slug !== p.slug).slice(0, 4);
   const mapsQuery = encodeURIComponent(`${p.name}, ${d.address}`);
   // C-W-62: the Location map is the same live Mapbox map as /properties. Nearby places with coordinates get a pin with their name on it.
   const nearbyPins = d.nearby.flatMap((g) => g.places.flatMap((pl) => (pl.lngLat ? [{ name: pl.name, lngLat: pl.lngLat }] : [])));

@@ -24,7 +24,8 @@ export function LaunchCard({
   const img = p.images[0];
   // Wide photos are cropped to fill taller cards, so the photo is drawn wider than the card.
   // Tell the browser that rendered width, otherwise it downloads a small file and stretches it.
-  const drawn = (vw: number) => (img ? Math.ceil(Math.max(vw, (vw * aspect * img.width) / img.height)) : vw);
+  const drawn = (vw: number) =>
+    img && typeof img !== "string" ? Math.ceil(Math.max(vw, (vw * aspect * img.width) / img.height)) : vw;
   const sizes = `(min-width: 1024px) ${drawn(widths.desktop)}vw, (min-width: 640px) ${drawn(widths.tablet)}vw, ${drawn(widths.phone)}vw`;
 
   return (
@@ -42,7 +43,7 @@ export function LaunchCard({
           fill
           sizes={sizes}
           quality={85}
-          placeholder="blur"
+          placeholder={typeof img === "string" ? undefined : "blur"}
           className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
         />
       )}

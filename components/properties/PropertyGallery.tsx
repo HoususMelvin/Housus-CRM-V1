@@ -1,6 +1,7 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
+import type { PropertyImage } from "@/data/properties";
 import { useCallback, useEffect, useState, useRef } from "react";
 import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 import { HeroEntrancePhoto, HeroEntranceText } from "@/components/ui/Reveal";
@@ -12,9 +13,9 @@ const RESUME_MS = 60000; // after the photo viewer is closed, the slideshow stay
 type Props = {
   name: string;
   subtitle: string;
-  images: StaticImageData[];
-  moreImages?: StaticImageData[]; // extra photos (facility and show unit photos), shown after the hero photos in the slideshow and the viewer
-  viewerOnlyImages?: StaticImageData[]; // extra photos shown in the "View all photos" viewer, but excluded from the hero slideshow rotation
+  images: PropertyImage[];
+  moreImages?: PropertyImage[]; // extra photos (facility and show unit photos), shown after the hero photos in the slideshow and the viewer
+  viewerOnlyImages?: PropertyImage[]; // extra photos shown in the "View all photos" viewer, but excluded from the hero slideshow rotation
 };
 
 // Full-screen photo hero for a development page. The big photo cross-fades every 5 seconds.
@@ -23,10 +24,10 @@ type Props = {
 // "View all photos" and opens a full-screen viewer with left/right arrows. Every photo in the viewer
 // sits in the same 16:10 frame.
 export function PropertyGallery({ name, subtitle, images, moreImages = [], viewerOnlyImages = [] }: Props) {
-  const imageKey = (i: StaticImageData) =>
-    i.blurDataURL ? `${i.width}x${i.height}:${i.blurDataURL}` : i.src;
+  const imageKey = (i: PropertyImage) =>
+    typeof i === "string" ? i : i.blurDataURL ? `${i.width}x${i.height}:${i.blurDataURL}` : i.src;
   const seen = new Set(images.map(imageKey));
-  const dedupe = (list: StaticImageData[]) =>
+  const dedupe = (list: PropertyImage[]) =>
     list.filter((i) => {
       const k = imageKey(i);
       if (seen.has(k)) return false;
@@ -139,7 +140,7 @@ export function PropertyGallery({ name, subtitle, images, moreImages = [], viewe
           alt={i === 0 ? name : ""}
           fill
           priority={i === 0}
-          placeholder="blur"
+          placeholder={typeof all[i] === "string" ? undefined : "blur"}
           quality={85}
           sizes={sizes}
           className={cn("object-cover transition-opacity duration-1000", i === slide ? "opacity-100" : "opacity-0")}
@@ -219,7 +220,7 @@ export function PropertyGallery({ name, subtitle, images, moreImages = [], viewe
                 src={viewerImages[viewer]}
                 alt={`${name} photo ${viewer + 1}`}
                 fill
-                placeholder="blur"
+                placeholder={typeof viewerImages[viewer] === "string" ? undefined : "blur"}
                 quality={85}
                 sizes="90vw"
                 className="object-cover"
@@ -255,8 +256,8 @@ export function PropertyGallery({ name, subtitle, images, moreImages = [], viewe
   );
 }
 
-type Facility = { name: string; image: StaticImageData };
-type FacilityGroup = { name: string; images: StaticImageData[] };
+type Facility = { name: string; image: PropertyImage };
+type FacilityGroup = { name: string; images: PropertyImage[] };
 
 function groupFacilities(facilities: Facility[]): FacilityGroup[] {
   const groups: FacilityGroup[] = [];
@@ -308,7 +309,7 @@ export function FacilityLightbox({ group, start, onClose, contain, names }: { gr
         onPointerUp={(e) => swipeEnd(e.clientX)}
         onPointerCancel={() => { downX.current = null; }}
       >
-        <Image key={slide} src={group.images[slide]} alt={names?.[slide] ?? `${group.name}, photo ${slide + 1}`} draggable={false} fill placeholder="blur" quality={85} sizes="90vw" className={contain ? "object-contain" : "object-cover"} />
+        <Image key={slide} src={group.images[slide]} alt={names?.[slide] ?? `${group.name}, photo ${slide + 1}`} draggable={false} fill placeholder={typeof group.images[slide] === "string" ? undefined : "blur"} quality={85} sizes="90vw" className={contain ? "object-contain" : "object-cover"} />
         {names && <p className="absolute left-3 top-3 rounded-full bg-ink px-3 py-1 text-sm text-white">{names[slide]}</p>}
       </div>
       <p className="absolute left-4 top-4 text-sm sm:left-8 sm:top-6">
@@ -373,7 +374,7 @@ export function FacilityRows({ facilities }: { facilities: Facility[] }) {
                   <div key={groups[gi].name}>
                     <p className="mb-3 font-medium">{groups[gi].name}</p>
                     <button onClick={() => setOpen({ g: gi, start: 0 })} className={cn(thumb, "group")} aria-label={`${groups[gi].name}, photo 1`}>
-                      <Image src={groups[gi].images[0]} alt="" fill placeholder="blur" sizes="(min-width: 640px) 33vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                      <Image src={groups[gi].images[0]} alt="" fill placeholder={typeof groups[gi].images[0] === "string" ? undefined : "blur"} sizes="(min-width: 640px) 33vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                     </button>
                   </div>
                 ))}
@@ -397,7 +398,7 @@ export function FacilityRows({ facilities }: { facilities: Facility[] }) {
                         View all {g.images.length}
                       </span>
                     )}
-                    <Image src={img} alt="" fill placeholder="blur" sizes="(min-width: 640px) 33vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                    <Image src={img} alt="" fill placeholder={typeof img === "string" ? undefined : "blur"} sizes="(min-width: 640px) 33vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                     {k === 2 && extra && (
                       <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-sm font-medium text-white sm:text-base">
                         View all {g.images.length}
@@ -427,7 +428,7 @@ export function FacilityGallery({ facilities }: { facilities: Facility[] }) {
         {groups.map((g, gi) => (
           <button key={g.name} onClick={() => setOpen(gi)} className="group text-left">
             <span className={thumb}>
-              <Image src={g.images[0]} alt={g.name} fill placeholder="blur" sizes="(min-width: 768px) 30vw, 45vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+              <Image src={g.images[0]} alt={g.name} fill placeholder={typeof g.images[0] === "string" ? undefined : "blur"} sizes="(min-width: 768px) 30vw, 45vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
             </span>
             <p className="mt-2 text-sm font-medium">
               {g.name}

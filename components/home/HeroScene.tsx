@@ -351,7 +351,9 @@ export function HeroScene({ filters }: { filters: PropertyFilters }) {
         return t;
       };
       const litWindows = real ? null : track(windowTexture(rand, 0.6));
-      const towerGlass = real ? photo(residentialFace.src) : null;
+      const towerGlass = real
+        ? photo(typeof residentialFace === "string" ? residentialFace : residentialFace.src)
+        : null;
       const mat = track(
         new THREE.MeshStandardMaterial({
           color: real ? 0xffffff : 0xd29a5c,
@@ -419,7 +421,7 @@ export function HeroScene({ filters }: { filters: PropertyFilters }) {
           g.add(mesh);
         };
 
-        const officePhoto = photo(officeFace.src);
+        const officePhoto = photo(typeof officeFace === "string" ? officeFace : officeFace.src);
         const officeGlass = tinted(0xffffff, 0xa9a7a3, {
           map: officePhoto,
           emissive: 0xffffff,

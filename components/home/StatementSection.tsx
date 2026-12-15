@@ -241,7 +241,7 @@ export function HoususNumbers({
 }
 
 // Photos that fade from one to the next every 4 seconds, with dots to jump to a photo. Used by Housus in numbers.
-export function PhotoSlideshow({ photos, sizes, position = "", dotsAt = "bottom-5" }: { photos: StaticImageData[]; sizes: string; position?: string; dotsAt?: string }) {
+export function PhotoSlideshow({ photos, sizes, position = "", dotsAt = "bottom-5" }: { photos: (StaticImageData | string)[]; sizes: string; position?: string; dotsAt?: string }) {
   const [i, setI] = useState(0);
   const reduce = useReducedMotion();
   useEffect(() => {
@@ -254,7 +254,7 @@ export function PhotoSlideshow({ photos, sizes, position = "", dotsAt = "bottom-
     <div className="absolute inset-0">
       {photos.map((src, n) => (
         <Image
-          key={src.src}
+          key={typeof src === "string" ? src : src.src}
           src={src}
           alt=""
           fill
@@ -266,7 +266,7 @@ export function PhotoSlideshow({ photos, sizes, position = "", dotsAt = "bottom-
       <div className={`absolute inset-x-0 ${dotsAt} z-[2] flex justify-center gap-2`}>
         {photos.map((src, n) => (
           <button
-            key={src.src}
+            key={typeof src === "string" ? src : src.src}
             type="button"
             aria-label={`Show photo ${n + 1}`}
             onClick={() => setI(n)}

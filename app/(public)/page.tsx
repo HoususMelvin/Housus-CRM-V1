@@ -8,15 +8,14 @@ import { FAQSection } from "@/components/home/FAQSection";
 import { ContactSection } from "@/components/home/ContactSection";
 import { PropertyCard } from "@/components/properties/PropertyCard";
 import { Button } from "@/components/ui/SiteButton";
-import { properties } from "@/data/properties";
 import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
 
-import { getPublicReviews } from "@/lib/public-data";
+import { getPublicProperties, getPublicReviews } from "@/lib/public-data";
 
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const reviews = await getPublicReviews();
+  const [reviews, properties] = await Promise.all([getPublicReviews(), getPublicProperties()]);
   return (
     <>
       <HeroSection />
@@ -44,7 +43,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <FeaturedLaunches />
+      <FeaturedLaunches properties={properties} />
       <WhoIsHousus />
       <PartnersBelt />
       <ServicesTabs />

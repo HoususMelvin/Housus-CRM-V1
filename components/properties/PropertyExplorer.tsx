@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { LayoutGrid, List, Map } from "lucide-react";
-import { DEFAULT_FILTERS, filterProperties, properties, type PropertyFilters } from "@/data/properties";
+import { DEFAULT_FILTERS, filterProperties, properties as staticProperties, type Property, type PropertyFilters } from "@/data/properties";
 import { PropertyFilterBar } from "@/components/properties/PropertyFilterBar";
 import { PropertyCard } from "@/components/properties/PropertyCard";
 import { PropertyMapView } from "@/components/properties/PropertyMapView";
@@ -10,11 +10,17 @@ import { cn } from "@/lib/utils";
 
 // /properties listings, laid out like serhant.com/home-search/listings: a row of filter dropdowns with the List / Map switch on the right,
 // then the listings on the left and a map that stays in view on the right. "List" hides the map and shows the listings full width.
-export function PropertyExplorer({ initialFilters = DEFAULT_FILTERS }: { initialFilters?: PropertyFilters }) {
+export function PropertyExplorer({
+  initialFilters = DEFAULT_FILTERS,
+  properties = staticProperties,
+}: {
+  initialFilters?: PropertyFilters;
+  properties?: Property[];
+}) {
   const [filters, setFilters] = useState<PropertyFilters>(initialFilters);
   const [view, setView] = useState<"grid" | "map">("map");
   const [hovered, setHovered] = useState<string | null>(null); // C-W-84: the listing under the mouse; its map pin lights up
-  const results = useMemo(() => filterProperties(properties, filters), [filters]);
+  const results = useMemo(() => filterProperties(properties, filters), [properties, filters]);
   // C-W-91: the map always shows every listing (so it is never rebuilt), and the pins of the listings that match the filters turn oxblood.
   const filtering = filters.region !== "all" || filters.price !== "any" || filters.bedrooms !== 0 || filters.size !== "any" || filters.area !== "all";
   const lit = useMemo(() => (filtering ? new Set(results.map((p) => p.slug)) : null), [filtering, results]);

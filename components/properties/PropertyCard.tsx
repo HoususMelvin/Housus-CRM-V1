@@ -30,7 +30,7 @@ export function PropertyCard({ property: p }: { property: Property }) {
             alt={p.name}
             fill
             sizes="(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 100vw"
-            placeholder="blur"
+            placeholder={typeof p.images[0] === "string" ? undefined : "blur"}
             className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
