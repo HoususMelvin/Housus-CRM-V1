@@ -9,7 +9,13 @@ import {
   sendMail,
   stripHeaderBreaks,
 } from "@/lib/mail";
-import { insertPropertyRequest, isSupabaseConfigured } from "@/lib/supabase/website-api";
+import {
+  findPropertyIdBySlug,
+  insertPropertyRequest,
+  isSupabaseConfigured,
+  upsertClient,
+  type WebsiteTransactionType,
+} from "@/lib/supabase/website-api";
 import { checkRateLimit, clip, getClientIp, isHoneypotTriggered } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -111,14 +117,41 @@ export async function POST(req: NextRequest) {
     visitorMessage ? visitorMessage : null,
   ].filter(Boolean);
 
+  const rawTxType = clip(data.transactionType, 40).toLowerCase();
+  const transactionType: WebsiteTransactionType =
+    rawTxType === "rent" || rawTxType === "rental"
+      ? "rental"
+      : rawTxType === "sell" || rawTxType === "valuation"
+        ? "sell"
+        : rawTxType === "property_management" || rawTxType === "manage"
+          ? "property_management"
+          : rawTxType === "general"
+            ? null
+            : "buy";
+
   if (isSupabaseConfigured()) {
     try {
+      const [clientId, resolvedPropertyId] = await Promise.all([
+        upsertClient({
+          name: enquiry.name,
+          phone: enquiry.phone,
+          email: enquiry.email,
+          source: source === "property" ? "website_property" : "website_contact",
+        }),
+        propertyId
+          ? Promise.resolve(propertyId)
+          : matchedProperty?.slug
+            ? findPropertyIdBySlug(matchedProperty.slug)
+            : Promise.resolve(null),
+      ]);
+
       const saved = await insertPropertyRequest({
+        ...(clientId ? { client_id: clientId } : {}),
         client_name: enquiry.name,
         client_email: enquiry.email ?? null,
         client_phone: enquiry.phone,
-        property_id: propertyId,
-        transaction_type: "buy",
+        property_id: resolvedPropertyId,
+        transaction_type: transactionType,
         status: "pending_assignment",
         preferred_location: enquiry.area || enquiry.projectName || null,
         budget_range: enquiry.budget ?? null,
