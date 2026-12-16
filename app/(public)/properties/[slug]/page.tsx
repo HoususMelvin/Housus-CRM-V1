@@ -174,7 +174,7 @@ export default async function PropertyPage({ params }: Props) {
     <div className="pb-24 lg:pb-0">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(propertyJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(propertyJsonLd).replace(/</g, "\\u003c") }}
       />
       {/* 02 + 03 · Full-screen photo hero with title (Serhant-style) */}
       <PropertyGallery
