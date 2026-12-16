@@ -80,7 +80,11 @@ export function AgentCard({
                   placeholder={typeof agent.photo === "string" ? undefined : "blur"}
                   sizes="(min-width: 1536px) 18vw, (min-width: 1024px) 23vw, (min-width: 640px) 46vw, 94vw"
                   className={`transition-transform duration-500 group-hover:scale-[1.03] ${
-                    cover ? "object-cover object-[center_20%]" : "object-contain object-bottom"
+                    cover
+                      ? agent.name === "Melvin Teh"
+                        ? "object-cover object-[center_4%]"
+                        : "object-cover object-[center_20%]"
+                      : "object-contain object-bottom"
                   }`}
                 />
               </div>
