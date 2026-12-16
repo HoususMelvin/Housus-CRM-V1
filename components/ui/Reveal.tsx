@@ -7,7 +7,7 @@ import { useRef, type ReactNode } from "react";
 // and switch off for visitors who set "reduce motion" on their device.
 
 const EASE = [0.22, 1, 0.36, 1] as const; // soft ease-out
-const VIEWPORT = { once: true, amount: 0.15, margin: "0px 0px -60px 0px" } as const;
+const VIEWPORT = { once: true, amount: "some", margin: "0px 0px -40px 0px" } as const;
 
 type RevealProps = {
   children: ReactNode;
