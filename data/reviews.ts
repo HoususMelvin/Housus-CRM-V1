@@ -11,13 +11,13 @@ export type Review = {
 export const reviews: Review[] = [
   {
     name: "JW How",
-    agents: ["Daryl Toh"],
+    agents: ["Daryl Toh", "Isabel Tan"],
     initials: "JH",
     text: "We had a good time viewing a few properties with Daryl and Isabel until my husband and I eventually found a property that we can now call home. Both Daryl and Isabel were very patient and professional through the whole property purchase process and most importantly, they are a lovely couple who are not pushy.",
   },
   {
     name: "joanne ulrica",
-    agents: ["Daryl Toh"],
+    agents: ["Daryl Toh", "Isabel Tan"],
     initials: "JU",
     text: "We had a wonderful experience working with Daryl and Isabel. They were attentive, knowledgeable and genuinely took the time to understand our needs and preferences. Throughout the entire process, they provided honest advice and made everything smooth and stress-free. What we appreciated most was their sincerity and no-pressure approach. Highly recommended to anyone looking for their next home!",
   },
@@ -96,5 +96,11 @@ export const reviews: Review[] = [
     agents: ["Christine Cheng"],
     initials: "RA",
     text: "I have had the pleasure of knowing Christine since she assisted me with the purchase of my property in Kuala Lumpur, and I am very pleased to recommend her as she embarks on this new chapter with her own property consultancy and agency business. From the outset, I found Christine to be knowledgeable, professional and refreshingly candid. She has an excellent understanding of the KL property market and, importantly, is prepared to offer an honest and considered view rather than simply tell a client what they may want to hear. I found her advice and insights invaluable when making my property decision. Christine is also exceptionally responsive and dependable. Her commitment does not end when a transaction is completed. She has continued to assist me on numerous occasions, including with matters that were well beyond the normal responsibilities of a property agent. That willingness to help, without hesitation or expectation, says a great deal about her character and approach to her clients. What started as a professional relationship has developed into a friendship with our family, built on trust and mutual respect. In a business where integrity, knowledge and reliability matter enormously, Christine possesses all three. I have been very fortunate to have had her guidance and support and would readily recommend her to anyone considering a property purchase or investment in Kuala Lumpur. My very best wishes to Christine for every success in her new venture.",
+  },
+  {
+    name: "Thomas Mooser",
+    agents: ["Christine Cheng"],
+    initials: "TM",
+    text: "Christine helped me buy my property in Kuala Lumpur, and I couldn’t be happier to have had her as my real estate agent. She guided me through every step, answered all my questions, and made the whole process smooth and stress-free. Highly recommended!",
   },
 ];

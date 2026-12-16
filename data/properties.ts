@@ -25,6 +25,8 @@ export type Property = {
   lngLat: [number, number];
   /** true = invented listing used only to fill the layout. */
   sample?: boolean;
+  /** Optional assigned agent WhatsApp/phone number from Supabase. */
+  agentPhone?: string;
 };
 
 // PLACEHOLDER DATA. Names for psq/pdh are inferred from the image filenames; all prices and sizes are dummy values.
@@ -72,16 +74,16 @@ export const properties: Property[] = [
     area: "Taman Desa",
     type: "new-launch",
     priceFrom: 2_150_000,
-    priceTo: 3_900_000,
+    priceTo: 5_000_000,
     sizeFrom: 2400,
-    sizeTo: 3843,
-    bedrooms: [3, 4, 5],
+    sizeTo: 5296,
+    bedrooms: [3, 4, 5, 8],
     tenure: "Freehold",
-    completion: "1Q 2031",
+    completion: "Q1 2031",
     usp: "Freehold, low-density homes on the highest point of Taman Desa",
     images: heroImagesFor("taman-desa-new-residence"),
     mapPosition: { x: 52, y: 72 },
-    lngLat: [101.687, 3.1035],
+    lngLat: [101.67991652, 3.10399755],
   },
   {
     // REAL DATA from the Ashbourne Sales Kit (30 Oct 2026): p21 (masterplan), p52 (price table).
@@ -95,45 +97,43 @@ export const properties: Property[] = [
     sizeTo: 2661,
     bedrooms: [3, 4],
     tenure: "Freehold",
-    completion: "To be confirmed", // not in the sales kit
+    completion: "Q4 2030",
     usp: "Freehold homes in the embassy enclave of U-Thant, 600 m from Ampang Park LRT",
     images: heroImagesFor("the-ashbourne"),
     mapPosition: { x: 66, y: 40 }, // approximate, east of KLCC
     lngLat: [101.7215, 3.159], // approximate (Jalan Ampang near Jalan Tun Razak), not geocoded
   },
   {
-    // REAL DATA from Melvin's Drive folder "D2 Imperial Residences RA": Floor Plan kits (Oct 2025, Apr 2026),
-    // Typical e-Brochure, PDH Overview (Mar 2026), RA Payment Schedule. Pulled 30 Nov 2026.
+    // REAL DATA from Imperial Residence Price Chart (11 Oct 2026) & Drive folder "D2 Imperial Residences RA".
     slug: "imperial-residences",
     name: "Imperial Residences",
     area: "Damansara Heights",
     type: "new-launch",
-    // Only one price is in the files: unit RA/S-30-01 (Type H1a, level 30), list price RM6.3M. Other types: no price yet.
-    priceFrom: 6_300_000,
-    priceTo: 6_300_000,
+    priceFrom: 5_170_000,
+    priceTo: 8_815_000,
     sizeFrom: 3369,
     sizeTo: 7438,
     bedrooms: [3, 4, 5],
     tenure: "Freehold",
-    completion: "To be confirmed", // payment schedule: vacant possession about 52 months from SPA date
+    completion: "Q2 2030",
     usp: "154 residences above the Pavilion Damansara Heights MRT station and mall",
     images: heroImagesFor("imperial-residences"),
     mapPosition: { x: 35, y: 42 }, // next to the Pavilion Damansara Heights pin
     lngLat: [101.66324671, 3.14634522], // Mapbox search "Pavilion Damansara Heights", 30 Nov
   },
   {
-    // REAL DATA from PDH (RC) Royal Suites.pdf (5 Jan 2022).
+    // REAL DATA from PDH (RC) Royal Suites.pdf (5 Jan 2022) & RC Price list (18 Nov 2026).
     slug: "royal-suites",
     name: "Royal Suites",
     area: "Damansara Heights",
     type: "new-launch",
-    priceFrom: 0,
-    priceTo: 0,
+    priceFrom: 700_000,
+    priceTo: 4_062_000,
     sizeFrom: 452,
     sizeTo: 1679,
     bedrooms: [0, 1, 2, 3],
     tenure: "Freehold",
-    completion: "To be confirmed",
+    completion: "Q2 2030",
     usp: "490 residences across 51 storeys, closest tower to Pavilion Damansara Heights MRT",
     images: heroImagesFor("royal-suites"),
     mapPosition: { x: 35, y: 42 },

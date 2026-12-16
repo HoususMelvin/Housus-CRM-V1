@@ -22,7 +22,7 @@ export default async function HomePage() {
   const [reviews, properties] = await Promise.all([getPublicReviews(), getPublicProperties()]);
   return (
     <>
-      <HeroSection />
+      <HeroSection properties={properties} />
 
       {/* Featured properties: rounded top edge overlaps the hero so listings show on the first screen. */}
       <section className="relative z-10 bg-paper pb-16 pt-14 lg:pb-28 lg:pt-20">
@@ -54,7 +54,7 @@ export default async function HomePage() {
       <StatementSection />
       <Testimonials reviews={reviews} />
       <FAQSection />
-      <ContactSection />
+      <ContactSection properties={properties} />
     </>
   );
 }

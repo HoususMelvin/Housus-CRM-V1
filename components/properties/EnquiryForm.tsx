@@ -39,7 +39,7 @@ export function EnquiryForm({
   projectName: string;
   details: PropertyDetails;
   propertyId?: string | null;
-  assignedAgent?: { name: string; ren: string; photo?: StaticImageData | string; phone?: string };
+  assignedAgent?: { name: string; ren?: string; photo?: StaticImageData | string; phone?: string };
 }) {
   const [intent, setIntent] = useState<"price" | "viewing">("viewing");
   const [sent, setSent] = useState<{ first: string; phone: string; link: string } | null>(null);
@@ -124,7 +124,7 @@ export function EnquiryForm({
               Your request for the {projectName} {intent === "viewing" ? "viewing" : "price list"} has been sent. You can also message us directly on WhatsApp from {sent.phone}.
             </p>
             <p className="mt-2 text-[15px] text-muted">
-              {agent.name} ({agent.ren}) will reply within {agent.replyMins} minutes, {agent.hours}.
+              {agent.name} will reply within {agent.replyMins} minutes, {agent.hours}.
             </p>
             <div className="mt-5 grid gap-2">
               <Button href={sent.link} external>
@@ -298,10 +298,7 @@ export function EnquiryForm({
                 <Image src={agent.photo} alt={agent.name} fill sizes="128px" quality={95} className="object-cover object-top" />
               </div>
               <div className="text-sm">
-                <p className="font-medium text-ink">
-                  {agent.name}
-                  {agent.ren ? ` · ${agent.ren}` : ""}
-                </p>
+                <p className="font-medium text-ink">{agent.name}</p>
                 <p className="text-muted">
                   Replies within {agent.replyMins} min · {agent.hours}
                 </p>
@@ -318,11 +315,16 @@ export function EnquiryForm({
 }
 
 /** Mobile-only bar pinned to the bottom of the screen (wireframe 04). */
-export function MobileEnquiryBar({ projectName, agentPhone }: { projectName: string; agentPhone?: string }) {
+export function MobileEnquiryBar({ projectName, agentPhone, agentName }: { projectName: string; agentPhone?: string; agentName?: string }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-line bg-surface p-3 lg:hidden">
       <Button
-        href={whatsappLink(`Hi Housus, I'm interested in ${projectName}.`, agentPhone)}
+        href={whatsappLink(
+          agentPhone
+            ? `Hi${agentName ? ` ${agentName.split(" ")[0]}` : ""}, I'm interested in ${projectName}.`
+            : `Hi Housus, I'm interested in ${projectName}.`,
+          agentPhone,
+        )}
         external
         variant="secondary"
         className="h-12"

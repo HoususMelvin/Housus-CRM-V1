@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { properties } from "@/data/properties";
+import { properties as staticProperties, type Property } from "@/data/properties";
 import { Button } from "@/components/ui/SiteButton";
 import { G3Clip } from "@/components/ui/G3";
 import { Reveal } from "@/components/ui/Reveal";
@@ -22,7 +22,13 @@ const TOPIC_OPTIONS: { value: Exclude<EnquiryType, "">; label: string }[] = [
 ];
 
 // Shared enquiry form (card style from the Veyora reference, Aariz 4 Dec), used by the homepage/About contact section and the /contact page.
-function ContactForm({ className = "" }: { className?: string }) {
+function ContactForm({
+  className = "",
+  properties = staticProperties,
+}: {
+  className?: string;
+  properties?: Property[];
+}) {
   const [enquiryType, setEnquiryType] = useState<EnquiryType>("");
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -171,7 +177,7 @@ function ContactForm({ className = "" }: { className?: string }) {
 }
 
 // Homepage and About contact section: the original version (Aariz, 4 Dec: put back the very original one).
-export function ContactSection() {
+export function ContactSection({ properties = staticProperties }: { properties?: Property[] }) {
   // White background, fills the screen under the navbar; /#contact lands right under the navbar (Aariz, 4 Dec).
   return (
     <section
@@ -188,7 +194,7 @@ export function ContactSection() {
           <WhatsAppButton className="mt-8 rounded-full" />
         </Reveal>
         <Reveal delay={0.15}>
-          <ContactForm className="border border-line shadow-xl" />
+          <ContactForm className="border border-line shadow-xl" properties={properties} />
         </Reveal>
       </div>
     </section>
@@ -197,7 +203,7 @@ export function ContactSection() {
 
 // /contact page layout from the Veyora reference (Aariz, 4 Dec): heading row, then the Housus logo on the left and the form on the right,
 // then one card per way to reach Housus. The homepage and About keep ContactSection above.
-export function ContactPageBody() {
+export function ContactPageBody({ properties = staticProperties }: { properties?: Property[] }) {
   const cards = [
     { icon: Phone, label: "Call us", value: AGENCY.phoneDisplay, href: AGENCY.phoneHref, external: false },
     { icon: MessageCircle, label: "WhatsApp", value: "Message an agent", href: whatsappLink("Hi Housus, I'd like to know more."), external: true },
@@ -223,7 +229,7 @@ export function ContactPageBody() {
             <Image src={logoV2Cream} alt="Housus Real Estate" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-contain p-10" />
           </G3Clip>
 
-          <ContactForm />
+          <ContactForm properties={properties} />
         </div>
 
         <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

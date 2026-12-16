@@ -277,14 +277,24 @@ function groupFacilities(facilities: Facility[]): FacilityGroup[] {
 // cropped to fill it, so the photos are all the same size. Arrows / arrow keys move, Esc or X closes.
 export function FacilityLightbox({ group, start, onClose, contain, names }: { group: FacilityGroup; start: number; onClose: () => void; contain?: boolean; names?: string[] }) {
   const [slide, setSlide] = useState(start);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
   const n = group.images.length;
   const downX = useRef<number | null>(null);
+  const lastTap = useRef<number>(0);
+  const pinchRef = useRef<{ dist: number; zoom: number } | null>(null);
+  const panRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+
+  useEffect(() => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  }, [slide]);
 
   // Swipe (finger or mouse drag): left shows the next picture, right the previous one.
   const swipeEnd = (x: number) => {
     const moved = downX.current === null ? 0 : x - downX.current;
     downX.current = null;
-    if (n > 1 && Math.abs(moved) > 40) setSlide((s) => (s + (moved < 0 ? 1 : -1) + n) % n);
+    if (zoom === 1 && n > 1 && Math.abs(moved) > 40) setSlide((s) => (s + (moved < 0 ? 1 : -1) + n) % n);
   };
 
   useEffect(() => {
@@ -307,13 +317,92 @@ export function FacilityLightbox({ group, start, onClose, contain, names }: { gr
 
   return (
     <div role="dialog" aria-modal="true" aria-label={`${group.name} photos`} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 text-white" onClick={onClose}>
-      <div className={cn("relative aspect-[16/10] w-[min(88vw,calc((100svh-9rem)*1.6))] overflow-hidden rounded-md", contain && "bg-white", "touch-pan-y select-none")}
-        onClick={(e) => e.stopPropagation()}
-        onPointerDown={(e) => { downX.current = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); }}
-        onPointerUp={(e) => swipeEnd(e.clientX)}
+      <div
+        className={cn(
+          "relative aspect-[16/10] w-[min(88vw,calc((100svh-9rem)*1.6))] overflow-hidden rounded-md",
+          contain && "bg-white",
+          contain ? "touch-none select-none" : "touch-pan-y select-none",
+        )}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (!contain) return;
+          const now = Date.now();
+          if (now - lastTap.current < 280) {
+            if (zoom > 1) {
+              setZoom(1);
+              setPan({ x: 0, y: 0 });
+            } else {
+              setZoom(2.5);
+            }
+            lastTap.current = 0;
+          } else {
+            lastTap.current = now;
+          }
+        }}
+        onTouchStart={(e) => {
+          if (!contain) return;
+          if (e.touches.length === 2) {
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            pinchRef.current = { dist: Math.hypot(dx, dy), zoom };
+            panRef.current = null;
+          } else if (e.touches.length === 1 && zoom > 1) {
+            panRef.current = {
+              x: e.touches[0].clientX,
+              y: e.touches[0].clientY,
+              panX: pan.x,
+              panY: pan.y,
+            };
+          }
+        }}
+        onTouchMove={(e) => {
+          if (!contain) return;
+          if (e.touches.length === 2 && pinchRef.current) {
+            e.preventDefault();
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            const nextZoom = Math.min(4, Math.max(1, pinchRef.current.zoom * (Math.hypot(dx, dy) / pinchRef.current.dist)));
+            setZoom(nextZoom);
+            if (nextZoom === 1) setPan({ x: 0, y: 0 });
+          } else if (e.touches.length === 1 && zoom > 1 && panRef.current) {
+            e.preventDefault();
+            setPan({
+              x: panRef.current.panX + (e.touches[0].clientX - panRef.current.x),
+              y: panRef.current.panY + (e.touches[0].clientY - panRef.current.y),
+            });
+          }
+        }}
+        onTouchEnd={(e) => {
+          if (e.touches.length < 2) pinchRef.current = null;
+          if (e.touches.length === 0) panRef.current = null;
+        }}
+        onPointerDown={(e) => {
+          if (contain && zoom > 1) return;
+          downX.current = e.clientX;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerUp={(e) => {
+          if (contain && zoom > 1) return;
+          swipeEnd(e.clientX);
+        }}
         onPointerCancel={() => { downX.current = null; }}
       >
-        <Image key={slide} src={group.images[slide]} alt={names?.[slide] ?? `${group.name}, photo ${slide + 1}`} draggable={false} fill placeholder={typeof group.images[slide] === "string" ? undefined : "blur"} quality={85} sizes="90vw" className={contain ? "object-contain" : "object-cover"} />
+        <div
+          className="relative h-full w-full transition-transform duration-75 ease-out"
+          style={contain ? { transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` } : undefined}
+        >
+          <Image
+            key={slide}
+            src={group.images[slide]}
+            alt={names?.[slide] ?? `${group.name}, photo ${slide + 1}`}
+            draggable={false}
+            fill
+            placeholder={typeof group.images[slide] === "string" ? undefined : "blur"}
+            quality={contain ? 95 : 85}
+            sizes="90vw"
+            className={contain ? "object-contain" : "object-cover"}
+          />
+        </div>
         {names && <p className="absolute left-3 top-3 rounded-full bg-ink px-3 py-1 text-sm text-white">{names[slide]}</p>}
       </div>
       <p className="absolute left-4 top-4 text-sm sm:left-8 sm:top-6">

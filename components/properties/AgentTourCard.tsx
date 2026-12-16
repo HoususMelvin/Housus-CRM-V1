@@ -125,7 +125,7 @@ type Props = {
   propertyName: string;
   agent: {
     name: string;
-    ren: string;
+    ren?: string;
     photo: StaticImageData | string;
     phone?: string;
   };
@@ -192,7 +192,7 @@ export function AgentTourCard({ propertyName, agent, hasReviews }: Props) {
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-sm text-muted">Registered Estate Negotiator · {agent.ren}</p>
+              <p className="mt-1 text-sm text-muted">Registered Estate Negotiator</p>
             </div>
           </div>
 
@@ -309,7 +309,6 @@ export function AgentTourCard({ propertyName, agent, hasReviews }: Props) {
               <div>
                 <p className="font-serif text-2xl font-medium leading-tight text-paper">{agent.name}</p>
                 <p className="mt-1 text-xs text-paper/80">Registered Estate Negotiator</p>
-                <p className="text-xs text-taupe">{agent.ren}</p>
                 {hasReviews && (
                   <div className="mt-2 flex items-center gap-1.5" role="img" aria-label="5.0 out of 5 stars on Google">
                     <div className="flex gap-0.5">

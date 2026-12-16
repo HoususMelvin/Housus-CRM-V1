@@ -6,16 +6,16 @@ import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { PriceRange } from "@/components/ui/PriceRange";
 import { formatPropertyTitle, formatSizeRange } from "@/lib/utils";
 import { getPropertyDetails } from "@/data/propertyDetails";
-import { properties } from "@/data/properties";
 import { G3Clip } from "@/components/ui/G3";
 
 export function PropertyCard({ property: p }: { property: Property }) {
-  const minBeds = Math.min(...p.bedrooms);
-  const maxBeds = Math.max(...p.bedrooms);
-  const propertyIndex = properties.findIndex((property) => property.slug === p.slug);
-  const agentPhone = getPropertyDetails(p, propertyIndex).agent.phone;
-  const beds =
-    minBeds === maxBeds
+  const hasBeds = p.bedrooms.length > 0;
+  const minBeds = hasBeds ? Math.min(...p.bedrooms) : 0;
+  const maxBeds = hasBeds ? Math.max(...p.bedrooms) : 0;
+  const agentPhone = p.agentPhone ?? getPropertyDetails(p, 0).agent.phone;
+  const beds = !hasBeds
+    ? null
+    : minBeds === maxBeds
       ? minBeds === 0
         ? "Studio"
         : `${minBeds} ${minBeds === 1 ? "bed" : "beds"}`
@@ -51,7 +51,12 @@ export function PropertyCard({ property: p }: { property: Property }) {
           {formatPropertyTitle(p.name, p.area)}
         </Link>
         <p className="mt-auto pt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
-          {beds} <span aria-hidden>•</span> {formatSizeRange(p.sizeFrom, p.sizeTo)} <span aria-hidden>•</span> {p.tenure}
+          {beds && (
+            <>
+              {beds} <span aria-hidden>•</span>{" "}
+            </>
+          )}
+          {formatSizeRange(p.sizeFrom, p.sizeTo)} <span aria-hidden>•</span> {p.tenure}
         </p>
         <div className="mt-4 flex gap-2">
           <Button href={`/properties/${p.slug}`} variant="secondary" className="h-10 flex-1 px-3">

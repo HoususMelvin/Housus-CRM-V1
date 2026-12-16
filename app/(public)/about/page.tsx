@@ -10,6 +10,9 @@ import { G3Border, G3Clip } from "@/components/ui/G3";
 import { TrackRecordBand } from "@/components/about/TrackRecordBand";
 import { AboutAdvisors } from "@/components/about/AboutAdvisors";
 import { ContactSection } from "@/components/home/ContactSection";
+import { getPublicProperties } from "@/lib/public-data";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "About Housus | Kuala Lumpur Luxury Real Estate Advisory",
@@ -59,7 +62,8 @@ const VALUES = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const properties = await getPublicProperties();
   return (
     <div className="bg-paper text-ink">
       {/* Hero Banner */}
@@ -282,7 +286,7 @@ export default function AboutPage() {
       <AboutAdvisors />
 
       {/* Site standard Contact section */}
-      <ContactSection />
+      <ContactSection properties={properties} />
     </div>
   );
 }

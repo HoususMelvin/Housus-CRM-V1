@@ -67,7 +67,7 @@ export function Testimonials({ reviews = staticReviews }: { reviews?: Review[] }
                   <span className="font-serif text-2xl font-normal leading-none text-ink">5.0</span>
                   <StarRating count={5} size="h-3.5 w-3.5" />
                 </div>
-                <span className="mt-0.5 block text-xs text-muted">20 reviews on Google</span>
+                <span className="mt-0.5 block text-xs text-muted">21 reviews on Google</span>
               </div>
             </G3Border>
 

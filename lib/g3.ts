@@ -45,7 +45,10 @@ export function useG3ClipPath(ref: RefObject<HTMLElement | null>, radius: number
     const el = ref.current;
     if (!el) return;
     const update = () => {
-      const { width, height } = el.getBoundingClientRect();
+      // offsetWidth/offsetHeight give the local pre-transform box, matching CSS clip-path coordinates
+      // even when the element is mounted with an initial scale transform (e.g. framer-motion modals).
+      const width = el.offsetWidth;
+      const height = el.offsetHeight;
       const d = buildG3RectPath(width, height, radius);
       setClipPath(d ? `path('${d}')` : undefined);
     };

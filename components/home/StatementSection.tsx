@@ -240,33 +240,55 @@ export function HoususNumbers({
   );
 }
 
-// Photos that fade from one to the next every 4 seconds, with dots to jump to a photo. Used by Housus in numbers.
-export function PhotoSlideshow({ photos, sizes, position = "", dotsAt = "bottom-5" }: { photos: (StaticImageData | string)[]; sizes: string; position?: string; dotsAt?: string }) {
+// Photos that fade from one to the next every 4 seconds, with dots to jump to a photo. Used by HeroSection and Housus in numbers.
+// Windows to current ± 1 slides so all hero/slideshow photos aren't downloaded upfront.
+export function PhotoSlideshow({
+  photos,
+  sizes,
+  position = "",
+  dotsAt = "bottom-5",
+  priorityFirst = false,
+}: {
+  photos: (StaticImageData | string)[];
+  sizes: string;
+  position?: string;
+  dotsAt?: string;
+  priorityFirst?: boolean;
+}) {
   const [i, setI] = useState(0);
   const reduce = useReducedMotion();
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || photos.length <= 1) return;
     const t = setInterval(() => setI((n) => (n + 1) % photos.length), 4000);
     return () => clearInterval(t);
   }, [reduce, photos.length, i]);
 
+  const len = photos.length;
+  const visible = len <= 3
+    ? photos.map((_, n) => n)
+    : Array.from(new Set([(i - 1 + len) % len, i, (i + 1) % len]));
+
   return (
     <div className="absolute inset-0">
-      {photos.map((src, n) => (
-        <Image
-          key={typeof src === "string" ? src : src.src}
-          src={src}
-          alt=""
-          fill
-          sizes={sizes}
-          placeholder="blur"
-          className={`object-cover ${position} transition-opacity duration-1000 ${n === i ? "opacity-100" : "opacity-0"}`}
-        />
-      ))}
+      {visible.map((n) => {
+        const src = photos[n];
+        return (
+          <Image
+            key={typeof src === "string" ? `${n}-${src}` : `${n}-${src.src}`}
+            src={src}
+            alt=""
+            fill
+            priority={priorityFirst && n === 0}
+            sizes={sizes}
+            placeholder={typeof src === "string" ? undefined : "blur"}
+            className={`object-cover ${position} transition-opacity duration-1000 ${n === i ? "opacity-100" : "opacity-0"}`}
+          />
+        );
+      })}
       <div className={`absolute inset-x-0 ${dotsAt} z-[2] flex justify-center gap-2`}>
         {photos.map((src, n) => (
           <button
-            key={typeof src === "string" ? src : src.src}
+            key={typeof src === "string" ? `${n}-${src}` : `${n}-${src.src}`}
             type="button"
             aria-label={`Show photo ${n + 1}`}
             onClick={() => setI(n)}

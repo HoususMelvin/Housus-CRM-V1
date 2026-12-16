@@ -6,7 +6,7 @@ import { MessageCircle } from "lucide-react";
 import { FacilityLightbox } from "@/components/properties/PropertyGallery";
 import { PriceRange } from "@/components/ui/PriceRange";
 import type { FloorPlan } from "@/data/propertyDetails";
-import { cn, whatsappLink } from "@/lib/utils";
+import { cn, SHOW_PRICES, whatsappLink } from "@/lib/utils";
 import { G3Border } from "@/components/ui/G3";
 
 // Floor plans (wireframe 11): bedroom filter above when multiple bedroom counts exist, unit type pills below, plan image left, unit facts right.
@@ -15,7 +15,7 @@ function bedroomLabel(beds: number) {
   return beds === 1 ? "1 Bedroom" : `${beds} Bedrooms`;
 }
 
-export function FloorPlans({ plans, projectName, agentPhone }: { plans: FloorPlan[]; projectName: string; agentPhone?: string }) {
+export function FloorPlans({ plans, projectName, agentPhone, agentName }: { plans: FloorPlan[]; projectName: string; agentPhone?: string; agentName?: string }) {
   const bedCounts = Array.from(new Set(plans.map((p) => p.bedrooms))).sort((a, b) => a - b);
   const [selectedBed, setSelectedBed] = useState<number>(bedCounts[0] ?? 0);
   const [i, setI] = useState(0);
@@ -114,14 +114,24 @@ export function FloorPlans({ plans, projectName, agentPhone }: { plans: FloorPla
               </div>
             ))}
           </dl>
-          <a
-            href={whatsappLink(`Hi Housus, please send me the ${plan.type} price for ${projectName}.`, agentPhone)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-6 inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-ink px-4 text-[15px] font-medium text-white transition-colors hover:bg-ink/85"
-          >
-            <MessageCircle className="h-4 w-4 shrink-0" aria-hidden /> Get price on WhatsApp
-          </a>
+          {(() => {
+            const hasPrice = SHOW_PRICES && plan.priceFrom > 0;
+            const greeting = agentPhone ? `Hi${agentName ? ` ${agentName.split(" ")[0]}` : ""}` : "Hi Housus";
+            const message = hasPrice
+              ? `${greeting}, I'm interested in ${plan.type} at ${projectName}.`
+              : `${greeting}, please send me the ${plan.type} price for ${projectName}.`;
+            return (
+              <a
+                href={whatsappLink(message, agentPhone)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-ink px-4 text-[15px] font-medium text-white transition-colors hover:bg-ink/85"
+              >
+                <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />{" "}
+                {hasPrice ? "Contact agent on WhatsApp" : "Get price on WhatsApp"}
+              </a>
+            );
+          })()}
         </div>
       </div>
 

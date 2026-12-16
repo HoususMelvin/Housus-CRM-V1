@@ -1,24 +1,25 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { DEFAULT_FILTERS, filterProperties, properties, type PropertyFilters } from "@/data/properties";
+import { DEFAULT_FILTERS, filterProperties, properties as staticProperties, type Property, type PropertyFilters } from "@/data/properties";
 import { PropertyFilterBar } from "@/components/properties/PropertyFilterBar";
 import { Reveal } from "@/components/ui/Reveal";
 import { PhotoSlideshow } from "@/components/home/StatementSection";
 
-// The hero cycles through the first photo of every property except Imperial Residences.
-const HERO_PHOTOS = properties.filter((p) => p.images.length > 0 && p.slug !== "imperial-residences").map((p) => p.images[0]);
-
-export function HeroSection() {
+export function HeroSection({ properties = staticProperties }: { properties?: Property[] }) {
   const [filters, setFilters] = useState<PropertyFilters>(DEFAULT_FILTERS);
-  const matches = useMemo(() => filterProperties(properties, filters), [filters]);
+  const heroPhotos = useMemo(
+    () => properties.filter((p) => p.images.length > 0 && p.slug !== "imperial-residences").map((p) => p.images[0]),
+    [properties],
+  );
+  const matches = useMemo(() => filterProperties(properties, filters), [properties, filters]);
   const active = filters.price !== "any" || filters.bedrooms !== 0 || filters.size !== "any";
   const n = matches.length;
 
   // Starts under the navbar (64px, 68px from 1024px) and fills the rest of the screen (Aariz, 4 Dec).
   return (
     <section className="relative isolate mt-16 flex h-[calc(100svh-64px)] min-h-[600px] items-center overflow-hidden bg-ink text-white lg:mt-[68px] lg:h-[calc(100svh-68px)]">
-      <PhotoSlideshow photos={HERO_PHOTOS} sizes="100vw" dotsAt="bottom-6" />
+      <PhotoSlideshow photos={heroPhotos} sizes="100vw" dotsAt="bottom-6" priorityFirst />
       <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-black/40 via-black/25 to-black/70" />
 
       <div className="container-site pointer-events-none relative z-[3] py-28 text-center">

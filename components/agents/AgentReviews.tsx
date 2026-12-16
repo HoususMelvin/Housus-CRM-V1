@@ -115,51 +115,55 @@ export function AgentReviews({
             </motion.div>
 
             {/* Right 70%: the reviews, as quotes */}
-            <div className="relative min-h-0 overflow-y-auto px-6 pb-8 pt-6 sm:px-10 lg:pt-9">
+            <div className="relative flex min-h-0 flex-col">
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-ink/5 hover:text-ink"
+                className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-ink/5 hover:text-ink"
               >
                 <X className="h-5 w-5" />
               </button>
-              <p className="eyebrow">Client reviews</p>
-              <h4 className="mt-2 text-2xl lg:text-3xl">What clients say about {firstName}</h4>
-
-              {reviews.length > 0 ? (
-                <div className="mt-8 gap-10 sm:columns-2">
-                  {reviews.map((r, i) => (
-                    <motion.figure
-                      key={r.name}
-                      className="mb-8 break-inside-avoid"
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.45, ease, delay: 0.2 + i * 0.07 }}
-                    >
-                      <span aria-hidden className="block font-serif text-5xl leading-[0.6] text-taupe">&ldquo;</span>
-                      <blockquote className="mt-2 text-[15px] leading-relaxed text-ink/85">{r.text}</blockquote>
-                      <figcaption className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
-                        <span className="text-sm font-medium capitalize">{r.name}</span>
-                        <Stars size="h-3 w-3" />
-                      </figcaption>
-                    </motion.figure>
-                  ))}
+              <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-8 pt-6 sm:px-10 lg:pt-9">
+                <div className="pr-10">
+                  <p className="eyebrow">Client reviews</p>
+                  <h4 className="mt-2 text-2xl lg:text-3xl">What clients say about {firstName}</h4>
                 </div>
-              ) : (
-                <G3Border radius={16} fallbackClassName="rounded-xl" className="mt-8" innerClassName="bg-surface p-6">
-                  <p className="text-sm text-muted">No Google reviews listed yet for {firstName}.</p>
-                  <a
-                    href={waHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#2E0F10] px-5 py-2.5 text-sm font-medium text-[#E8DED2] transition hover:bg-ink"
-                  >
-                    <MessageCircle className="h-4 w-4" aria-hidden />
-                    <span>Message {firstName} on WhatsApp</span>
-                  </a>
-                </G3Border>
-              )}
+
+                {reviews.length > 0 ? (
+                  <div className="mt-8 gap-10 sm:columns-2">
+                    {reviews.map((r, i) => (
+                      <motion.figure
+                        key={r.name}
+                        className="mb-8 break-inside-avoid"
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.45, ease, delay: 0.2 + i * 0.07 }}
+                      >
+                        <span aria-hidden className="block font-serif text-5xl leading-[0.6] text-taupe">&ldquo;</span>
+                        <blockquote className="mt-2 text-[15px] leading-relaxed text-ink/85">{r.text}</blockquote>
+                        <figcaption className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
+                          <span className="text-sm font-medium capitalize">{r.name}</span>
+                          <Stars size="h-3 w-3" />
+                        </figcaption>
+                      </motion.figure>
+                    ))}
+                  </div>
+                ) : (
+                  <G3Border radius={16} fallbackClassName="rounded-xl" className="mt-8" innerClassName="bg-surface p-6">
+                    <p className="text-sm text-muted">No Google reviews listed yet for {firstName}.</p>
+                    <a
+                      href={waHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#2E0F10] px-5 py-2.5 text-sm font-medium text-[#E8DED2] transition hover:bg-ink"
+                    >
+                      <MessageCircle className="h-4 w-4" aria-hidden />
+                      <span>Message {firstName} on WhatsApp</span>
+                    </a>
+                  </G3Border>
+                )}
+              </div>
             </div>
           </motion.div>
         </motion.div>

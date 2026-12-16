@@ -21,7 +21,7 @@ type Props = {
   reviews: Review[];
 };
 
-function AgentCard({
+export function AgentCard({
   agent,
   reviews,
   surface = "white",

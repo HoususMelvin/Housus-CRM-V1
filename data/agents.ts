@@ -11,37 +11,9 @@ import eeVonne from "@assets/agents/ee-vonne-lim.jpg";
 import isaac from "@assets/agents/isaac-lee.jpg";
 import daphne from "@assets/agents/daphne.jpg";
 
-export const MASTER_AGENT_CONTACTS: Record<string, string[]> = {
-  "Daphne Poh": ["012-2196448"],
-  "Mani Mala A/P Ponnampalam": ["012-5153982", "016-2025725"],
-  "Isabel Tan": ["013-3487468"],
-  "Daryl Toh Chen Chien": ["019-3179883"],
-  "Zarina Suleymanova": ["019-2223915"],
-  "Ng Jo-Lyn": ["012-6135927"],
-  "Ng Li Zhung": ["012-3557948"],
-  "Jason Yap Jia Wey": ["011-54542768"],
-  "Lee Gy Zhe": ["017-6109727"],
-  "Michelle Lim": ["019-2353696"],
-  "Sheena Monterio": ["012-6968441"],
-  "Rachael Koh": ["018-6605338"],
-  "Ee Vonne Lim": ["012-3230551"],
-  "Edmund": ["016-6645297"],
-  "Kathleen Choong": ["012-2248823"],
-  "Joshua": ["018-9123350"],
-  "Alexender Cheng": ["012-2448823"],
-  "Joseph Oon": ["011-24274236"],
-  "Rhyss": ["019-3155677"],
-  "Jonathan Cheng": ["012-6728823"],
-  "Melvin Teh": ["011-27386188"],
-  "Christine Cheng": ["017-6269399"],
-};
-
-export function getAgentPhones(name: string): string[] {
-  return MASTER_AGENT_CONTACTS[name] ?? [];
-}
-
 export type Agent = {
   name: string;
+  aliases?: string[];
   role: string;
   photo: StaticImageData;
   phone?: string;
@@ -49,6 +21,52 @@ export type Agent = {
   ren?: string; // real REN licence number; agents without one show the placeholder
   photoBg?: string; // background colour to match studio backdrop on aspect-[4/3] cards
 };
+
+type AgentContact = {
+  name: string;
+  aliases?: string[];
+  phones: string[];
+};
+
+const AGENT_CONTACTS: AgentContact[] = [
+  { name: "Melvin Teh", phones: ["011-27386188"] },
+  { name: "Christine Cheng", phones: ["017-6269399"] },
+  { name: "Jonathan Cheng", aliases: ["Johnathan"], phones: ["012-6728823"] },
+  { name: "Daryl Toh", aliases: ["Daryl Toh Chen Chien"], phones: ["019-3179883"] },
+  { name: "Daphne Poh", aliases: ["Daphne Poh Cing-Vern"], phones: ["012-2196448"] },
+  { name: "Mani Mala A/P Ponnampalam", aliases: ["Mani Mala"], phones: ["012-5153982", "016-2025725"] },
+  { name: "Isabel Tan", aliases: ["Tan Chee Yun (Isabel)", "Tan Chee Yun"], phones: ["013-3487468"] },
+  { name: "Zarina Suleymanova", phones: ["019-2223915"] },
+  { name: "Ng Jo-Lyn", phones: ["012-6135927"] },
+  { name: "Ng Li Zhung", phones: ["012-3557948"] },
+  { name: "Jason Yap", aliases: ["Jason Yap Jia Wey"], phones: ["011-54542768"] },
+  { name: "Isaac Lee", aliases: ["Lee Gy Zhe (Isaac)", "Lee Gy Zhe"], phones: ["017-6109727"] },
+  { name: "Michelle Lim", phones: ["019-2353696"] },
+  { name: "Sheena Monterio", phones: ["012-6968441"] },
+  { name: "Rachael Koh", phones: ["018-6605338"] },
+  { name: "Ee Vonne Lim", phones: ["012-3230551"] },
+  { name: "Edmund", phones: ["016-6645297"] },
+  { name: "Kathleen Choong", phones: ["012-2248823"] },
+  { name: "Joshua", phones: ["018-9123350"] },
+  { name: "Alexender Cheng", phones: ["012-2448823"] },
+  { name: "Joseph Oon", phones: ["011-24274236"] },
+  { name: "Rhyss Chung", aliases: ["Rhyss"], phones: ["019-3155677"] },
+];
+
+function matchesAgentName(entry: { name: string; aliases?: string[] }, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return false;
+  if (entry.name.toLowerCase() === q) return true;
+  return entry.aliases?.some((a) => a.toLowerCase() === q) ?? false;
+}
+
+export function getAgentPhones(name: string): string[] {
+  return AGENT_CONTACTS.find((c) => matchesAgentName(c, name))?.phones ?? [];
+}
+
+export function findStaticAgent(name: string): Agent | undefined {
+  return agents.find((a) => matchesAgentName(a, name));
+}
 
 export const agents: Agent[] = [
   {
@@ -69,17 +87,18 @@ export const agents: Agent[] = [
   },
   {
     name: "Jonathan Cheng",
+    aliases: ["Johnathan"],
     role: "Co-Founder | Director of Business Development",
     photo: jonathan,
     phone: "012-6728823",
     email: "Joncheng@housus.co",
   },
   // Passport photos from src/assets/Agent_s Info (main folder, 2 Dec).
-  { name: "Daryl Toh", role: "Housus Real Estate", photo: daryl, phone: "019-3179883", photoBg: "#FAFAFA" },
+  { name: "Daryl Toh", aliases: ["Daryl Toh Chen Chien"], role: "Housus Real Estate", photo: daryl, phone: "019-3179883", photoBg: "#FAFAFA" },
   { name: "Rachael Koh", role: "Housus Real Estate", photo: rachael, phone: "018-6605338" },
   { name: "Zarina Suleymanova", role: "Housus Real Estate", photo: zarina, phone: "019-2223915" },
   { name: "Sheena Monterio", role: "Housus Real Estate", photo: sheena, phone: "012-6968441" },
   { name: "Ee Vonne Lim", role: "Housus Real Estate", photo: eeVonne, phone: "012-3230551" },
-  { name: "Isaac Lee", role: "Housus Real Estate", photo: isaac, phone: "017-6109727" }, // folder name "LEE GY ZHE"
-  { name: "Daphne Poh", role: "Housus Real Estate", photo: daphne, phone: "012-2196448" },
+  { name: "Isaac Lee", aliases: ["Lee Gy Zhe (Isaac)", "Lee Gy Zhe"], role: "Housus Real Estate", photo: isaac, phone: "017-6109727" },
+  { name: "Daphne Poh", aliases: ["Daphne Poh Cing-Vern"], role: "Housus Real Estate", photo: daphne, phone: "012-2196448" },
 ];

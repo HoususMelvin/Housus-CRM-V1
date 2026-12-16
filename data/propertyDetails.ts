@@ -124,7 +124,7 @@ export type PropertyDetails = {
   /** [longitude, latitude]; when set, the Location section shows a Mapbox map with a pin here */
   mapLngLat?: [number, number];
   nearby: NearbyGroup[];
-  agent: Agent & { ren: string; replyMins: number; hours: string };
+  agent: Agent & { ren?: string; replyMins: number; hours: string };
   showGallery: string;
   developerAbout: string;
   developerProjects: { name: string; year: string }[];
@@ -133,8 +133,7 @@ export type PropertyDetails = {
 };
 
 const agentProfile = (i: number) => ({
-  ren: "REN 00000",
-  ...agents[i % agents.length],
+  ...agents[((i % agents.length) + agents.length) % agents.length],
   replyMins: 15,
   hours: "9am–9pm daily",
 });
@@ -192,7 +191,7 @@ function defaultDetails(p: Property, index: number): PropertyDetails {
     mapImage: null,
     nearby: nearbyTemplate(p.area),
     agent: agentProfile(index),
-    showGallery: "Show gallery address and opening hours to be confirmed",
+    showGallery: "",
     developerAbout:
       "Developer profile to be confirmed: track record, listed status and years in operation will appear here once the client provides them.",
     developerProjects: [],
@@ -234,7 +233,6 @@ const overrides: Record<string, (p: Property) => Partial<PropertyDetails>> = {
       { category: "Public transport", places: [{ name: "MRT Bukit Bintang", mins: 5, km: 0.4, lngLat: [101.71197532, 3.14721685] /* Mapbox search "Bukit Bintang MRT, 55100, Malaysia", 2 Dec */ }, { name: "Monorail Raja Chulan", mins: 4, km: 0.3, lngLat: [101.71045728, 3.15083947] /* Mapbox search "Raja Chulan, 50250, Malaysia", 2 Dec */ }, { name: "LRT KLCC", mins: 8, km: 1.6, lngLat: [101.71388889, 3.15916667] /* Mapbox search "KLCC LRT station, Malaysia, Malaysia", 2 Dec */ }] },
       { category: "Highways", places: [{ name: "SMART Tunnel", mins: 7, km: 3.2 }, { name: "AKLEH", mins: 6, km: 2.5 }, { name: "Federal Highway", mins: 12, km: 5.0 }] },
       { category: "Shopping", places: [{ name: "Pavilion Kuala Lumpur", mins: 3, km: 0.3, lngLat: [101.71293888, 3.14909565] /* Mapbox search "Pavilion Kuala Lumpur, Jln Bukit Bintang, Kuala Lumpur, 55100, Malaysia", 2 Dec */ }, { name: "Starhill", mins: 4, km: 0.5, lngLat: [101.71386173, 3.14788433] /* Mapbox search "The Starhill, Jln Bukit Bintang, Kuala Lumpur, 55100, Malaysia", 2 Dec */ }, { name: "Suria KLCC", mins: 8, km: 1.8, lngLat: [101.71166201, 3.15707526] /* Mapbox search "Suria KLCC, Kuala Lumpur, 50088, Malaysia", 2 Dec */ }] },
-      { category: "Schools", places: [{ name: "International school", mins: 12, km: 5.5 }, { name: "Private school", mins: 10, km: 4.0 }, { name: "University campus", mins: 15, km: 6.5 }] },
       { category: "Hospitals", places: [{ name: "Gleneagles Kuala Lumpur", mins: 8, km: 2.8, lngLat: [101.74010861, 3.16104201] /* Mapbox search "Gleneagles Kuala Lumpur, Jln Ampang, Kuala Lumpur, 55000, Malaysia", 2 Dec */ }, { name: "Prince Court Medical Centre", mins: 6, km: 1.6, lngLat: [101.72173435, 3.14885286] /* Mapbox search "Prince Court Medical Centre, Jalan Kia Peng, Kuala Lumpur, 50450, Malaysia", 2 Dec */ }, { name: "Tung Shin Hospital", mins: 7, km: 2.0, lngLat: [101.70389224, 3.14559375] /* Mapbox search "Tung Shin Hospital, Jln Pudu, Kuala Lumpur, 55100, Malaysia", 2 Dec */ }] },
       { category: "Business districts", places: [{ name: "KLCC", mins: 8, km: 1.8, lngLat: [101.71299744, 3.1533699] /* Mapbox search "Aquaria KLCC, Kuala Lumpur, Kuala Lumpur, 50450, Malaysia", 2 Dec */ }, { name: "Tun Razak Exchange", mins: 7, km: 1.5, lngLat: [101.71764629, 3.14209463] /* Mapbox search "Tun Razak Exchange, Kuala Lumpur, 55188, Malaysia", 2 Dec */ }, { name: "Jalan Ampang", mins: 9, km: 2.2 }] },
     ],
@@ -411,7 +409,7 @@ overrides["the-ashbourne"] = () => ({
     { category: "Embassies", places: [{ name: "Royal Thai Embassy", km: 0.4, lngLat: [101.72602219, 3.16059014] /* Mapbox search "Royal Thai Embassy, Jln Ampang, Kuala Lumpur, 55000, Malaysia", 2 Dec */ }, { name: "Embassy of the People's Republic of China", km: 0.6, lngLat: [101.72779592, 3.1596662] /* Mapbox search "Embassy of the People's Republic of China, Jln Ampang, Kuala Lumpur, 55000, Malaysia", 2 Dec */ }, { name: "British High Commission", km: 0.7, lngLat: [101.71853054, 3.15949068] /* Mapbox search "British High Commission, Kuala Lumpur, 50450, Malaysia", 2 Dec */ }, { name: "Embassy of the United States of America", km: 1.4, lngLat: [101.72256742, 3.15495123] /* Mapbox search "Embassy of the United States of America, Jln Tun Razak, Kuala Lumpur, 55000, Malaysia", 2 Dec */ }] },
     { category: "Parks & clubs", places: [{ name: "KLCC Park", km: 1.4, lngLat: [101.71499722, 3.15564722] /* Mapbox search "KLCC Park, Malaysia, Malaysia", 2 Dec */ }, { name: "Kuala Lumpur Polo Club", km: 2.3, lngLat: [101.73855623, 3.1543575] /* Mapbox search "Kuala Lumpur Polo Club, Lorong Kelab Polo Di Raja, Kuala Lumpur, 55000, Malaysia", 2 Dec */ }, { name: "The Royal Selangor Golf Club", km: 2.3, lngLat: [101.72598558, 3.14528969] /* Mapbox search "The Royal Selangor Golf Club, Kuala Lumpur, 55000, Malaysia", 2 Dec */ }] },
   ],
-  showGallery: "Paramount Property Gallery @ The Ashbourne · Opening hours to be confirmed", // KIT p58
+  showGallery: "", // KIT p58
   developerAbout: // KIT p54, p58
     "Paramount Property, a subsidiary of Paramount Corporation Berhad, has more than four decades in property development, starting in Sungai Petani, Kedah. It now builds across the Klang Valley, Kedah and Penang, from townships and residences to industrial parks and university campuses. Its Kuala Lumpur residences include The Ashwood and The Atrium in U-Thant. It was named a Hubexo Asia Top 10 Developer in 2011, 2020, 2021 and every year from 2023 to 2026.",
   developerProjects: [], // KIT p57 lists projects without completion years
@@ -429,7 +427,7 @@ overrides["imperial-residences"] = () => ({
   developer: "Pavilion Group", // OV p3: Jendela Mayang Sdn Bhd; OV p12: JV of Pavilion Group and CPP Investments
   totalUnits: 154, // APR p3, OV p3
   storeys: 50, // OV p3
-  priceListDate: "31/01/2026", // date of the PAY file; PAY itself says "based on report dated October 2025"
+  priceListDate: "11/10/2026", // Imperial Residence Price Chart as at 11_10_2026
   overview: [
     "Imperial Residences is the most exclusive residential tower in Pavilion Damansara Heights, with 154 homes across 50 storeys in a North Wing and a South Wing. It sits directly above the Pavilion Damansara Heights MRT station and Pavilion Lifestyle Mall, which has over 1 million sq ft of shopping and dining. Every home has its own private lift lobby, a lanai with an open outdoor view, and Pavilion's concierge service.",
     "Homes range from 3,369 to 4,090 sq ft on levels 8 to 45, facing Damansara Heights, the KL city skyline, or Bangsar, and every bedroom has its own bathroom. Levels 46 to 48 hold the 7,438 sq ft Imperial Penthouses with five ensuite bedrooms. Residents have two facility floors: The Courtyard on Level 6 and The Clouds on Level 50, with a heated lap pool.",
@@ -440,12 +438,12 @@ overrides["imperial-residences"] = () => ({
     { title: "Two facility floors", body: "The Courtyard on Level 6 and The Clouds on Level 50", icon: "pool" }, // PDF p2, p15–16
     { title: "Above Pavilion Lifestyle Mall", body: "Over 1 million sq ft of shopping and dining downstairs", icon: "shield" }, // EB p4
   ],
-  floorPlans: [ // EB p12, p14 (H types); APR p14 (IR1). Bathrooms = ensuites as listed in OCT p4. Price: PAY (H1a only).
-    { type: "Type H1", image: irFpH1, bedrooms: 4, bathrooms: 4, builtUp: 3369, priceFrom: 0, priceTo: 0 },
-    // H1a: "3 Ensuites + Studio + Lanai"; the studio has its own bath (EB p12). Price = unit RA/S-30-01, level 30 list price.
-    { type: "Type H1a", image: irFpH1a, bedrooms: 3, study: true, bathrooms: 4, builtUp: 3369, priceFrom: 6_300_000, priceTo: 6_300_000 },
-    { type: "Type H2", image: irFpH2, bedrooms: 4, bathrooms: 4, builtUp: 4090, priceFrom: 0, priceTo: 0 },
-    { type: "Type H2a", image: irFpH2a, bedrooms: 4, bathrooms: 4, builtUp: 4090, priceFrom: 0, priceTo: 0 },
+  floorPlans: [ // EB p12, p14 (H types); APR p14 (IR1). Bathrooms = ensuites as listed in OCT p4. Prices: Imperial Residence Price Chart (11/10/2026).
+    { type: "Type H1", image: irFpH1, bedrooms: 4, bathrooms: 4, builtUp: 3369, priceFrom: 5_470_000, priceTo: 7_750_000 },
+    // H1a: "3 Ensuites + Studio + Lanai"; the studio has its own bath (EB p12).
+    { type: "Type H1a", image: irFpH1a, bedrooms: 3, study: true, bathrooms: 4, builtUp: 3369, priceFrom: 5_170_000, priceTo: 7_150_000 },
+    { type: "Type H2", image: irFpH2, bedrooms: 4, bathrooms: 4, builtUp: 4090, priceFrom: 6_935_000, priceTo: 7_535_000 },
+    { type: "Type H2a", image: irFpH2a, bedrooms: 4, bathrooms: 4, builtUp: 4090, priceFrom: 6_635_000, priceTo: 8_815_000 },
     { type: "Type IR1 Penthouse", image: irFpIr1, bedrooms: 5, bathrooms: 5, builtUp: 7438, priceFrom: 0, priceTo: 0 },
   ],
   facilityDecks: [ // PDF p15–16 legends (washrooms left out).
@@ -480,7 +478,7 @@ overrides["royal-suites"] = () => ({
   developer: "Pavilion Group",
   totalUnits: 490,
   storeys: 51,
-  priceListDate: "05/01/2022",
+  priceListDate: "18/11/2026", // RC Price list 18.11.2026.pdf
   overview: [
     "Royal Suites (Tower RC) is a 51-storey residential tower in Pavilion Damansara Heights offering 490 units — a mix of suites, compact 1- and 2-bedroom layouts, and dual-key residences designed for both own-stay and investment. It is the closest residential tower to the Pavilion Damansara Heights MRT Station and features a grand residents' lobby, dedicated drop-off, and on-demand concierge services.",
     "Units range from 452 sq ft suites to 1,679 sq ft dual-key homes across the Low Zone (Levels 8–29) and High Zone (Levels 30–49), with panoramic views overlooking KL City, Bukit Kiara, and Bangsar. Residents enjoy two dedicated facilities floors — The Palms on Level 6 and The Skies on Level 51 — and every residence comes equipped with branded appliances and fittings.",
@@ -492,16 +490,16 @@ overrides["royal-suites"] = () => ({
     { title: "On-demand concierge", body: "Grand residents' lobby, dedicated drop-off & dual-key options", icon: "shield" },
   ],
   floorPlans: [
-    { type: "Type S1", image: rsFpS1, bedrooms: 0, bathrooms: 1, builtUp: 452, priceFrom: 0, priceTo: 0, layoutLabel: "Suite · 1 bath" },
-    { type: "Type S2", image: rsFpS2, bedrooms: 1, bathrooms: 1, builtUp: 538, priceFrom: 0, priceTo: 0, layoutLabel: "Suite (1 bed) · 1 bath" },
-    { type: "Type J1", image: rsFpJ1, bedrooms: 1, study: true, bathrooms: 1, builtUp: 635, priceFrom: 0, priceTo: 0 },
-    { type: "Type J3", image: rsFpJ3, bedrooms: 2, bathrooms: 2, builtUp: 743, priceFrom: 0, priceTo: 0 },
-    { type: "Type J2", image: rsFpJ2, bedrooms: 1, study: true, bathrooms: 2, builtUp: 753, priceFrom: 0, priceTo: 0 },
-    { type: "Type J4", image: rsFpJ4, bedrooms: 1, study: true, bathrooms: 2, builtUp: 850, priceFrom: 0, priceTo: 0 },
-    { type: "Type M1", image: rsFpM1, bedrooms: 2, study: true, bathrooms: 2, builtUp: 1119, priceFrom: 0, priceTo: 0 },
-    { type: "Type DK1", image: rsFpDk1, bedrooms: 3, bathrooms: 3, builtUp: 1302, priceFrom: 0, priceTo: 0, layoutLabel: "2 bed + 1 studio (Dual Key) · 3 bath" },
-    { type: "Type M2", image: rsFpM2, bedrooms: 3, study: true, bathrooms: 2, builtUp: 1550, priceFrom: 0, priceTo: 0 },
-    { type: "Type DK2", image: rsFpDk2, bedrooms: 3, study: true, bathrooms: 3, builtUp: 1679, priceFrom: 0, priceTo: 0, layoutLabel: "2 bed + 1 study + 1 studio (Dual Key) · 3 bath" },
+    { type: "Type S1", image: rsFpS1, bedrooms: 0, bathrooms: 1, builtUp: 452, priceFrom: 700_000, priceTo: 1_065_000, layoutLabel: "Suite · 1 bath" },
+    { type: "Type S2", image: rsFpS2, bedrooms: 1, bathrooms: 1, builtUp: 538, priceFrom: 771_000, priceTo: 1_295_000, layoutLabel: "Suite (1 bed) · 1 bath" },
+    { type: "Type J1", image: rsFpJ1, bedrooms: 1, study: true, bathrooms: 1, builtUp: 635, priceFrom: 1_077_000, priceTo: 1_527_000 },
+    { type: "Type J3", image: rsFpJ3, bedrooms: 2, bathrooms: 2, builtUp: 743, priceFrom: 1_410_000, priceTo: 1_830_000 },
+    { type: "Type J2", image: rsFpJ2, bedrooms: 1, study: true, bathrooms: 2, builtUp: 753, priceFrom: 1_280_000, priceTo: 1_745_000 },
+    { type: "Type J4", image: rsFpJ4, bedrooms: 1, study: true, bathrooms: 2, builtUp: 850, priceFrom: 1_381_000, priceTo: 1_936_000 },
+    { type: "Type M1", image: rsFpM1, bedrooms: 2, study: true, bathrooms: 2, builtUp: 1119, priceFrom: 1_873_000, priceTo: 2_573_000 },
+    { type: "Type DK1", image: rsFpDk1, bedrooms: 3, bathrooms: 3, builtUp: 1302, priceFrom: 2_431_000, priceTo: 2_891_000, layoutLabel: "2 bed + 1 studio (Dual Key) · 3 bath" },
+    { type: "Type M2", image: rsFpM2, bedrooms: 3, study: true, bathrooms: 2, builtUp: 1550, priceFrom: 2_596_000, priceTo: 3_756_000 },
+    { type: "Type DK2", image: rsFpDk2, bedrooms: 3, study: true, bathrooms: 3, builtUp: 1679, priceFrom: 3_412_000, priceTo: 4_062_000, layoutLabel: "2 bed + 1 study + 1 studio (Dual Key) · 3 bath" },
   ],
   facilityDecks: [
     {

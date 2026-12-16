@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getPublicAgents, getPublicReviews } from "@/lib/public-data";
+import { getPublicAgents, getPublicProperties, getPublicReviews } from "@/lib/public-data";
 
 export const revalidate = 60;
 import { Section } from "@/components/layout/Section";
@@ -30,7 +30,11 @@ function RisingWords({ text, startDelay = 0 }: { text: string; startDelay?: numb
 }
 
 export default async function AgentsPage() {
-  const [agents, reviews] = await Promise.all([getPublicAgents(), getPublicReviews()]);
+  const [agents, reviews, properties] = await Promise.all([
+    getPublicAgents(),
+    getPublicReviews(),
+    getPublicProperties(),
+  ]);
   const founders = agents.slice(0, 3);
   const advisors = agents.slice(3);
 
@@ -75,7 +79,7 @@ export default async function AgentsPage() {
         </Reveal>
       </Section>
 
-      <ContactSection />
+      <ContactSection properties={properties} />
     </>
   );
 }

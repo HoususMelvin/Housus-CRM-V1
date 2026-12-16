@@ -8,8 +8,8 @@ export function cn(...inputs: ClassValue[]) {
 // Whether listing cards show prices. Pending client decision (action item A17).
 export const SHOW_PRICES = true;
 
-// PLACEHOLDER: replace with the agency's real WhatsApp number (country code, no "+").
-export const WHATSAPP_NUMBER = "60000000000";
+// Official agency WhatsApp number.
+export const WHATSAPP_NUMBER = "60176269399";
 
 export function whatsappLink(message: string, phone = WHATSAPP_NUMBER) {
   const number = phone.replace(/\D/g, "").replace(/^0/, "60");
@@ -70,12 +70,12 @@ export function formatPropertyTitle(name: string, area: string) {
   return name.toLowerCase().includes(area.toLowerCase()) ? name : `${name}, ${area}`;
 }
 
-// PLACEHOLDER agency details: replace with the registered details before launch.
+// Registered agency details.
 export const AGENCY = {
   name: "Housus Real Estate",
   legalName: "Housus Holdings",
   registration: "1692456-U",
-  address: "43-2, Jln Telawi 3, Bangsar, 59100 Kuala Lumpur",
-  phoneDisplay: "+603 7770 8861",
-  phoneHref: "tel:+60377708861",
+  address: "43-2, Jln Telawi 3, Bangsar, 59100 Kuala Lumpur, Wilayah Persekutuan Kuala Lumpur, Malaysia",
+  phoneDisplay: "+60 17-626 9399",
+  phoneHref: "tel:+60176269399",
 };

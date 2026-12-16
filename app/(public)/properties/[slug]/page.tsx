@@ -176,7 +176,7 @@ export default async function PropertyPage({ params }: Props) {
           {/* 11 · Floor plans */}
           <section id="floor-plans" className="scroll-mt-40 pt-16">
             <SectionTitle>Floor plans</SectionTitle>
-            <FloorPlans plans={d.floorPlans} projectName={p.name} agentPhone={d.agent.phone} />
+            <FloorPlans plans={d.floorPlans} projectName={p.name} agentPhone={assignedAgent.phone} agentName={assignedAgent.name} />
           </section>
 
           {/* 14 · Viewing call-to-action band */}
@@ -190,11 +190,11 @@ export default async function PropertyPage({ params }: Props) {
               <div>
                 <p className="text-lg font-semibold">See the show unit in person</p>
                 <p className="mt-1 text-sm text-muted">Book a private viewing of {p.name} with a Housus agent.</p>
-                <p className="text-sm text-muted">{d.showGallery}</p>
+                {d.showGallery && <p className="text-sm text-muted">{d.showGallery}</p>}
               </div>
               <div className="flex shrink-0 gap-2">
                 <Button href="#enquire">Book a viewing</Button>
-                <Button href={whatsappLink(`Hi Housus, I'd like to view the ${p.name} show unit.`, d.agent.phone)} external variant="secondary">
+                <Button href={whatsappLink(assignedAgent.phone ? `Hi ${assignedAgent.name.split(" ")[0]}, I'd like to view the ${p.name} show unit.` : `Hi Housus, I'd like to view the ${p.name} show unit.`, assignedAgent.phone)} external variant="secondary">
                   WhatsApp
                 </Button>
               </div>
@@ -203,7 +203,7 @@ export default async function PropertyPage({ params }: Props) {
 
           {/* 12 · Facilities */}
           <section id="facilities" className="scroll-mt-40 pt-16">
-            <SectionTitle aside={`${d.facilityCount} facilities across ${d.facilityDecks.map((x) => x.level).join(" and ")}`}>Facilities</SectionTitle>
+            <SectionTitle>Facilities</SectionTitle>
             <FacilityRows facilities={d.facilities} />
             <div className="mt-8 grid gap-8 sm:grid-cols-2">
               {d.facilityDecks.map((deck) => (
@@ -248,7 +248,7 @@ export default async function PropertyPage({ params }: Props) {
             <SectionTitle>Book a viewing with our agent</SectionTitle>
             <AgentTourCard
               propertyName={p.name}
-              agent={{ name: assignedAgent.name, ren: assignedAgent.ren, photo: assignedAgent.photo, phone: assignedAgent.phone }}
+              agent={{ name: assignedAgent.name, photo: assignedAgent.photo, phone: assignedAgent.phone }}
               hasReviews={reviews.some((r) => r.agents?.includes(assignedAgent.name))}
             />
           </section>
@@ -273,7 +273,7 @@ export default async function PropertyPage({ params }: Props) {
             projectName={p.name}
             details={d}
             propertyId={assignedAgent.propertyId}
-            assignedAgent={{ name: assignedAgent.name, ren: assignedAgent.ren, photo: assignedAgent.photo, phone: assignedAgent.phone }}
+            assignedAgent={{ name: assignedAgent.name, photo: assignedAgent.photo, phone: assignedAgent.phone }}
           />
         </aside>
       </div>
@@ -305,7 +305,7 @@ export default async function PropertyPage({ params }: Props) {
 
       {/* F · Floating WhatsApp (desktop) + mobile sticky bar */}
       <a
-        href={whatsappLink(`Hi Housus, I'm interested in ${p.name}.`, d.agent.phone)}
+        href={whatsappLink(assignedAgent.phone ? `Hi ${assignedAgent.name.split(" ")[0]}, I'm interested in ${p.name}.` : `Hi Housus, I'm interested in ${p.name}.`, assignedAgent.phone)}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="WhatsApp Housus"
@@ -313,7 +313,7 @@ export default async function PropertyPage({ params }: Props) {
       >
         <Image src={whatsappLogo} alt="" aria-hidden unoptimized className="h-full w-full scale-[1.02] object-cover" />
       </a>
-      <MobileEnquiryBar projectName={p.name} agentPhone={d.agent.phone} />
+      <MobileEnquiryBar projectName={p.name} agentPhone={assignedAgent.phone} agentName={assignedAgent.name} />
     </div>
   );
 }

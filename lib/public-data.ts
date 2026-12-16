@@ -1,7 +1,7 @@
 import type { StaticImageData } from 'next/image';
 import { createClient } from '@supabase/supabase-js';
 import { createPublicClient } from '@/lib/supabase/public';
-import { agents as staticAgents, getAgentPhones, type Agent } from '@/data/agents';
+import { agents as staticAgents, findStaticAgent, getAgentPhones, type Agent } from '@/data/agents';
 import { reviews as staticReviews, type Review } from '@/data/reviews';
 import { properties as staticProperties, type Property } from '@/data/properties';
 import { getPropertyDetails, type FloorPlan, type PropertyDetails } from '@/data/propertyDetails';
@@ -57,9 +57,13 @@ const DISPLAY_NAME_OVERRIDES: Record<string, string> = {
   'daphne poh cing-vern': 'Daphne Poh',
   'tan chee yun (isabel)': 'Isabel Tan',
   'tan chee yun': 'Isabel Tan',
-  'lee gy zhe (isaac)': 'Lee Gy Zhe',
+  'lee gy zhe (isaac)': 'Isaac Lee',
+  'lee gy zhe': 'Isaac Lee',
   'daryl toh chen chien': 'Daryl Toh',
   'zech': 'Zech Pharamond',
+  'rhyss': 'Rhyss Chung',
+  'joanne': 'Joanne Choong',
+  'jason yap jia wey': 'Jason Yap',
 };
 
 function formatDisplayAgentName(raw: string): string {
@@ -75,9 +79,7 @@ function mapRowsToPublicAgents(rows: AgentRow[]): PublicAgent[] {
     if (!rawName) continue;
 
     const name = formatDisplayAgentName(rawName);
-    const staticMatch = staticAgents.find(
-      (a) => a.name.toLowerCase() === name.toLowerCase() || a.name.toLowerCase() === rawName.toLowerCase(),
-    );
+    const staticMatch = findStaticAgent(name) ?? findStaticAgent(rawName);
     const photo = row.photo_url?.trim() || staticMatch?.photo;
     const phone = row.phone?.trim() || staticMatch?.phone || getAgentPhones(name)[0] || getAgentPhones(rawName)[0];
 
@@ -92,9 +94,7 @@ function mapRowsToPublicAgents(rows: AgentRow[]): PublicAgent[] {
     mapped.push({
       id: row.id,
       name,
-      role:
-        staticMatch?.role ??
-        (row.specialties?.length ? row.specialties.join(' · ') : 'Housus Real Estate'),
+      role: staticMatch?.role ?? 'Housus Real Estate',
       photo,
       phone,
       email,
@@ -178,17 +178,28 @@ export async function getPublicReviews(): Promise<Review[]> {
 
   try {
     const supabase = createPublicClient();
-    const { data, error } = await supabase
-      .from('agent_reviews')
-      .select('client_name, comment, profiles!agent_reviews_agent_id_fkey(name)')
-      .eq('is_published', true)
-      .order('created_at', { ascending: false });
+    const [{ data, error }, agents] = await Promise.all([
+      supabase
+        .from('agent_reviews')
+        .select('agent_id, client_name, comment, profiles!agent_reviews_agent_id_fkey(name)')
+        .eq('is_published', true)
+        .order('created_at', { ascending: false }),
+      getPublicAgents(),
+    ]);
 
     if (error || !data || data.length === 0) {
       return staticReviews;
     }
 
+    // Resolve agent names via getPublicAgents() (backed by get_public_agents RPC)
+    // because profiles RLS hides non-active/admin rows (e.g. Melvin, Daryl) from anon joins.
+    const agentNameById = new Map<string, string>();
+    for (const a of agents) {
+      if (a.id) agentNameById.set(a.id, a.name);
+    }
+
     type Row = {
+      agent_id: string | null;
       client_name: string;
       comment: string | null;
       profiles: { name: string } | null;
@@ -196,12 +207,15 @@ export async function getPublicReviews(): Promise<Review[]> {
 
     return (data as unknown as Row[])
       .filter((r) => Boolean(r.comment?.trim()))
-      .map((r) => ({
-        name: r.client_name,
-        initials: initialsFromName(r.client_name),
-        text: r.comment!.trim(),
-        agents: r.profiles?.name ? [r.profiles.name] : undefined,
-      }));
+      .map((r) => {
+        const agentName = (r.agent_id ? agentNameById.get(r.agent_id) : undefined) ?? r.profiles?.name;
+        return {
+          name: r.client_name,
+          initials: initialsFromName(r.client_name),
+          text: r.comment!.trim(),
+          agents: agentName ? [agentName] : undefined,
+        };
+      });
   } catch {
     return staticReviews;
   }
@@ -211,14 +225,14 @@ export type ResolvedPropertyAgent = {
   propertyId: string | null;
   agentId: string | null;
   name: string;
-  ren: string;
+  ren?: string;
   photo: StaticImageData | string;
   phone?: string;
 };
 
 export async function getAssignedAgentForProperty(
   propertyName: string,
-  fallback: { name: string; ren: string; photo: StaticImageData; phone?: string },
+  fallback: { name: string; ren?: string; photo: StaticImageData; phone?: string },
 ): Promise<ResolvedPropertyAgent> {
   if (!hasPublicSupabaseEnv()) {
     return { propertyId: null, agentId: null, ...fallback };
@@ -250,15 +264,14 @@ export async function getAssignedAgentForProperty(
       return { propertyId: prop.id, agentId: null, ...fallback };
     }
 
-    const staticMatch = staticAgents.find(
-      (a) => a.name.toLowerCase() === profile.name.toLowerCase(),
-    );
-    const phones = getAgentPhones(profile.name);
+    const name = formatDisplayAgentName(profile.name);
+    const staticMatch = findStaticAgent(name) ?? findStaticAgent(profile.name);
+    const phones = getAgentPhones(name).length > 0 ? getAgentPhones(name) : getAgentPhones(profile.name);
 
     return {
       propertyId: prop.id,
       agentId: profile.id,
-      name: profile.name,
+      name,
       ren: details?.ren_number ?? staticMatch?.ren ?? fallback.ren,
       photo: details?.photo_url || staticMatch?.photo || fallback.photo,
       phone: staticMatch?.phone ?? phones[0] ?? fallback.phone,
@@ -334,18 +347,31 @@ export async function getPublicProperties(): Promise<Property[]> {
 
   try {
     const supabase = createPublicClient();
-    const { data, error } = await supabase
-      .from('properties')
-      .select(`slug, ${PROPERTY_FIELDS}`)
-      .eq('verification_status', 'verified');
+    const [{ data, error }, agents] = await Promise.all([
+      supabase
+        .from('properties')
+        .select(`slug, listed_by_agent_id, ${PROPERTY_FIELDS}`)
+        .eq('verification_status', 'verified'),
+      getPublicAgents(),
+    ]);
 
     if (error || !data || data.length === 0) {
       return staticProperties;
     }
 
-    const rows = data as unknown as DbPropertyRow[];
+    const phoneByAgentId = new Map<string, string>();
+    for (const a of agents) {
+      if (a.id && a.phone) phoneByAgentId.set(a.id, a.phone);
+    }
+
+    type RowWithAgent = DbPropertyRow & { listed_by_agent_id?: string | null };
+    const rows = data as unknown as RowWithAgent[];
     const staticOrder = new Map(staticProperties.map((p, idx) => [p.slug, idx]));
-    const mapped = rows.map(mapDbRowToProperty);
+    const mapped = rows.map((row) => {
+      const prop = mapDbRowToProperty(row);
+      const agentPhone = row.listed_by_agent_id ? phoneByAgentId.get(row.listed_by_agent_id) : undefined;
+      return agentPhone ? { ...prop, agentPhone } : prop;
+    });
 
     mapped.sort((a, b) => {
       const ai = staticOrder.get(a.slug);
