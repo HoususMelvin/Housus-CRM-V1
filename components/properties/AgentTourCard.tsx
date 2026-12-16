@@ -1,6 +1,7 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
+import { type StaticImageData } from "next/image";
+import { AgentPhoto } from "@/components/agents/AgentPhoto";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -176,7 +177,7 @@ export function AgentTourCard({ propertyName, agent, hasReviews }: Props) {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg">
-              <Image src={agent.photo} alt={agent.name} fill placeholder={typeof agent.photo === "string" ? undefined : "blur"} sizes="256px" quality={95} className="object-cover object-top" />
+              <AgentPhoto src={agent.photo} alt={agent.name} fill skipWhiten={["melvin teh", "christine cheng", "jonathan cheng"].includes(agent.name.toLowerCase())} placeholder={typeof agent.photo === "string" ? undefined : "blur"} sizes="256px" quality={95} className="object-cover object-top" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
@@ -303,7 +304,7 @@ export function AgentTourCard({ propertyName, agent, hasReviews }: Props) {
 
             <div className="mt-5 flex items-center gap-4">
               <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl">
-                <Image src={agent.photo} alt={agent.name} fill placeholder={typeof agent.photo === "string" ? undefined : "blur"} sizes="256px" quality={95} className="object-cover object-top" />
+                <AgentPhoto src={agent.photo} alt={agent.name} fill skipWhiten={["melvin teh", "christine cheng", "jonathan cheng"].includes(agent.name.toLowerCase())} placeholder={typeof agent.photo === "string" ? undefined : "blur"} sizes="256px" quality={95} className="object-cover object-top" />
               </div>
               <div>
                 <p className="font-serif text-2xl font-medium leading-tight text-paper">{agent.name}</p>

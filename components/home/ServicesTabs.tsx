@@ -402,7 +402,7 @@ export function ServicesTabs() {
           </p>
         </Reveal>
 
-        <RevealGroup className="mt-12 lg:mt-14 grid gap-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">
+        <RevealGroup className="mt-12 grid gap-12 md:grid-cols-3 md:gap-8 lg:mt-14 lg:gap-10">
           {services.map((service) => (
             <RevealItem key={service.title}>
               {/* Hover: the illustration lifts slightly; the link arrow nudges up-right. */}
@@ -419,7 +419,7 @@ export function ServicesTabs() {
                 }}
                 className="group flex flex-col items-center text-center text-ink"
               >
-                <div className="h-[204px] w-[204px] transition-transform duration-500 ease-out group-hover:-translate-y-1">
+                <div className="h-[172px] w-[172px] transition-transform duration-500 ease-out group-hover:-translate-y-1 lg:h-[204px] lg:w-[204px]">
                   {service.kind === "buy" && <BuyCrest />}
                   {service.kind === "sell" && <SellCrest />}
                   {service.kind === "manage" && <PropertyManagementCrest />}

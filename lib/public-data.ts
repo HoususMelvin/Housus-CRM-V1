@@ -1,4 +1,5 @@
 import type { StaticImageData } from 'next/image';
+import { createClient } from '@supabase/supabase-js';
 import { createPublicClient } from '@/lib/supabase/public';
 import { agents as staticAgents, getAgentPhones, type Agent } from '@/data/agents';
 import { reviews as staticReviews, type Review } from '@/data/reviews';
@@ -46,6 +47,7 @@ type AgentRow = {
   id: string;
   name: string | null;
   phone?: string | null;
+  email?: string | null;
   ren_number: string | null;
   photo_url: string | null;
   specialties: string[] | null;
@@ -53,9 +55,11 @@ type AgentRow = {
 
 const DISPLAY_NAME_OVERRIDES: Record<string, string> = {
   'daphne poh cing-vern': 'Daphne Poh',
-  'tan chee yun (isabel)': 'Tan Chee Yun',
+  'tan chee yun (isabel)': 'Isabel Tan',
+  'tan chee yun': 'Isabel Tan',
   'lee gy zhe (isaac)': 'Lee Gy Zhe',
   'daryl toh chen chien': 'Daryl Toh',
+  'zech': 'Zech Pharamond',
 };
 
 function formatDisplayAgentName(raw: string): string {
@@ -80,6 +84,11 @@ function mapRowsToPublicAgents(rows: AgentRow[]): PublicAgent[] {
     // Never render an agent card without a name, phone, and real photo
     if (!photo || !phone) continue;
 
+    const rawRen = (row.ren_number ?? staticMatch?.ren)?.trim();
+    const ren = rawRen && !/\bncc\b/i.test(rawRen) ? rawRen : undefined;
+    const rawEmail = row.email?.trim() || staticMatch?.email;
+    const email = rawEmail && !rawEmail.toLowerCase().endsWith('@pending.housus.co') ? rawEmail : undefined;
+
     mapped.push({
       id: row.id,
       name,
@@ -88,8 +97,8 @@ function mapRowsToPublicAgents(rows: AgentRow[]): PublicAgent[] {
         (row.specialties?.length ? row.specialties.join(' · ') : 'Housus Real Estate'),
       photo,
       phone,
-      email: staticMatch?.email,
-      ren: row.ren_number ?? staticMatch?.ren,
+      email,
+      ren,
       photoBg: staticMatch?.photoBg,
     });
   }
@@ -107,7 +116,23 @@ export async function getPublicAgents(): Promise<PublicAgent[]> {
     // are returned safely without exposing profiles.email or opening raw phone column grants.
     const { data: rpcData, error: rpcError } = await supabase.rpc('get_public_agents');
     if (!rpcError && Array.isArray(rpcData) && rpcData.length > 0) {
-      const agents = mapRowsToPublicAgents(rpcData as AgentRow[]);
+      const rows = rpcData as AgentRow[];
+      const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      if (serviceKey && supabaseUrl) {
+        const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+        const ids = rows.map((r) => r.id).filter(Boolean);
+        if (ids.length > 0) {
+          const { data: emailRows } = await admin.from('profiles').select('id, email').in('id', ids);
+          if (Array.isArray(emailRows)) {
+            const emailById = new Map(emailRows.map((e) => [e.id, e.email as string | null]));
+            for (const r of rows) {
+              if (!r.email && emailById.has(r.id)) r.email = emailById.get(r.id) ?? null;
+            }
+          }
+        }
+      }
+      const agents = mapRowsToPublicAgents(rows);
       if (agents.length > 0) return agents;
     }
 

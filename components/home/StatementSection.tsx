@@ -71,7 +71,7 @@ const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 // One figure: optional "RM" in small caps, the rolling number, its suffix, and a star for the Google rating.
 function FigureValue({ s, dark = false }: { s: (typeof stats)[number]; dark?: boolean }) {
   return (
-    <dd className={`order-1 flex h-[1.2em] items-center whitespace-nowrap font-serif text-[clamp(34px,9vw,56px)] leading-[1.2em] sm:text-[56px] lg:text-[clamp(40px,3vw,64px)] ${dark ? "text-white" : "text-ink"}`}>
+    <dd className={`order-1 flex h-[1.2em] items-center whitespace-nowrap font-serif text-[clamp(34px,9vw,56px)] leading-[1.2em] sm:text-[clamp(30px,4.8vw,50px)] lg:text-[clamp(40px,3vw,64px)] ${dark ? "text-white" : "text-ink"}`}>
       {s.prefix && <span className={`mr-1.5 self-start mt-[0.55em] text-[0.32em] leading-none tracking-[0.12em] ${dark ? "text-taupe" : "text-accent"}`}>{s.prefix.trim()}</span>}
       <RollingNumber value={s.value} decimals={s.decimals} />
       {s.suffix && <span className="leading-[1.2em]">{s.suffix}</span>}
@@ -91,7 +91,7 @@ export function StatsGrid() {
       {stats.map((s, i) => (
         <div
           key={s.label}
-          className={`flex flex-col justify-center py-6 sm:py-8 ${i === 0 ? "sm:pr-8" : i === 1 ? "sm:px-8" : "sm:pl-8"}`}
+          className={`flex flex-col justify-start py-6 sm:py-8 ${i === 0 ? "sm:pr-8" : i === 1 ? "sm:px-8" : "sm:pl-8"}`}
         >
           <FigureValue s={s} />
           <dt className="order-2 mt-2 text-[15px] text-ink/70">{s.label}</dt>

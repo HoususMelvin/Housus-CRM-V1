@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
+import { useEffect } from "react";
+import { AgentPhoto } from "@/components/agents/AgentPhoto";
 import { AnimatePresence, motion } from "framer-motion";
-import { Star, X } from "lucide-react";
+import { MessageCircle, Star, X } from "lucide-react";
 import type { PublicAgent as Agent } from "@/lib/public-data";
 import type { Review } from "@/data/reviews";
+import { whatsappLink } from "@/lib/utils";
 
 function Stars({ size = "h-3.5 w-3.5" }: { size?: string }) {
   return (
@@ -19,14 +20,22 @@ function Stars({ size = "h-3.5 w-3.5" }: { size?: string }) {
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-// Star line on the agent card. "Read" opens a pop-up laid out like the properties map view:
-// a top bar, the reviews in two columns on the left, and the agent's photo panel on the right.
-export function AgentReviews({ agent, reviews }: { agent: Agent; reviews: Review[] }) {
-  const [open, setOpen] = useState(false);
-
+// Pop-up modal opened when clicking an agent card: shows the agent's photo, REN number (if any),
+// email, WhatsApp CTA, and Google reviews.
+export function AgentReviews({
+  agent,
+  reviews,
+  open,
+  onClose,
+}: {
+  agent: Agent;
+  reviews: Review[];
+  open: boolean;
+  onClose: () => void;
+}) {
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -34,74 +43,83 @@ export function AgentReviews({ agent, reviews }: { agent: Agent; reviews: Review
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [open]);
+  }, [open, onClose]);
 
-  if (reviews.length === 0) return null;
-  const count = `${reviews.length} Google review${reviews.length > 1 ? "s" : ""}`;
+  const firstName = agent.name.split(" ")[0];
+  const waHref = whatsappLink(`Hi ${firstName}, I found you on the Housus website.`, agent.phone);
 
   return (
-    <>
-      <button type="button" onClick={() => setOpen(true)} className="mt-3 flex items-center gap-2 text-sm text-muted hover:text-ink">
-        <Stars />
-        <span>{count}</span>
-        <span className="underline">Read</span>
-      </button>
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+        >
+          <div className="absolute inset-0 bg-black/55 backdrop-blur-sm" onClick={onClose} />
 
-      <AnimatePresence>
-        {open && (
           <motion.div
-            className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Profile and reviews for ${agent.name}`}
+            className="relative grid h-[88vh] w-full grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-2xl bg-paper shadow-2xl lg:h-[min(62vh,630px)] lg:max-w-[980px] lg:grid-cols-[3fr_7fr] lg:grid-rows-1"
+            initial={{ opacity: 0, y: 40, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 24, scale: 0.98 }}
+            transition={{ duration: 0.45, ease }}
           >
-            <div className="absolute inset-0 bg-black/55 backdrop-blur-sm" onClick={() => setOpen(false)} />
-
+            {/* Left 30%: the agent, framed on Ink */}
             <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label={`Reviews for ${agent.name}`}
-              className="relative grid h-[88vh] w-full grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-2xl bg-paper shadow-2xl lg:h-[min(62vh,630px)] lg:max-w-[980px] lg:grid-cols-[3fr_7fr] lg:grid-rows-1"
-              initial={{ opacity: 0, y: 40, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 24, scale: 0.98 }}
-              transition={{ duration: 0.45, ease }}
+              className="flex items-center gap-4 bg-ink p-5 text-paper lg:flex-col lg:items-stretch lg:gap-0 lg:p-6"
+              initial={{ opacity: 0, x: -24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.55, ease, delay: 0.1 }}
             >
-              {/* Left 30%: the agent, framed on Ink */}
-              <motion.div
-                className="flex items-center gap-4 bg-ink p-5 text-paper lg:flex-col lg:items-stretch lg:gap-0 lg:p-6"
-                initial={{ opacity: 0, x: -24 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.55, ease, delay: 0.1 }}
-              >
-                <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-lg lg:w-full">
-                  <Image src={agent.photo} alt={agent.name} fill sizes="(min-width: 1024px) 260px, 80px" className="object-cover object-[center_25%]" />
-                </div>
-                <div className="min-w-0 lg:mt-5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-taupe">{agent.role}</p>
-                  <h3 className="mt-1 text-2xl leading-tight lg:text-[28px]">{agent.name}</h3>
+              <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-lg bg-surface lg:w-full">
+                <AgentPhoto
+                  src={agent.photo}
+                  alt={agent.name}
+                  fill
+                  skipWhiten={["melvin teh", "christine cheng", "jonathan cheng"].includes(agent.name.toLowerCase())}
+                  sizes="(min-width: 1024px) 260px, 80px"
+                  className="object-cover object-[center_25%]"
+                />
+              </div>
+              <div className="min-w-0 lg:mt-5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-taupe">{agent.role}</p>
+                <h3 className="mt-1 text-2xl leading-tight lg:text-[28px]">{agent.name}</h3>
+                {agent.ren && (
+                  <p className="mt-1.5 text-xs font-medium tracking-wide text-taupe">{agent.ren}</p>
+                )}
+                {agent.email && (
+                  <p className="mt-1 truncate text-xs text-paper/75">{agent.email}</p>
+                )}
+                {reviews.length > 0 && (
                   <div className="mt-3 flex items-center gap-2 border-t border-white/10 pt-3 text-sm text-paper/70">
                     <span className="font-serif text-xl leading-none text-paper">5.0</span>
                     <Stars />
                     <span>· {reviews.length} on Google</span>
                   </div>
-                </div>
-              </motion.div>
+                )}
+              </div>
+            </motion.div>
 
-              {/* Right 70%: the reviews, as quotes */}
-              <div className="relative min-h-0 overflow-y-auto px-6 pb-8 pt-6 sm:px-10 lg:pt-9">
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label="Close"
-                  className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-ink/5 hover:text-ink"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-                <p className="eyebrow">Client reviews</p>
-                <h4 className="mt-2 text-2xl lg:text-3xl">What clients say about {agent.name.split(" ")[0]}</h4>
+            {/* Right 70%: the reviews, as quotes */}
+            <div className="relative min-h-0 overflow-y-auto px-6 pb-8 pt-6 sm:px-10 lg:pt-9">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-ink/5 hover:text-ink"
+              >
+                <X className="h-5 w-5" />
+              </button>
+              <p className="eyebrow">Client reviews</p>
+              <h4 className="mt-2 text-2xl lg:text-3xl">What clients say about {firstName}</h4>
 
+              {reviews.length > 0 ? (
                 <div className="mt-8 gap-10 sm:columns-2">
                   {reviews.map((r, i) => (
                     <motion.figure
@@ -120,11 +138,24 @@ export function AgentReviews({ agent, reviews }: { agent: Agent; reviews: Review
                     </motion.figure>
                   ))}
                 </div>
-              </div>
-            </motion.div>
+              ) : (
+                <div className="mt-8 rounded-xl border border-line bg-surface p-6">
+                  <p className="text-sm text-muted">No Google reviews listed yet for {firstName}.</p>
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#2E0F10] px-5 py-2.5 text-sm font-medium text-[#E8DED2] transition hover:bg-ink"
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden />
+                    <span>Message {firstName} on WhatsApp</span>
+                  </a>
+                </div>
+              )}
+            </div>
           </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

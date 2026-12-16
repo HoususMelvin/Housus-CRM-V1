@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { AgentPhoto } from "@/components/agents/AgentPhoto";
 import Link from "next/link";
 import { getPublicAgents } from "@/lib/public-data";
 import { Button } from "@/components/ui/SiteButton";
@@ -36,7 +36,7 @@ export async function AgentsSection({ count = 3, className = "bg-paper" }: { cou
                   className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface"
                   style={a.photoBg ? { backgroundColor: a.photoBg } : undefined}
                 >
-                  <Image
+                  <AgentPhoto
                     src={a.photo}
                     alt={a.name}
                     fill
@@ -48,8 +48,6 @@ export async function AgentsSection({ count = 3, className = "bg-paper" }: { cou
                 <div className="mt-4 flex items-end justify-between gap-4">
                   <div>
                     <p className="text-xl font-medium">{a.name}</p>
-                    <p className="mt-1 text-sm text-muted">{a.role}</p>
-                    {a.ren && <p className="mt-0.5 text-xs text-muted">{a.ren}</p>}
                   </div>
                   <span
                     aria-hidden

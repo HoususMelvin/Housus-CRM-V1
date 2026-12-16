@@ -32,7 +32,7 @@ export function HeroSection() {
         {/* Plain GET form: Search still sends the visitor to /properties with these filters in the URL. */}
         <Reveal delay={0.15} y={20} className="pointer-events-auto">
           <div className="mt-8">
-            <PropertyFilterBar value={filters} onChange={setFilters} />
+            <PropertyFilterBar value={filters} onChange={setFilters} g3 />
 
             <p aria-live="polite" className="mt-4 text-sm text-white/85">
               {!active

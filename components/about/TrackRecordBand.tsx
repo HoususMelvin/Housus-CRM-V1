@@ -91,11 +91,11 @@ export function TrackRecordBand() {
           {METRICS.map((m, i) => (
             <div
               key={m.label}
-              className={`flex flex-col justify-center py-6 sm:py-8 ${
+              className={`flex flex-col justify-start py-6 sm:py-8 ${
                 i === 0 ? "sm:pr-8" : i === 1 ? "sm:px-8" : "sm:pl-8"
               }`}
             >
-              <dd className="flex h-[1.2em] items-center whitespace-nowrap font-serif text-[clamp(34px,9vw,56px)] leading-[1.2em] text-[#E8DED2] sm:text-[56px] lg:text-[clamp(40px,3vw,64px)]">
+              <dd className="flex h-[1.2em] items-center whitespace-nowrap font-serif text-[clamp(34px,9vw,56px)] leading-[1.2em] text-[#E8DED2] sm:text-[clamp(30px,4.8vw,50px)] lg:text-[clamp(40px,3vw,64px)]">
                 {m.prefix && (
                   <span className="mr-1.5 mt-[0.55em] self-start text-[0.32em] leading-none tracking-[0.12em] text-taupe">
                     {m.prefix}

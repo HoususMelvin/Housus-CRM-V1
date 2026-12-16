@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { AgentPhoto } from "@/components/agents/AgentPhoto";
 import Link from "next/link";
 import { getPublicAgents } from "@/lib/public-data";
 import { whatsappLink } from "@/lib/utils";
@@ -48,7 +48,7 @@ export async function AboutAdvisors() {
                         className="relative aspect-[4/3] overflow-hidden rounded-md bg-surface"
                         style={advisor.photoBg ? { backgroundColor: advisor.photoBg } : undefined}
                       >
-                        <Image
+                        <AgentPhoto
                           src={advisor.photo}
                           alt={`${advisor.name} — ${advisor.role}`}
                           fill
@@ -59,11 +59,6 @@ export async function AboutAdvisors() {
                         <span className="absolute left-2 top-2 rounded bg-[#2E0F10]/90 px-2 py-0.5 font-sans text-[9px] font-medium uppercase tracking-[0.14em] text-[#E8DED2] sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[10px]">
                           Kuala Lumpur
                         </span>
-                        {advisor.ren && (
-                          <span className="eyebrow absolute bottom-3 right-3 text-ink/70">
-                            {advisor.ren}
-                          </span>
-                        )}
                       </div>
                     </div>
 

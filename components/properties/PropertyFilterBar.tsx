@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { PRICE_RANGES, SIZE_RANGES, STUDIO_FILTER, type PropertyFilters } from "@/data/properties";
 import { REGIONS, type Region } from "@/data/regions";
+import { useG3ClipPath } from "@/lib/g3";
 
 type Props = {
   value: PropertyFilters;
@@ -15,6 +16,8 @@ type Props = {
   layout?: "bar" | "row";
   /** Row layout only: how many listings match, shown on the phone pop-up's "Show N properties" button. */
   count?: number;
+  /** Apply G3 continuous (squircle) corner geometry to the bar container. */
+  g3?: boolean;
 };
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -48,10 +51,12 @@ function Pill({ label, active, stacked, children }: { label: string; active: boo
 
 // The one filter bar for the site: Price range, Bedrooms, Size (+ Region in the /properties row). Used by the homepage hero and by /properties.
 // It is a plain GET form: Search sends the values to /properties in the URL. The parent page also reads them live through onChange.
-export function PropertyFilterBar({ value, onChange, onReset, layout = "bar", count }: Props) {
+export function PropertyFilterBar({ value, onChange, onReset, layout = "bar", count, g3 = false }: Props) {
   const set = <K extends keyof PropertyFilters>(key: K, v: PropertyFilters[K]) => onChange({ ...value, [key]: v });
   const filtered = value.price !== "any" || value.bedrooms !== 0 || value.size !== "any" || value.region !== "all";
   const [sheet, setSheet] = useState(false);
+  const barRef = useRef<HTMLFormElement>(null);
+  const clipPath = useG3ClipPath(barRef, 26, g3 && layout === "bar");
 
   // No page scrolling behind the phone filter pop-up while it is open.
   useEffect(() => {
@@ -165,8 +170,15 @@ export function PropertyFilterBar({ value, onChange, onReset, layout = "bar", co
 
   const select = "w-full cursor-pointer appearance-none bg-transparent py-1 pr-10 text-[15px] outline-none";
 
-  return (
-    <form action="/properties" className="mx-auto grid w-full max-w-4xl gap-2 rounded-2xl bg-surface p-2 text-left text-ink shadow-2xl sm:grid-cols-[1fr_1fr_1fr_auto]">
+  const bar = (
+    <form
+      ref={barRef}
+      action="/properties"
+      style={g3 && clipPath ? { clipPath } : undefined}
+      className={`mx-auto grid w-full max-w-4xl gap-2 bg-surface p-2 text-left text-ink sm:grid-cols-[1fr_1fr_1fr_auto] ${
+        g3 && clipPath ? "" : "rounded-2xl"
+      }${g3 ? "" : " shadow-2xl"}`}
+    >
       <Field label="Price range">
         <select name="price" className={select} value={value.price} onChange={(e) => set("price", e.target.value as PropertyFilters["price"])}>
           {PRICE_RANGES.map((r) => (
@@ -200,18 +212,24 @@ export function PropertyFilterBar({ value, onChange, onReset, layout = "bar", co
         <button
           type="button"
           onClick={onReset}
-          className="flex h-14 min-w-36 items-center justify-center rounded-xl bg-accent px-7 font-medium text-white transition-colors duration-200 hover:bg-accent-dark"
+          className="flex min-h-14 min-w-36 items-center justify-center self-stretch rounded-xl bg-accent px-7 font-medium text-white transition-colors duration-200 hover:bg-accent-dark"
         >
           Reset filters
         </button>
       ) : (
         <button
           type="submit"
-          className="flex h-14 min-w-36 items-center justify-center gap-2 rounded-xl bg-accent px-7 font-medium text-white transition-colors duration-200 hover:bg-accent-dark"
+          className="flex min-h-14 min-w-36 items-center justify-center gap-2 self-stretch rounded-xl bg-accent px-7 font-medium text-white transition-colors duration-200 hover:bg-accent-dark"
         >
           <Search className="h-4 w-4" aria-hidden /> Search
         </button>
       )}
     </form>
   );
+
+  if (g3) {
+    return <div className="mx-auto w-full max-w-4xl drop-shadow-[0_25px_25px_rgb(0_0_0/0.25)]">{bar}</div>;
+  }
+
+  return bar;
 }

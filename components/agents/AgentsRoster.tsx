@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Image from "next/image";
+import { useMemo, useRef, useState } from "react";
+import { AgentPhoto } from "@/components/agents/AgentPhoto";
+import { useG3ClipPath } from "@/lib/g3";
 import { motion, useReducedMotion } from "framer-motion";
 import { MessageCircle, Search, X } from "lucide-react";
 import type { PublicAgent as Agent } from "@/lib/public-data";
@@ -31,67 +32,97 @@ function AgentCard({
   surface?: "white" | "paper";
   cover?: boolean;
 }) {
+  const [open, setOpen] = useState(false);
+  const outerRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLElement>(null);
+  const photoRef = useRef<HTMLDivElement>(null);
+  const outerClip = useG3ClipPath(outerRef, 14);
+  const innerClip = useG3ClipPath(innerRef, 13);
+  const photoClip = useG3ClipPath(photoRef, 10);
   const firstName = agent.name.split(" ")[0];
   const waHref = whatsappLink(`Hi ${firstName}, I found you on the Housus website.`, agent.phone);
 
   return (
-    <article
-      className={`group flex h-full flex-col justify-between overflow-hidden rounded-lg border border-line transition-colors duration-300 hover:border-oxblood/50 ${
-        surface === "white" ? "bg-surface" : "bg-paper/45"
-      }`}
-    >
-      <div>
-        <div className="border-b border-line p-2">
-          <div
-            className="relative aspect-[4/3] overflow-hidden rounded-md bg-surface"
-            style={agent.photoBg ? { backgroundColor: agent.photoBg } : undefined}
-          >
-            <Image
-              src={agent.photo}
-              alt={`${agent.name} — ${agent.role}`}
-              fill
-              placeholder={typeof agent.photo === "string" ? undefined : "blur"}
-              sizes="(min-width: 1536px) 18vw, (min-width: 1024px) 23vw, (min-width: 640px) 46vw, 94vw"
-              className={`transition-transform duration-500 group-hover:scale-[1.03] ${
-                cover ? "object-cover object-[center_20%]" : "object-contain object-bottom"
-              }`}
-            />
-          </div>
-        </div>
-
-        <div className="p-4">
-          <h3 className="font-serif text-xl leading-tight text-ink lg:text-2xl">{agent.name}</h3>
-          <p className="mt-1 text-sm text-muted">{agent.role}</p>
-          {agent.ren && (
-            <p className="mt-0.5 text-xs font-medium tracking-wide text-muted">{agent.ren}</p>
-          )}
-          <AgentReviews agent={agent} reviews={reviews} />
-        </div>
-      </div>
-
-      <a
-        href={waHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`flex items-center justify-between border-t border-line px-4 py-3 text-sm font-medium text-ink transition-colors duration-200 hover:bg-[#2E0F10] hover:text-[#E8DED2] ${
-          surface === "white" ? "bg-paper/35" : "bg-paper/75"
+    <>
+      <div
+        ref={outerRef}
+        style={outerClip ? { clipPath: outerClip } : undefined}
+        className={`group h-full bg-line p-px transition-colors duration-300 hover:bg-oxblood/50 ${
+          outerClip ? "" : "rounded-lg"
         }`}
       >
-        <span className="inline-flex items-center gap-2">
-          <MessageCircle className="h-4 w-4 text-oxblood transition-colors group-hover:text-current" aria-hidden />
-          <span>Message {firstName}</span>
-        </span>
-        <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">
-          →
-        </span>
-      </a>
-    </article>
+        <article
+          ref={innerRef}
+          style={innerClip ? { clipPath: innerClip } : undefined}
+          className={`flex h-full flex-col justify-between overflow-hidden ${
+            innerClip ? "" : "rounded-[7px]"
+          } ${surface === "white" ? "bg-surface" : "bg-alabaster"}`}
+        >
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="flex w-full flex-1 cursor-pointer flex-col justify-start text-left"
+          >
+            <div className="w-full border-b border-line p-2">
+              <div
+                ref={photoRef}
+                className={`relative aspect-[4/3] overflow-hidden bg-surface ${photoClip ? "" : "rounded-md"}`}
+                style={{
+                  ...(agent.photoBg ? { backgroundColor: agent.photoBg } : {}),
+                  ...(photoClip ? { clipPath: photoClip } : {}),
+                }}
+              >
+                <AgentPhoto
+                  src={agent.photo}
+                  alt={`${agent.name} — ${agent.role}`}
+                  fill
+                  skipWhiten={cover}
+                  placeholder={typeof agent.photo === "string" ? undefined : "blur"}
+                  sizes="(min-width: 1536px) 18vw, (min-width: 1024px) 23vw, (min-width: 640px) 46vw, 94vw"
+                  className={`transition-transform duration-500 group-hover:scale-[1.03] ${
+                    cover ? "object-cover object-[center_20%]" : "object-contain object-bottom"
+                  }`}
+                />
+              </div>
+            </div>
+
+            <div className="w-full p-4">
+              <h3 className="font-serif text-xl leading-tight text-ink lg:text-2xl">{agent.name}</h3>
+              {cover && <p className="mt-1 text-sm text-muted">{agent.role}</p>}
+            </div>
+          </button>
+
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`flex items-center justify-between border-t border-line px-4 py-3 text-sm font-medium text-ink transition-colors duration-200 hover:bg-[#2E0F10] hover:text-[#E8DED2] ${
+              surface === "white" ? "bg-paper/35" : "bg-paper/75"
+            }`}
+          >
+            <span className="inline-flex items-center gap-2">
+              <MessageCircle className="h-4 w-4 text-oxblood transition-colors group-hover:text-current" aria-hidden />
+              <span>Message {firstName}</span>
+            </span>
+            <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">
+              →
+            </span>
+          </a>
+        </article>
+      </div>
+
+      <AgentReviews agent={agent} reviews={reviews} open={open} onClose={() => setOpen(false)} />
+    </>
   );
 }
 
 export function AgentsRoster({ founders, advisors, reviews }: Props) {
   const [query, setQuery] = useState("");
   const reduce = useReducedMotion();
+  const searchOuterRef = useRef<HTMLDivElement>(null);
+  const searchInnerRef = useRef<HTMLInputElement>(null);
+  const searchOuterClip = useG3ClipPath(searchOuterRef, 12);
+  const searchInnerClip = useG3ClipPath(searchInnerRef, 11);
   const q = query.trim().toLowerCase();
 
   const filteredFounders = useMemo(
@@ -128,25 +159,35 @@ export function AgentsRoster({ founders, advisors, reviews }: Props) {
             <span className="eyebrow text-ink">Co-Founders</span>
           </div>
 
-          <div className="relative w-full shrink-0 sm:w-72">
+          <div
+            ref={searchOuterRef}
+            style={searchOuterClip ? { clipPath: searchOuterClip } : undefined}
+            className={`relative w-full shrink-0 bg-line p-px transition-colors duration-200 focus-within:bg-accent sm:w-72 ${
+              searchOuterClip ? "" : "rounded-md"
+            }`}
+          >
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+              className="pointer-events-none absolute left-3.5 top-1/2 z-[1] h-4 w-4 -translate-y-1/2 text-muted"
               aria-hidden
             />
             <input
+              ref={searchInnerRef}
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Find an agent by name…"
               aria-label="Find an agent by name"
-              className="field-sm pl-10 pr-9"
+              style={searchInnerClip ? { clipPath: searchInnerClip } : undefined}
+              className={`h-9 w-full bg-surface pl-10 pr-9 text-[15px] text-ink outline-none ${
+                searchInnerClip ? "" : "rounded-[5px]"
+              }`}
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted hover:text-ink"
+                className="absolute right-2.5 top-1/2 z-[1] -translate-y-1/2 rounded p-1 text-muted hover:text-ink"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

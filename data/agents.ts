@@ -14,7 +14,7 @@ import daphne from "@assets/agents/daphne.jpg";
 export const MASTER_AGENT_CONTACTS: Record<string, string[]> = {
   "Daphne Poh": ["012-2196448"],
   "Mani Mala A/P Ponnampalam": ["012-5153982", "016-2025725"],
-  "Tan Chee Yun": ["013-3487468"],
+  "Isabel Tan": ["013-3487468"],
   "Daryl Toh Chen Chien": ["019-3179883"],
   "Zarina Suleymanova": ["019-2223915"],
   "Ng Jo-Lyn": ["012-6135927"],

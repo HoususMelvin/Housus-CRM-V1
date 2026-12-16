@@ -4,7 +4,9 @@ import type { MetadataRoute } from "next";
 import { getPublicProperties } from "@/lib/public-data";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://housus.co").replace(/\/+$/, "");
-const PUBLIC_APP_DIR = path.join(process.cwd(), "app/(public)");
+const PUBLIC_APP_DIR = fs.existsSync(path.join(process.cwd(), "src/app/(public)"))
+  ? path.join(process.cwd(), "src/app/(public)")
+  : path.join(process.cwd(), "app/(public)");
 
 // Scans ONLY app/(public) so internal CRM routes (/dashboard, /admin, /auth, /track)
 // never leak into sitemap.xml.
