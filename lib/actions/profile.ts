@@ -16,7 +16,7 @@ export async function updateAgentDetails(field: 'coverage_areas' | 'specialties'
   return { ok: true };
 }
 
-export async function updateProfileDetails(name: string, phone: string): Promise<ActionResult> {
+export async function updateProfileDetails(name: string, phone: string, renNumber?: string): Promise<ActionResult> {
   if (!name.trim()) return { ok: false, error: 'Name is required.' };
 
   const supabase = await createServerClient();
@@ -29,6 +29,15 @@ export async function updateProfileDetails(name: string, phone: string): Promise
     .eq('id', user.id);
   if (error) return { ok: false, error: error.message };
 
+  if (renNumber !== undefined) {
+    const { error: renError } = await supabase
+      .from('agent_details')
+      .update({ ren_number: renNumber.trim() || null })
+      .eq('profile_id', user.id);
+    if (renError) return { ok: false, error: renError.message };
+  }
+
   revalidatePath('/dashboard/profile');
+  revalidatePath('/agents');
   return { ok: true };
 }

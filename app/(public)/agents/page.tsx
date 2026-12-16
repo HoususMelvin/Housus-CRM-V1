@@ -1,59 +1,85 @@
-import { SiteHeader } from '@/components/public/SiteHeader';
-import { AgentCard } from '@/components/public/AgentCard';
-import { LeadForm } from '@/components/public/LeadForm';
-import { createPublicClient } from '@/lib/supabase/public';
+import type { Metadata } from "next";
+import { getPublicAgents, getPublicProperties, getPublicReviews } from "@/lib/public-data";
 
 export const revalidate = 60;
+import { Section } from "@/components/layout/Section";
+import { Button } from "@/components/ui/SiteButton";
+import { Reveal } from "@/components/ui/Reveal";
+import { AgentsRoster } from "@/components/agents/AgentsRoster";
+import { ContactSection } from "@/components/home/ContactSection";
+
+export const metadata: Metadata = {
+  title: "Kuala Lumpur Luxury Real Estate Agents | Housus Real Estate",
+  description:
+    "Meet Housus Real Estate's dedicated property advisors in Kuala Lumpur. Get data-backed guidance on luxury condos, landed homes and new launches.",
+  alternates: { canonical: "/agents" },
+};
+
+const STAGGER_S = 0.06;
+
+function RisingWords({ text, startDelay = 0 }: { text: string; startDelay?: number }) {
+  return text.split(" ").map((word, i) => (
+    <span key={i}>
+      <span className="word-mask">
+        <span className="word-rise" style={{ animationDelay: `${startDelay + i * STAGGER_S}s` }}>
+          {word}
+        </span>
+      </span>{" "}
+    </span>
+  ));
+}
 
 export default async function AgentsPage() {
-  const supabase = createPublicClient();
-  const { data: agents, error } = await supabase
-    .from('profiles')
-    .select('id, name, agent_details!agent_details_profile_id_fkey(rating, coverage_areas, specialties, quote, blurb, photo_url)')
-    .eq('role', 'agent')
-    .eq('status', 'active');
-  if (error) console.error('Failed to load agents:', error);
-
-  type AgentRow = {
-    id: string;
-    name: string;
-    agent_details: { rating: number | null; coverage_areas: string[] | null; specialties: string[] | null; quote: string | null; blurb: string | null; photo_url: string | null } | null;
-  };
-
-  const list = ((agents ?? []) as unknown as AgentRow[]).map((a) => ({
-    id: a.id,
-    name: a.name,
-    rating: a.agent_details?.rating ?? 0,
-    coverage_areas: a.agent_details?.coverage_areas ?? [],
-    specialties: a.agent_details?.specialties ?? [],
-    quote: a.agent_details?.quote ?? null,
-    blurb: a.agent_details?.blurb ?? null,
-    photo_url: a.agent_details?.photo_url ?? null,
-  }));
+  const [agents, reviews, properties] = await Promise.all([
+    getPublicAgents(),
+    getPublicReviews(),
+    getPublicProperties(),
+  ]);
+  const founders = agents.slice(0, 3);
+  const advisors = agents.slice(3);
 
   return (
-    <div className="font-sans">
-      <SiteHeader />
-      <div className="px-12 pt-14 text-center">
-        <h1 className="font-serif text-4xl text-navy">Meet the People Behind Housus</h1>
-        <p className="mx-auto mt-3 max-w-2xl text-sm text-navy/75 sm:whitespace-nowrap">
-          Local expertise, personal attention. Every Housus agent is vetted for market knowledge and client care.
-        </p>
-        <div className="mx-auto mt-20 grid max-w-4xl grid-cols-1 gap-x-6 gap-y-24 text-left sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((a) => <AgentCard key={a.id} agent={a} />)}
+    <>
+      <section className="bg-paper pb-6 pt-28 lg:pb-8 lg:pt-36">
+        <div className="container-site">
+          <p className="eyebrow text-oxblood">
+            <RisingWords text="Our Team" />
+          </p>
+          <h1 className="mt-2 text-4xl leading-tight text-ink lg:text-5xl" aria-label="Meet Our People">
+            <span aria-hidden>
+              <RisingWords text="Meet Our People" startDelay={0.08} />
+            </span>
+          </h1>
+          <p className="mt-3 text-lg text-muted">
+            <RisingWords
+              text="Every Housus agent works the neighbourhoods they sell in, and answers your WhatsApp the same day."
+              startDelay={0.28}
+            />
+          </p>
         </div>
-      </div>
-      <div className="px-12 py-14">
-        <div className="flex flex-col items-start gap-6 rounded-lg bg-cream p-11 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
-          <div className="max-w-sm">
-            <h2 className="font-serif text-2xl text-navy">Ready to work with one of us?</h2>
-            <p className="mt-2.5 text-sm text-navy/70">Tell us what you&apos;re looking for and we&apos;ll match you with the right agent.</p>
+      </section>
+
+      <AgentsRoster founders={founders} advisors={advisors} reviews={reviews} />
+
+      <Section tone="paper">
+        <Reveal className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+          <div className="min-w-0 flex-1">
+            <div className="mb-3 flex items-center gap-4">
+              <p className="eyebrow shrink-0 text-oxblood">Careers</p>
+              <span className="h-px w-12 bg-ink/15" aria-hidden />
+            </div>
+            <h2 className="text-3xl leading-tight lg:text-[44px]">Join the Housus team</h2>
+            <p className="mt-3 text-lg text-muted">
+              We&apos;re building a team of disciplined advisors across Kuala Lumpur. If you care about clear numbers and fast replies, we&apos;d like to hear from you.
+            </p>
           </div>
-          <div className="w-full max-w-lg flex-1">
-            <LeadForm submitLabel="Get in touch →" showMessage={false} showPreferences />
-          </div>
-        </div>
-      </div>
-    </div>
+          <Button href="/careers" variant="primary" className="shrink-0 self-start lg:self-center">
+            Explore Careers →
+          </Button>
+        </Reveal>
+      </Section>
+
+      <ContactSection properties={properties} />
+    </>
   );
 }

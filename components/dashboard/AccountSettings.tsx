@@ -6,9 +6,10 @@ import { Input } from '@/components/ui/Input';
 import { createClient } from '@/lib/supabase/client';
 import { updateProfileDetails } from '@/lib/actions/profile';
 
-export function AccountSettings({ name: initialName, phone: initialPhone, email }: { name: string; phone: string | null; email: string }) {
+export function AccountSettings({ name: initialName, phone: initialPhone, email, renNumber: initialRen }: { name: string; phone: string | null; email: string; renNumber?: string | null }) {
   const [name, setName] = useState(initialName);
   const [phone, setPhone] = useState(initialPhone ?? '');
+  const [renNumber, setRenNumber] = useState(initialRen ?? '');
   const [savingDetails, setSavingDetails] = useState(false);
   const [detailsMessage, setDetailsMessage] = useState('');
 
@@ -22,7 +23,7 @@ export function AccountSettings({ name: initialName, phone: initialPhone, email 
   async function saveDetails() {
     setSavingDetails(true);
     setDetailsMessage('');
-    const result = await updateProfileDetails(name, phone);
+    const result = await updateProfileDetails(name, phone, renNumber);
     setSavingDetails(false);
     setDetailsMessage(result.ok ? 'Saved.' : result.error);
     if (result.ok) router.refresh();
@@ -60,6 +61,10 @@ export function AccountSettings({ name: initialName, phone: initialPhone, email 
         <label className="flex flex-col gap-1 text-xs font-medium uppercase tracking-wide text-navy/50">
           Phone
           <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+60…" />
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-medium uppercase tracking-wide text-navy/50">
+          REN number
+          <Input value={renNumber} onChange={(e) => setRenNumber(e.target.value)} placeholder="REN 12345" />
         </label>
         <label className="flex flex-col gap-1 text-xs font-medium uppercase tracking-wide text-navy/50">
           Email

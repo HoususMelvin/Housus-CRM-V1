@@ -3,9 +3,11 @@ import type { Role } from './types';
 export function getNavItems(role: Role): { label: string; href: string }[] {
   if (role === 'admin') {
     return [
+      { label: 'Overview', href: '/admin' },
       { label: 'Agents', href: '/admin/agents' },
-      { label: 'Settings', href: '/admin/settings' },
+      { label: 'Leads & Careers', href: '/admin/leads' },
       { label: 'Listings', href: '/admin/listings' },
+      { label: 'Settings', href: '/admin/settings' },
     ];
   }
   return [

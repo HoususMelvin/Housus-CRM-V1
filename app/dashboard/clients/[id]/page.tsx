@@ -6,18 +6,18 @@ import { NotesSection } from '@/components/dashboard/NotesSection';
 import { LeadQualitySelect } from '@/components/dashboard/LeadQualitySelect';
 
 const TEMP_BADGE: Record<string, string> = {
-  hot: 'bg-brick/15 text-brick',
-  warm: 'bg-sand/25 text-navy',
-  cold: 'bg-slate/15 text-slate',
+  hot: 'bg-oxblood text-[#E8DED2]',
+  warm: 'bg-taupe/30 text-onyx',
+  cold: 'bg-bone text-onyx/70 hairline-border',
 };
 
 const DOC_STATUS_STYLE: Record<string, string> = {
-  verified: 'text-sage',
-  rejected: 'text-brick',
-  pending: 'text-navy/60',
+  verified: 'text-emerald-800',
+  rejected: 'text-oxblood',
+  pending: 'text-onyx/60',
 };
 
-const TYPE_LABEL: Record<string, string> = { buy: 'Buy', sell: 'Sell', rental: 'Rent' };
+const TYPE_LABEL: Record<string, string> = { buy: 'Buy', sell: 'Sell', rental: 'Rent', property_management: 'Property Mgmt' };
 
 export default async function ClientRecordPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -50,77 +50,99 @@ export default async function ClientRecordPage({ params }: { params: Promise<{ i
   ]);
 
   return (
-    <div className="mx-auto max-w-[640px]">
-      <Link href="/dashboard/clients" className="text-sm text-navy/60 underline hover:no-underline">← Back to Clients</Link>
-      <div className="mt-3 flex items-center justify-between">
-        <h1 className="font-serif text-[28px] text-navy">{clientName}</h1>
-        {temperature && (
-          <span className={`rounded-full px-3 py-1 text-xs font-medium tracking-wide ${TEMP_BADGE[temperature]}`}>
-            {temperature.toUpperCase()}
-          </span>
-        )}
-      </div>
-      {(area || TYPE_LABEL[transaction.type as string]) && (
-        <p className="mt-0.5 text-sm text-navy/60">{TYPE_LABEL[transaction.type as string] ?? transaction.type} · {area ?? 'Unspecified area'}</p>
-      )}
-      <div className="mt-3 h-px w-full bg-sand" />
-      <Link href={`/dashboard/transactions/${id}`} className="mt-4 inline-block text-sm text-navy underline hover:no-underline">View transaction workspace →</Link>
-
-      <section className="mt-8">
-        <h2 className="text-lg font-medium text-navy">Contact & Transaction</h2>
-        <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-navy/50">Email</p>
-            <p className="mt-1 text-navy">{clientEmail ?? '—'}</p>
-          </div>
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-navy/50">Phone</p>
-            <p className="mt-1 text-navy">{clientPhone ?? '—'}</p>
-          </div>
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-navy/50">Stage</p>
-            <p className="mt-1 text-navy">{transaction.current_stage}</p>
-          </div>
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-navy/50">Assigned</p>
-            <p className="mt-1 text-navy">{new Date(transaction.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</p>
-          </div>
-          <LeadQualitySelect transactionId={id} quality={transaction.lead_quality} />
+    <div className="paper-texture min-h-screen bg-bone text-onyx">
+      <header className="sticky top-0 z-20 border-b border-taupe/20 bg-mahogany px-5 py-4 text-[#E8DED2] sm:px-8">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
+          <Link href="/dashboard/clients" className="micro-label text-[10px] text-taupe hover:text-[#E8DED2]">
+            ← Back to Agent Desk
+          </Link>
+          <Link href={`/dashboard/transactions/${id}`} className="micro-label text-[10px] text-[#E8DED2] hover:underline">
+            Open Transaction Workspace →
+          </Link>
         </div>
-      </section>
+      </header>
 
-      <section className="mt-8">
-        <h2 className="text-lg font-medium text-navy">Documents</h2>
-        {!documents || documents.length === 0 ? (
-          <p className="mt-3 text-sm text-stone">No documents uploaded yet.</p>
-        ) : (
-          <ul className="mt-3 flex flex-col gap-2">
-            {documents.map((doc) => (
-              <li key={doc.id} className="flex items-center justify-between border-b border-stone pb-2 text-sm">
-                <span className="text-navy">
-                  {doc.name} <span className={DOC_STATUS_STYLE[doc.status] ?? 'text-navy/60'}>({doc.status})</span>
-                </span>
-                {doc.file_ref && (
-                  <a href={doc.file_ref} className="text-navy underline hover:no-underline">Download</a>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <div className="mx-auto max-w-4xl space-y-6 px-5 py-8 sm:px-8">
+        <div className="rounded-xl bg-alabaster/95 p-6 shadow-editorial hairline-border">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="micro-label text-oxblood">Client Dossier</span>
+              <h1 className="mt-1 font-serif text-3xl text-onyx">{clientName}</h1>
+              {(area || TYPE_LABEL[transaction.type as string]) && (
+                <p className="mt-1 text-sm text-onyx/65">
+                  {TYPE_LABEL[transaction.type as string] ?? transaction.type} · {area ?? 'Unspecified area'}
+                </p>
+              )}
+            </div>
+            {temperature && (
+              <span className={`rounded-full px-3.5 py-1.5 micro-label text-[9px] ${TEMP_BADGE[temperature]}`}>
+                {temperature.toUpperCase()}
+              </span>
+            )}
+          </div>
 
-      <section className="mt-8">
-        <h2 className="text-lg font-medium text-navy">Notes</h2>
-        <NotesSection
-          transactionId={id}
-          notes={(notes ?? []).map((n) => ({
-            id: n.id,
-            body: n.body,
-            createdAt: n.created_at,
-            authorName: (n.profiles as unknown as { name: string } | null)?.name ?? null,
-          }))}
-        />
-      </section>
+          <div className="mt-6 grid grid-cols-2 gap-6 pt-5 text-sm hairline-t sm:grid-cols-4">
+            <div>
+              <p className="micro-label text-[9px] text-onyx/55">Email</p>
+              <p className="mt-1 break-all text-onyx">{clientEmail ?? '—'}</p>
+            </div>
+            <div>
+              <p className="micro-label text-[9px] text-onyx/55">Phone</p>
+              <p className="mt-1 text-onyx">{clientPhone ?? '—'}</p>
+            </div>
+            <div>
+              <p className="micro-label text-[9px] text-onyx/55">Stage</p>
+              <p className="mt-1 font-medium text-oxblood">{transaction.current_stage}</p>
+            </div>
+            <div>
+              <p className="micro-label text-[9px] text-onyx/55">Assigned</p>
+              <p className="mt-1 text-onyx">
+                {new Date(transaction.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 pt-5 hairline-t">
+            <LeadQualitySelect transactionId={id} quality={transaction.lead_quality} />
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-alabaster/95 p-6 shadow-editorial hairline-border">
+          <h2 className="font-serif text-xl text-onyx">Documents</h2>
+          {!documents || documents.length === 0 ? (
+            <p className="mt-3 text-xs text-onyx/60">No documents uploaded yet.</p>
+          ) : (
+            <ul className="mt-4 divide-y divide-line">
+              {documents.map((doc) => (
+                <li key={doc.id} className="flex items-center justify-between py-2.5 text-sm">
+                  <span className="text-onyx">
+                    {doc.name}{' '}
+                    <span className={`text-xs ${DOC_STATUS_STYLE[doc.status] ?? 'text-onyx/60'}`}>({doc.status})</span>
+                  </span>
+                  {doc.file_ref && (
+                    <a href={doc.file_ref} className="micro-label text-[9px] text-oxblood hover:underline">
+                      Download
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="rounded-xl bg-alabaster/95 p-6 shadow-editorial hairline-border">
+          <h2 className="mb-4 font-serif text-xl text-onyx">Notes &amp; Follow-Ups</h2>
+          <NotesSection
+            transactionId={id}
+            notes={(notes ?? []).map((n) => ({
+              id: n.id,
+              body: n.body,
+              createdAt: n.created_at,
+              authorName: (n.profiles as unknown as { name: string } | null)?.name ?? null,
+            }))}
+          />
+        </div>
+      </div>
     </div>
   );
 }
