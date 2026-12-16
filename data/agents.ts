@@ -1,6 +1,6 @@
 import type { StaticImageData } from "next/image";
 
-import melvin from "@assets/melvin-teh.png";
+import melvin from "@assets/melvin-teh.jpg";
 import christine from "@assets/christine-cheng.jpg";
 import jonathan from "@assets/jonathan-cheng.jpg";
 import daryl from "@assets/agents/daryl-toh.jpg";
