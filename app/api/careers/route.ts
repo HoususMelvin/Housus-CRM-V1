@@ -74,6 +74,8 @@ export async function POST(req: NextRequest) {
     id: `app_${Date.now()}`,
   };
 
+  let savedToDb = false;
+
   if (isSupabaseConfigured()) {
     try {
       const saved = await insertCareerApplication({
@@ -89,6 +91,7 @@ export async function POST(req: NextRequest) {
         status: "new",
       });
       if (saved) {
+        savedToDb = true;
         application.id = saved.id;
         application.createdAt = saved.created_at;
       }
@@ -119,17 +122,22 @@ export async function POST(req: NextRequest) {
       attachments,
     });
   } catch (err) {
-    console.error("[Careers Application Email Error]:", err);
-    if (err instanceof SmtpConfigError) {
+    console.error(
+      savedToDb ? "[Careers Application Email Error (saved in CRM)]:" : "[Careers Application Email Error]:",
+      err,
+    );
+    if (!savedToDb) {
+      if (err instanceof SmtpConfigError) {
+        return NextResponse.json(
+          { error: "Email delivery is not configured yet. Please contact us on WhatsApp." },
+          { status: 503 },
+        );
+      }
       return NextResponse.json(
-        { error: "Email delivery is not configured yet. Please contact us on WhatsApp." },
-        { status: 503 },
+        { error: "Unable to send your application right now. Please try again shortly." },
+        { status: 502 },
       );
     }
-    return NextResponse.json(
-      { error: "Unable to send your application right now. Please try again shortly." },
-      { status: 502 },
-    );
   }
 
   return NextResponse.json({

@@ -145,8 +145,8 @@ export async function POST(req: NextRequest) {
         }),
         propertyId
           ? Promise.resolve(propertyId)
-          : matchedProperty?.slug
-            ? findPropertyIdBySlug(matchedProperty.slug)
+          : (matchedProperty?.slug || clip(data.propertySlug, 120))
+            ? findPropertyIdBySlug(matchedProperty?.slug || clip(data.propertySlug, 120))
             : Promise.resolve(null),
       ]);
 

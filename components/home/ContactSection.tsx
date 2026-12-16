@@ -75,6 +75,11 @@ function ContactForm({
               : "Property Management"
             : "General Enquiry";
 
+    const matchedProperty =
+      (enquiryType === "buy" || enquiryType === "rent") && selectedDevelopment
+        ? properties.find((p) => p.name.toLowerCase() === selectedDevelopment.toLowerCase())
+        : undefined;
+
     try {
       const res = await fetch("/api/enquiries", {
         method: "POST",
@@ -85,6 +90,8 @@ function ContactForm({
           phone: String(f.get("phone") ?? "").trim(),
           email: String(f.get("email") ?? "").trim(),
           development,
+          transactionType: enquiryType,
+          propertySlug: matchedProperty?.slug ?? undefined,
           area: enquiryType === "sell" || enquiryType === "manage" ? propertyLocation : undefined,
           message: String(f.get("message") ?? "").trim(),
         }),
