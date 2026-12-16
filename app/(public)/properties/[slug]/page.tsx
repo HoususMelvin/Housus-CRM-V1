@@ -34,17 +34,37 @@ export async function generateStaticParams() {
   return properties.map((p) => ({ slug: p.slug }));
 }
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://housus.co").replace(/\/+$/, "");
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const found = await getPublicPropertyBySlug(slug);
   const p = found?.property;
-  return p
-    ? {
-        title: `${formatPropertyTitle(p.name, p.area)} | Housus Real Estate`,
-        description: `${p.usp}. ${formatPriceRange(p.priceFrom, p.priceTo)}.`,
-        alternates: { canonical: `/properties/${p.slug}` },
-      }
-    : { title: "Property not found" };
+  if (!p) return { title: "Property not found" };
+
+  const title = `${formatPropertyTitle(p.name, p.area)} | Housus Real Estate`;
+  const description = `${p.usp}. ${formatPriceRange(p.priceFrom, p.priceTo)}.`;
+  const firstImg = p.images[0];
+  const ogImage = typeof firstImg === "string" ? firstImg : firstImg?.src ?? "/og-default.jpg";
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/properties/${p.slug}` },
+    openGraph: {
+      type: "website",
+      url: `/properties/${p.slug}`,
+      title,
+      description,
+      images: [{ url: ogImage, alt: formatPropertyTitle(p.name, p.area) }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
+  };
 }
 
 const ICONS = { train: TrainFront, pool: Waves, building: Building2, trees: Trees, shield: ShieldCheck, car: Car };
@@ -95,8 +115,67 @@ export default async function PropertyPage({ params }: Props) {
   const isViewerOnlyFacility = (name: string) =>
     p.slug === "the-ashbourne" && (name === "Yoga deck" || name === "Yoga lawn" || name === "Golf simulator room");
 
+  const firstImg = p.images[0];
+  const schemaImage = typeof firstImg === "string"
+    ? firstImg
+    : firstImg?.src
+      ? `${SITE_URL}${firstImg.src}`
+      : `${SITE_URL}/og-default.jpg`;
+
+  const propertyJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "RealEstateListing",
+        name: formatPropertyTitle(p.name, p.area),
+        description: p.usp,
+        url: `${SITE_URL}/properties/${p.slug}`,
+        image: schemaImage,
+        offers: {
+          "@type": "AggregateOffer",
+          priceCurrency: "MYR",
+          lowPrice: p.priceFrom,
+          ...(p.priceTo ? { highPrice: p.priceTo } : {}),
+          availability: "https://schema.org/InStock",
+        },
+        about: {
+          "@type": "Residence",
+          name: p.name,
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: d.address,
+            addressLocality: p.area,
+            addressRegion: "Kuala Lumpur",
+            addressCountry: "MY",
+          },
+          ...(d.mapLngLat
+            ? {
+                geo: {
+                  "@type": "GeoCoordinates",
+                  longitude: d.mapLngLat[0],
+                  latitude: d.mapLngLat[1],
+                },
+              }
+            : {}),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Properties", item: `${SITE_URL}/properties` },
+          { "@type": "ListItem", position: 3, name: p.name, item: `${SITE_URL}/properties/${p.slug}` },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="pb-24 lg:pb-0">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(propertyJsonLd) }}
+      />
       {/* 02 + 03 · Full-screen photo hero with title (Serhant-style) */}
       <PropertyGallery
         name={p.name}

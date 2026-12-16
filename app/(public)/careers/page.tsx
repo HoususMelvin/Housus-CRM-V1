@@ -14,7 +14,7 @@ export default function CareersPage() {
       <div className="container-site">
         <Reveal>
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/60">Apply</p>
-          <h2 className="mt-3 text-4xl leading-[1.05] lg:text-[56px]">Tell us about yourself</h2>
+          <h1 className="mt-3 text-4xl leading-[1.05] lg:text-[56px]">Tell us about yourself</h1>
           <p className="mt-5 max-w-2xl text-lg text-white/70">
             Seven short questions. Our founders read every application and reply on WhatsApp.
           </p>

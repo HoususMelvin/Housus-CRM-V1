@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   description:
     "Data-backed market insights, area guides and buyer advice for Kuala Lumpur luxury real estate, new launches and investment properties.",
   alternates: { canonical: "/market-insights" },
+  robots: { index: false, follow: true },
 };
 
 export default function MarketInsightsPage() {

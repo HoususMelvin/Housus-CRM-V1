@@ -88,6 +88,9 @@ export function Footer() {
           </div>
           <div className="flex items-center gap-4">
             <CurrencySelect tone="dark" />
+            <Link href="/privacy" className="underline-offset-4 hover:underline">
+              Privacy Policy
+            </Link>
             <Link href="/auth/login" className="underline-offset-4 hover:underline">
               Agent login
             </Link>

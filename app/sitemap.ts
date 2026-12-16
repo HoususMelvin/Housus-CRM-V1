@@ -21,11 +21,16 @@ function findPublicPages(dir: string, route = ""): string[] {
   return routes;
 }
 
+// Routes marked noindex until full editorial content is published.
+const EXCLUDED_ROUTES = new Set(["/market-insights"]);
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const properties = await getPublicProperties();
   return [
-    ...findPublicPages(PUBLIC_APP_DIR).map((route) => ({
+    ...findPublicPages(PUBLIC_APP_DIR)
+      .filter((route) => !EXCLUDED_ROUTES.has(route))
+      .map((route) => ({
       url: `${SITE}${route}`,
       lastModified: now,
       changeFrequency: (route === "" || route === "/properties" || route === "/new-launches"

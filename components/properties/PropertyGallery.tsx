@@ -172,7 +172,7 @@ export function PropertyGallery({ name, subtitle, images, moreImages = [], viewe
         )}
 
         <HeroEntranceText className="mt-5">
-          <h1 className="text-4xl leading-[1.04] sm:text-5xl">{name}</h1>
+          <p className="font-serif text-4xl leading-[1.04] sm:text-5xl">{name}</p>
           <p className="mt-2.5 text-sm text-white/85 sm:text-base">{subtitle}</p>
         </HeroEntranceText>
       </div>
