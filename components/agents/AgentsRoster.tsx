@@ -78,7 +78,12 @@ export function AgentCard({
                   fill
                   skipWhiten={cover}
                   placeholder={typeof agent.photo === "string" ? undefined : "blur"}
-                  sizes="(min-width: 1536px) 18vw, (min-width: 1024px) 23vw, (min-width: 640px) 46vw, 94vw"
+                  quality={cover ? 95 : 85}
+                  sizes={
+                    cover
+                      ? "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 94vw"
+                      : "(min-width: 1536px) 18vw, (min-width: 1024px) 23vw, (min-width: 640px) 46vw, 94vw"
+                  }
                   className={`transition-transform duration-500 group-hover:scale-[1.03] ${
                     cover
                       ? agent.name === "Melvin Teh"
