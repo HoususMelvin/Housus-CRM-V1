@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MapPin } from "lucide-react";
 import type { Property } from "@/data/properties";
 import { cn } from "@/lib/utils";
+import { G3Clip } from "@/components/ui/G3";
 
 type Widths = { desktop: number; tablet: number; phone: number }; // card width as % of screen width
 
@@ -29,13 +30,14 @@ export function LaunchCard({
   const sizes = `(min-width: 1024px) ${drawn(widths.desktop)}vw, (min-width: 640px) ${drawn(widths.tablet)}vw, ${drawn(widths.phone)}vw`;
 
   return (
-    <Link
-      href={`/properties/${p.slug}`}
-      aria-hidden={hidden || undefined}
-      tabIndex={hidden ? -1 : undefined}
-      className={cn("group relative block overflow-hidden rounded-lg bg-ink text-white", className)}
-      style={{ aspectRatio: `1 / ${aspect}` }}
-    >
+    <G3Clip radius={14} className={cn("overflow-hidden bg-ink", className)}>
+      <Link
+        href={`/properties/${p.slug}`}
+        aria-hidden={hidden || undefined}
+        tabIndex={hidden ? -1 : undefined}
+        className="group relative block h-full w-full overflow-hidden text-white"
+        style={{ aspectRatio: `1 / ${aspect}` }}
+      >
       {img && (
         <Image
           src={img}
@@ -55,5 +57,6 @@ export function LaunchCard({
         </p>
       </div>
     </Link>
+    </G3Clip>
   );
 }

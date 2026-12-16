@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getPublicAgents } from "@/lib/public-data";
 import { Button } from "@/components/ui/SiteButton";
 import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
+import { G3Clip } from "@/components/ui/G3";
 
 // Homepage "Our People" (was "Our agents") (3 Dec, arranged like the Novalux "Our Agents" block): heading and a short line on the left,
 // "Meet Our People" on the right, then three agents' passport photos in a grid. Every card and the button open /agents.
@@ -32,19 +33,21 @@ export async function AgentsSection({ count = 3, className = "bg-paper" }: { cou
           {shown.map((a) => (
             <RevealItem key={a.name}>
               <Link href="/agents" className="group block">
-                <div
-                  className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface"
-                  style={a.photoBg ? { backgroundColor: a.photoBg } : undefined}
-                >
-                  <AgentPhoto
-                    src={a.photo}
-                    alt={a.name}
-                    fill
-                    placeholder={typeof a.photo === "string" ? undefined : "blur"}
-                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="object-contain object-bottom transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                </div>
+                <G3Clip radius={14} className="overflow-hidden bg-surface">
+                  <div
+                    className="relative aspect-[4/3] overflow-hidden"
+                    style={a.photoBg ? { backgroundColor: a.photoBg } : undefined}
+                  >
+                    <AgentPhoto
+                      src={a.photo}
+                      alt={a.name}
+                      fill
+                      placeholder={typeof a.photo === "string" ? undefined : "blur"}
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="object-contain object-bottom transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                </G3Clip>
                 <div className="mt-4 flex items-end justify-between gap-4">
                   <div>
                     <p className="text-xl font-medium">{a.name}</p>

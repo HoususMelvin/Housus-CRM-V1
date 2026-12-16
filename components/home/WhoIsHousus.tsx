@@ -3,6 +3,7 @@ import cofounders from "@/assets/cofounders-portrait.jpg";
 import houseV2Cream from "@/assets/house-v2-cream.svg";
 import houseV2Mahogany from "@/assets/house-v2-mahogany.svg";
 import { Reveal } from "@/components/ui/Reveal";
+import { G3Border, G3Clip } from "@/components/ui/G3";
 import { StatsGrid } from "@/components/home/StatementSection";
 
 // Homepage "Who is Housus": heading + copy on the left, framed co-founders portrait on the right,
@@ -45,9 +46,15 @@ export function WhoIsHousus() {
           <Reveal
             variant="clip"
             delay={0.1}
-            className="relative z-10 mx-auto w-full max-w-[400px] rounded-lg border border-ink/15 bg-surface/60 p-3 sm:p-4 2xl:max-w-[480px]"
+            className="relative z-10 mx-auto w-full max-w-[400px] 2xl:max-w-[480px]"
           >
-            <div className="relative aspect-[2/3] overflow-hidden rounded-md bg-[#2E0F10]">
+            <G3Border
+              radius={16}
+              fallbackClassName="rounded-lg"
+              className="bg-ink/15"
+              innerClassName="bg-[#FAF6F1] p-3 sm:p-4"
+            >
+              <G3Clip radius={12} fallbackClassName="rounded-md" className="relative aspect-[2/3] overflow-hidden bg-[#2E0F10]">
               <Image
                 src={cofounders}
                 alt="Melvin Teh, Christine Cheng and Jonathan Cheng, co-founders of Housus"
@@ -72,7 +79,8 @@ export function WhoIsHousus() {
                   className="h-12 w-10 shrink-0 object-contain opacity-95 sm:h-14 sm:w-11"
                 />
               </div>
-            </div>
+            </G3Clip>
+            </G3Border>
           </Reveal>
         </div>
 

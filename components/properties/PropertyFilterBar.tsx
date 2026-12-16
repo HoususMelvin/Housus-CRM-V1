@@ -56,7 +56,9 @@ export function PropertyFilterBar({ value, onChange, onReset, layout = "bar", co
   const filtered = value.price !== "any" || value.bedrooms !== 0 || value.size !== "any" || value.region !== "all";
   const [sheet, setSheet] = useState(false);
   const barRef = useRef<HTMLFormElement>(null);
+  const submitBtnRef = useRef<HTMLButtonElement>(null);
   const clipPath = useG3ClipPath(barRef, 26, g3 && layout === "bar");
+  const btnClipPath = useG3ClipPath(submitBtnRef, 16, g3 && layout === "bar");
 
   // No page scrolling behind the phone filter pop-up while it is open.
   useEffect(() => {
@@ -210,16 +212,24 @@ export function PropertyFilterBar({ value, onChange, onReset, layout = "bar", co
       </Field>
       {onReset && filtered ? (
         <button
+          ref={submitBtnRef}
           type="button"
           onClick={onReset}
-          className="flex min-h-14 min-w-36 items-center justify-center self-stretch rounded-xl bg-accent px-7 font-medium text-white transition-colors duration-200 hover:bg-accent-dark"
+          style={g3 && btnClipPath ? { clipPath: btnClipPath } : undefined}
+          className={`flex min-h-14 min-w-36 items-center justify-center self-stretch bg-accent px-7 font-medium text-white transition-colors duration-200 hover:bg-accent-dark ${
+            g3 && btnClipPath ? "" : "rounded-xl"
+          }`}
         >
           Reset filters
         </button>
       ) : (
         <button
+          ref={submitBtnRef}
           type="submit"
-          className="flex min-h-14 min-w-36 items-center justify-center gap-2 self-stretch rounded-xl bg-accent px-7 font-medium text-white transition-colors duration-200 hover:bg-accent-dark"
+          style={g3 && btnClipPath ? { clipPath: btnClipPath } : undefined}
+          className={`flex min-h-14 min-w-36 items-center justify-center gap-2 self-stretch bg-accent px-7 font-medium text-white transition-colors duration-200 hover:bg-accent-dark ${
+            g3 && btnClipPath ? "" : "rounded-xl"
+          }`}
         >
           <Search className="h-4 w-4" aria-hidden /> Search
         </button>

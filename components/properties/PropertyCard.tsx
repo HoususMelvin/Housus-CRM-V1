@@ -7,6 +7,7 @@ import { PriceRange } from "@/components/ui/PriceRange";
 import { formatPropertyTitle, formatSizeRange } from "@/lib/utils";
 import { getPropertyDetails } from "@/data/propertyDetails";
 import { properties } from "@/data/properties";
+import { G3Clip } from "@/components/ui/G3";
 
 export function PropertyCard({ property: p }: { property: Property }) {
   const minBeds = Math.min(...p.bedrooms);
@@ -23,7 +24,8 @@ export function PropertyCard({ property: p }: { property: Property }) {
         : `${minBeds}–${maxBeds} beds`;
   return (
     <article className="group flex h-full flex-col">
-      <Link href={`/properties/${p.slug}`} className="relative block aspect-[4/3] overflow-hidden rounded-lg bg-ink/5">
+      <G3Clip radius={14} className="overflow-hidden bg-ink/5">
+        <Link href={`/properties/${p.slug}`} className="relative block aspect-[4/3] overflow-hidden">
         {p.images[0] ? (
           <Image
             src={p.images[0]}
@@ -38,10 +40,11 @@ export function PropertyCard({ property: p }: { property: Property }) {
             Photos coming soon
           </div>
         )}
-        <span className="absolute left-3 top-3 rounded bg-surface px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-ink">
-          {LISTING_TYPE_LABEL[p.type]}
-        </span>
-      </Link>
+          <span className="absolute left-3 top-3 rounded bg-surface px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-ink">
+            {LISTING_TYPE_LABEL[p.type]}
+          </span>
+        </Link>
+      </G3Clip>
       <div className="flex flex-1 flex-col pt-4">
         <p className="text-lg font-semibold"><PriceRange from={p.priceFrom} to={p.priceTo} /></p>
         <Link href={`/properties/${p.slug}`} className="mt-0.5 text-[17px] hover:underline">

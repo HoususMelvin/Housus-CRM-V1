@@ -6,6 +6,7 @@ import cofounders from "@/assets/cofounders-seated.jpg";
 import houseV2Cream from "@/assets/house-v2-cream.svg";
 import logoV2Cream from "@/assets/logo-v2-cream.svg";
 import { Reveal } from "@/components/ui/Reveal";
+import { G3Border, G3Clip } from "@/components/ui/G3";
 import { TrackRecordBand } from "@/components/about/TrackRecordBand";
 import { AboutAdvisors } from "@/components/about/AboutAdvisors";
 import { ContactSection } from "@/components/home/ContactSection";
@@ -147,7 +148,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
             {/* Left 5 Columns: Founders Portrait */}
             <Reveal className="lg:col-span-5">
-              <div className="relative mx-auto aspect-[2/3] w-full max-w-[400px] overflow-hidden rounded-lg bg-[#2E0F10] lg:mx-0 2xl:max-w-[480px]">
+              <G3Clip radius={14} className="relative mx-auto aspect-[2/3] w-full max-w-[400px] overflow-hidden bg-[#2E0F10] lg:mx-0 2xl:max-w-[480px]">
                 <Image
                   src={cofounders}
                   alt="Melvin Teh, Christine Cheng and Jonathan Cheng, co-founders of Housus"
@@ -172,7 +173,7 @@ export default function AboutPage() {
                     className="h-12 w-10 shrink-0 object-contain opacity-95 sm:h-14 sm:w-11"
                   />
                 </div>
-              </div>
+              </G3Clip>
             </Reveal>
 
             {/* Right 7 Columns: Editorial Narrative */}
@@ -229,43 +230,50 @@ export default function AboutPage() {
             </p>
           </Reveal>
 
-          <Reveal className="grid grid-cols-1 overflow-hidden rounded-lg border border-ink/15 bg-surface lg:grid-cols-12">
-            {/* Left 5 Columns: Deep Burgundy Brand Monolith */}
-            <div className="relative min-h-[320px] overflow-hidden border-b border-ink/15 bg-[#2E0F10] lg:col-span-5 lg:border-b-0 lg:border-r">
-              <Image
-                src={logoV2Cream}
-                alt="Housus Real Estate logo"
-                fill
-                sizes="(min-width: 1024px) 42vw, 100vw"
-                className="object-contain p-10"
-              />
-            </div>
+          <Reveal>
+            <G3Border
+              radius={16}
+              fallbackClassName="rounded-lg"
+              className="bg-ink/15"
+              innerClassName="grid grid-cols-1 overflow-hidden bg-surface lg:grid-cols-12"
+            >
+              {/* Left 5 Columns: Deep Burgundy Brand Monolith */}
+              <div className="relative min-h-[320px] overflow-hidden border-b border-ink/15 bg-[#2E0F10] lg:col-span-5 lg:border-b-0 lg:border-r">
+                <Image
+                  src={logoV2Cream}
+                  alt="Housus Real Estate logo"
+                  fill
+                  sizes="(min-width: 1024px) 42vw, 100vw"
+                  className="object-contain p-10"
+                />
+              </div>
 
-            {/* Right 7 Columns: 2x2 Architectural Hairline Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:col-span-7">
-              {VALUES.map((val, i) => (
-                <div
-                  key={val.roman}
-                  className={`flex flex-col justify-between p-8 transition hover:bg-paper/40 sm:p-10 ${
-                    i === 0
-                      ? "border-b border-ink/15 sm:border-r"
-                      : i === 1
-                        ? "border-b border-ink/15"
-                        : i === 2
-                          ? "border-b border-ink/15 sm:border-b-0 sm:border-r"
-                          : ""
-                  }`}
-                >
-                  <div>
-                    <div className="mb-5">
-                      <span className="font-serif text-2xl text-ink">{val.roman}</span>
+              {/* Right 7 Columns: 2x2 Architectural Hairline Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:col-span-7">
+                {VALUES.map((val, i) => (
+                  <div
+                    key={val.roman}
+                    className={`flex flex-col justify-between p-8 transition hover:bg-paper/40 sm:p-10 ${
+                      i === 0
+                        ? "border-b border-ink/15 sm:border-r"
+                        : i === 1
+                          ? "border-b border-ink/15"
+                          : i === 2
+                            ? "border-b border-ink/15 sm:border-b-0 sm:border-r"
+                            : ""
+                    }`}
+                  >
+                    <div>
+                      <div className="mb-5">
+                        <span className="font-serif text-2xl text-ink">{val.roman}</span>
+                      </div>
+                      <h3 className="text-2xl leading-tight lg:text-[28px]">{val.title}</h3>
+                      <p className="mt-3 text-lg text-muted">{val.text}</p>
                     </div>
-                    <h3 className="text-2xl leading-tight lg:text-[28px]">{val.title}</h3>
-                    <p className="mt-3 text-lg text-muted">{val.text}</p>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            </G3Border>
           </Reveal>
         </div>
       </section>

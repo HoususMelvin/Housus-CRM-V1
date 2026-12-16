@@ -7,6 +7,7 @@ import { FacilityLightbox } from "@/components/properties/PropertyGallery";
 import { PriceRange } from "@/components/ui/PriceRange";
 import type { FloorPlan } from "@/data/propertyDetails";
 import { cn, whatsappLink } from "@/lib/utils";
+import { G3Border } from "@/components/ui/G3";
 
 // Floor plans (wireframe 11): bedroom filter above when multiple bedroom counts exist, unit type pills below, plan image left, unit facts right.
 function bedroomLabel(beds: number) {
@@ -85,7 +86,11 @@ export function FloorPlans({ plans, projectName, agentPhone }: { plans: FloorPla
 
       <div className="mt-6 grid gap-8 md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]" role="tabpanel">
         {/* Floor plan images have white backgrounds, so the frame is white too */}
-        <div className={cn("relative aspect-[3309/2339] overflow-hidden rounded-lg border border-line", plan.image ? "bg-white" : "bg-surface")}>
+        <G3Border
+          radius={14}
+          fallbackClassName="rounded-lg"
+          innerClassName={cn("relative aspect-[3309/2339] overflow-hidden", plan.image ? "bg-white" : "bg-surface")}
+        >
           {plan.image ? (
             <button type="button" onClick={() => setOpen(true)} aria-label={`Enlarge ${plan.type} floor plan`} className="absolute inset-0 cursor-zoom-in">
               <Image src={plan.image} alt={`${projectName} ${plan.type} floor plan`} fill sizes="60vw" className="object-contain" />
@@ -99,7 +104,7 @@ export function FloorPlans({ plans, projectName, agentPhone }: { plans: FloorPla
               <p className="text-sm">The {plan.type} floor plan will appear here.</p>
             </div>
           )}
-        </div>
+        </G3Border>
         <div className="flex flex-col">
           <dl className="divide-y divide-line border-y border-line">
             {rows.map(([k, v]) => (

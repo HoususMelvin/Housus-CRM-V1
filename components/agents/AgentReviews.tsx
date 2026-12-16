@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { AgentPhoto } from "@/components/agents/AgentPhoto";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircle, Star, X } from "lucide-react";
 import type { PublicAgent as Agent } from "@/lib/public-data";
 import type { Review } from "@/data/reviews";
 import { whatsappLink } from "@/lib/utils";
+import { useG3ClipPath } from "@/lib/g3";
+import { G3Border, G3Clip } from "@/components/ui/G3";
 
 function Stars({ size = "h-3.5 w-3.5" }: { size?: string }) {
   return (
@@ -45,6 +47,8 @@ export function AgentReviews({
     };
   }, [open, onClose]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogClip = useG3ClipPath(dialogRef, 24, open);
   const firstName = agent.name.split(" ")[0];
   const waHref = whatsappLink(`Hi ${firstName}, I found you on the Housus website.`, agent.phone);
 
@@ -61,10 +65,14 @@ export function AgentReviews({
           <div className="absolute inset-0 bg-black/55 backdrop-blur-sm" onClick={onClose} />
 
           <motion.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label={`Profile and reviews for ${agent.name}`}
-            className="relative grid h-[88vh] w-full grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-2xl bg-paper shadow-2xl lg:h-[min(62vh,630px)] lg:max-w-[980px] lg:grid-cols-[3fr_7fr] lg:grid-rows-1"
+            style={dialogClip ? { clipPath: dialogClip } : undefined}
+            className={`relative grid h-[88vh] w-full grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-paper shadow-2xl lg:h-[min(62vh,630px)] lg:max-w-[980px] lg:grid-cols-[3fr_7fr] lg:grid-rows-1 ${
+              dialogClip ? "" : "rounded-2xl"
+            }`}
             initial={{ opacity: 0, y: 40, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
@@ -77,7 +85,7 @@ export function AgentReviews({
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.55, ease, delay: 0.1 }}
             >
-              <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-lg bg-surface lg:w-full">
+              <G3Clip radius={14} className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden bg-surface lg:w-full">
                 <AgentPhoto
                   src={agent.photo}
                   alt={agent.name}
@@ -86,7 +94,7 @@ export function AgentReviews({
                   sizes="(min-width: 1024px) 260px, 80px"
                   className="object-cover object-[center_25%]"
                 />
-              </div>
+              </G3Clip>
               <div className="min-w-0 lg:mt-5">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-taupe">{agent.role}</p>
                 <h3 className="mt-1 text-2xl leading-tight lg:text-[28px]">{agent.name}</h3>
@@ -139,7 +147,7 @@ export function AgentReviews({
                   ))}
                 </div>
               ) : (
-                <div className="mt-8 rounded-xl border border-line bg-surface p-6">
+                <G3Border radius={16} fallbackClassName="rounded-xl" className="mt-8" innerClassName="bg-surface p-6">
                   <p className="text-sm text-muted">No Google reviews listed yet for {firstName}.</p>
                   <a
                     href={waHref}
@@ -150,7 +158,7 @@ export function AgentReviews({
                     <MessageCircle className="h-4 w-4" aria-hidden />
                     <span>Message {firstName} on WhatsApp</span>
                   </a>
-                </div>
+                </G3Border>
               )}
             </div>
           </motion.div>

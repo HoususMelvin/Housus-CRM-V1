@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { Belt } from "@/components/ui/Belt";
+import { G3Clip } from "@/components/ui/G3";
 import h01 from "@assets/headshots/headshot-01.jpg";
 import h02 from "@assets/headshots/headshot-02.jpg";
 import h03 from "@assets/headshots/headshot-03.jpg";
@@ -52,9 +53,11 @@ export function BannerBelts() {
           fade="from-ink"
           gap={12}
           renderItem={(i, isCopy) => (
-            <div aria-hidden={isCopy} className="relative aspect-square w-[calc((100vw-24px)/3+6px)] shrink-0 overflow-hidden rounded-lg sm:w-[calc((100vw-36px)/4+6px)] lg:w-[calc((100vw-60px)/6+8px)]">
-              <Image src={photos[(b * PER_BELT + i) % photos.length]} alt="" fill sizes="(min-width: 1024px) 17vw, (min-width: 640px) 25vw, 33vw" className="object-cover" />
-            </div>
+            <G3Clip radius={14} className="relative aspect-square w-[calc((100vw-24px)/3+6px)] shrink-0 overflow-hidden sm:w-[calc((100vw-36px)/4+6px)] lg:w-[calc((100vw-60px)/6+8px)]">
+              <div aria-hidden={isCopy} className="relative h-full w-full">
+                <Image src={photos[(b * PER_BELT + i) % photos.length]} alt="" fill sizes="(min-width: 1024px) 17vw, (min-width: 640px) 25vw, 33vw" className="object-cover" />
+              </div>
+            </G3Clip>
           )}
         />
       ))}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getPublicAgents } from "@/lib/public-data";
 import { whatsappLink } from "@/lib/utils";
 import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
+import { G3Border, G3Clip } from "@/components/ui/G3";
 
 export async function AboutAdvisors() {
   const agents = await getPublicAgents();
@@ -41,25 +42,33 @@ export async function AboutAdvisors() {
             );
             return (
               <RevealItem key={advisor.name} className={i >= 3 ? "hidden md:block" : undefined}>
-                <article className="group flex h-full flex-col justify-between overflow-hidden rounded-lg border border-ink/15 bg-paper/40">
+                <G3Border
+                  radius={14}
+                  fallbackClassName="rounded-lg"
+                  className="group h-full bg-ink/15"
+                  innerClassName="flex h-full flex-col justify-between bg-[#F6F0E8]"
+                >
+                  <article className="flex h-full flex-col justify-between">
                   <div>
                     <div className="border-b border-ink/15 p-2">
-                      <div
-                        className="relative aspect-[4/3] overflow-hidden rounded-md bg-surface"
-                        style={advisor.photoBg ? { backgroundColor: advisor.photoBg } : undefined}
-                      >
-                        <AgentPhoto
-                          src={advisor.photo}
-                          alt={`${advisor.name} — ${advisor.role}`}
-                          fill
-                          placeholder={typeof advisor.photo === "string" ? undefined : "blur"}
-                          sizes="(min-width: 1024px) 31vw, (min-width: 768px) 46vw, 94vw"
-                          className="object-contain object-bottom transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                        <span className="absolute left-2 top-2 rounded bg-[#2E0F10]/90 px-2 py-0.5 font-sans text-[9px] font-medium uppercase tracking-[0.14em] text-[#E8DED2] sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[10px]">
-                          Kuala Lumpur
-                        </span>
-                      </div>
+                      <G3Clip radius={10} fallbackClassName="rounded-md" className="overflow-hidden bg-surface">
+                        <div
+                          className="relative aspect-[4/3] overflow-hidden"
+                          style={advisor.photoBg ? { backgroundColor: advisor.photoBg } : undefined}
+                        >
+                          <AgentPhoto
+                            src={advisor.photo}
+                            alt={`${advisor.name} — ${advisor.role}`}
+                            fill
+                            placeholder={typeof advisor.photo === "string" ? undefined : "blur"}
+                            sizes="(min-width: 1024px) 31vw, (min-width: 768px) 46vw, 94vw"
+                            className="object-contain object-bottom transition-transform duration-500 group-hover:scale-[1.03]"
+                          />
+                          <span className="absolute left-2 top-2 rounded bg-[#2E0F10]/90 px-2 py-0.5 font-sans text-[9px] font-medium uppercase tracking-[0.14em] text-[#E8DED2] sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[10px]">
+                            Kuala Lumpur
+                          </span>
+                        </div>
+                      </G3Clip>
                     </div>
 
                     <div className="space-y-1 p-4">
@@ -85,6 +94,7 @@ export async function AboutAdvisors() {
                     </a>
                   </div>
                 </article>
+                </G3Border>
               </RevealItem>
             );
           })}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { properties } from "@/data/properties";
 import { Button } from "@/components/ui/SiteButton";
+import { G3Clip } from "@/components/ui/G3";
 import { Reveal } from "@/components/ui/Reveal";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import Image from "next/image";
@@ -97,10 +98,11 @@ function ContactForm({ className = "" }: { className?: string }) {
   };
 
   return (
-    <form
-      className={`grid gap-4 rounded-2xl bg-surface p-6 text-left text-ink sm:grid-cols-2 lg:p-8 ${className}`}
-      onSubmit={handleSubmit}
-    >
+    <G3Clip radius={22} fallbackClassName="rounded-2xl" className={className}>
+      <form
+        className="grid gap-4 bg-surface p-6 text-left text-ink sm:grid-cols-2 lg:p-8"
+        onSubmit={handleSubmit}
+      >
       {/* The original Housus questions (Aariz, 4 Dec), inside the Veyora-style card. */}
       <input className="field" name="name" placeholder="Full name *" required />
       <input className="field" name="phone" placeholder="Phone number *" required />
@@ -164,6 +166,7 @@ function ContactForm({ className = "" }: { className?: string }) {
         </p>
       )}
     </form>
+    </G3Clip>
   );
 }
 
@@ -215,10 +218,10 @@ export function ContactPageBody() {
         </div>
 
         <div className="mt-12 grid gap-6 lg:mt-16 lg:grid-cols-2">
-          <div className="relative min-h-[320px] overflow-hidden rounded-2xl bg-[#2E0F10] lg:min-h-0">
+          <G3Clip radius={22} fallbackClassName="rounded-2xl" className="relative min-h-[320px] overflow-hidden bg-[#2E0F10] lg:min-h-0">
             <div aria-hidden className="pointer-events-none absolute inset-0 bg-black/40" />
             <Image src={logoV2Cream} alt="Housus Real Estate" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-contain p-10" />
-          </div>
+          </G3Clip>
 
           <ContactForm />
         </div>
@@ -235,18 +238,19 @@ export function ContactPageBody() {
               </>
             );
             return href ? (
-              <a
-                key={label}
-                href={href}
-                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="rounded-2xl bg-surface p-6 transition-shadow hover:shadow-md"
-              >
-                {body}
-              </a>
+              <G3Clip key={label} radius={20} fallbackClassName="rounded-2xl" className="bg-surface transition-shadow hover:shadow-md">
+                <a
+                  href={href}
+                  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="block p-6"
+                >
+                  {body}
+                </a>
+              </G3Clip>
             ) : (
-              <div key={label} className="rounded-2xl bg-surface p-6">
+              <G3Clip key={label} radius={20} fallbackClassName="rounded-2xl" className="bg-surface p-6">
                 {body}
-              </div>
+              </G3Clip>
             );
           })}
         </div>

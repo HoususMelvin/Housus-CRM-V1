@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { useState } from "react";
 import { MessageCircle, CheckCircle2, ChevronDown } from "lucide-react";
 import type { PropertyDetails } from "@/data/propertyDetails";
@@ -39,7 +39,7 @@ export function EnquiryForm({
   projectName: string;
   details: PropertyDetails;
   propertyId?: string | null;
-  assignedAgent?: { name: string; ren: string; phone?: string };
+  assignedAgent?: { name: string; ren: string; photo?: StaticImageData | string; phone?: string };
 }) {
   const [intent, setIntent] = useState<"price" | "viewing">("viewing");
   const [sent, setSent] = useState<{ first: string; phone: string; link: string } | null>(null);
@@ -299,7 +299,8 @@ export function EnquiryForm({
               </div>
               <div className="text-sm">
                 <p className="font-medium text-ink">
-                  {agent.name} · {agent.ren}
+                  {agent.name}
+                  {agent.ren ? ` · ${agent.ren}` : ""}
                 </p>
                 <p className="text-muted">
                   Replies within {agent.replyMins} min · {agent.hours}

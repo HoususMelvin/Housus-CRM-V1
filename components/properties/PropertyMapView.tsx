@@ -284,16 +284,18 @@ export function PropertyMapView({ properties, banner = false, region = null, lit
     import("mapbox-gl").then(({ default: mapboxgl }) => {
       if (cancelled || !ref.current) return;
       mapboxgl.accessToken = MAPBOX_TOKEN;
+      const isDesktopPointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      const useCooperativeGestures = Boolean(nearby) || (!banner && isDesktopPointer);
       const m = new mapboxgl.Map({
         container: ref.current,
         style: MAP_STYLE,
         center: [101.69, 3.148],
         zoom: 11,
-        cooperativeGestures: Boolean(nearby),
+        cooperativeGestures: useCooperativeGestures,
       });
       if (nearby) m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "bottom-right");
 
-      // While zooming/panning the nearby map (Cmd/Ctrl+scroll or 2-finger touch), stop the page from scrolling too.
+      // While zooming/panning a cooperative-gesture map (Cmd/Ctrl+scroll or 2-finger touch), stop the page from scrolling too.
       const container = ref.current;
       const onWheel = (e: WheelEvent) => {
         if (e.metaKey || e.ctrlKey) e.preventDefault();
@@ -301,7 +303,7 @@ export function PropertyMapView({ properties, banner = false, region = null, lit
       const onTouchMove = (e: TouchEvent) => {
         if (e.touches.length >= 2) e.preventDefault();
       };
-      if (nearby) {
+      if (useCooperativeGestures) {
         container.addEventListener("wheel", onWheel, { passive: false, capture: true });
         container.addEventListener("touchmove", onTouchMove, { passive: false, capture: true });
         cleanupNearbyLock = () => {

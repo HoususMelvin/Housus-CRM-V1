@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { ArrowLeft, ArrowRight, Star } from "lucide-react";
 import { Belt, type BeltHandle } from "@/components/ui/Belt";
 import { Reveal } from "@/components/ui/Reveal";
+import { G3Border } from "@/components/ui/G3";
 import { reviews as staticReviews, type Review } from "@/data/reviews";
 
 function GoogleIcon({ className = "h-5 w-5" }: { className?: string }) {
@@ -59,7 +60,7 @@ export function Testimonials({ reviews = staticReviews }: { reviews?: Review[] }
 
           {/* Google Reviews Trust Badge & Arrows */}
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-            <div className="flex items-center gap-3.5 rounded-2xl border border-line bg-paper px-4 py-3 sm:px-5">
+            <G3Border radius={20} innerClassName="flex items-center gap-3.5 bg-paper px-4 py-3 sm:px-5">
               <GoogleIcon className="h-6 w-6 shrink-0" />
               <div>
                 <div className="flex items-center gap-2">
@@ -68,7 +69,7 @@ export function Testimonials({ reviews = staticReviews }: { reviews?: Review[] }
                 </div>
                 <span className="mt-0.5 block text-xs text-muted">20 reviews on Google</span>
               </div>
-            </div>
+            </G3Border>
 
             <div className="flex items-center gap-2">
               <button
@@ -102,34 +103,36 @@ export function Testimonials({ reviews = staticReviews }: { reviews?: Review[] }
         renderItem={(i, isCopy) => {
           const rev = reviews[i];
           return (
-          <figure
-            aria-hidden={isCopy}
-            className="flex w-[320px] shrink-0 flex-col justify-between rounded-2xl border border-line bg-paper p-6 transition-all duration-300 hover:border-accent/40 hover:shadow-md sm:w-[380px] sm:p-7 lg:w-[410px]"
+          <G3Border
+            radius={20}
+            className="w-[320px] shrink-0 transition-colors duration-300 hover:bg-accent/40 sm:w-[380px] lg:w-[410px]"
+            innerClassName="flex flex-col justify-between bg-paper p-6 sm:p-7"
           >
-            <div>
-              {/* Reviewer Header */}
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft font-serif text-sm font-medium text-accent-dark">
-                    {rev.initials}
-                  </span>
-                  <span className="block text-base font-medium text-ink">{rev.name}</span>
+            <figure aria-hidden={isCopy}>
+              <div>
+                {/* Reviewer Header */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft font-serif text-sm font-medium text-accent-dark">
+                      {rev.initials}
+                    </span>
+                    <span className="block text-base font-medium text-ink">{rev.name}</span>
+                  </div>
+                  <GoogleIcon className="h-5 w-5 shrink-0 opacity-90" />
                 </div>
-                <GoogleIcon className="h-5 w-5 shrink-0 opacity-90" />
+
+                {/* Rating Stars */}
+                <div className="mt-4">
+                  <StarRating count={5} size="h-4 w-4" />
+                </div>
+
+                {/* Review Quote */}
+                <blockquote className="mt-4 line-clamp-[8] text-[15px] leading-relaxed text-ink/80 sm:text-base">
+                  &ldquo;{rev.text}&rdquo;
+                </blockquote>
               </div>
-
-              {/* Rating Stars */}
-              <div className="mt-4">
-                <StarRating count={5} size="h-4 w-4" />
-              </div>
-
-              {/* Review Quote */}
-              <blockquote className="mt-4 line-clamp-[8] text-[15px] leading-relaxed text-ink/80 sm:text-base">
-                &ldquo;{rev.text}&rdquo;
-              </blockquote>
-            </div>
-
-          </figure>
+            </figure>
+          </G3Border>
           );
         }}
       />

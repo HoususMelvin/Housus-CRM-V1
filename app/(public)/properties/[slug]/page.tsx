@@ -21,6 +21,7 @@ import { EnquiryForm, MobileEnquiryBar } from "@/components/properties/EnquiryFo
 import { formatPriceRange, formatPropertyTitle, formatSizeRange, whatsappLink } from "@/lib/utils";
 import { PriceRange } from "@/components/ui/PriceRange";
 import { CurrencySelect } from "@/components/ui/CurrencySelect";
+import { G3Border, G3Clip } from "@/components/ui/G3";
 
 // Development page, built from wireframe Website/Inspo/01-desktop.png (section numbers in comments).
 
@@ -153,7 +154,7 @@ export default async function PropertyPage({ params }: Props) {
               {d.highlights.map((h) => {
                 const Icon = ICONS[h.icon];
                 return (
-                  <div key={h.title} className="flex gap-4 rounded-lg border border-line bg-surface p-5">
+                  <G3Border key={h.title} radius={14} fallbackClassName="rounded-lg" innerClassName="flex gap-4 bg-surface p-5">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
                       <Icon className="h-5 w-5" aria-hidden />
                     </span>
@@ -161,7 +162,7 @@ export default async function PropertyPage({ params }: Props) {
                       <p className="font-semibold">{h.title}</p>
                       <p className="mt-0.5 text-sm text-muted">{h.body}</p>
                     </div>
-                  </div>
+                  </G3Border>
                 );
               })}
             </div>
@@ -179,18 +180,25 @@ export default async function PropertyPage({ params }: Props) {
           </section>
 
           {/* 14 · Viewing call-to-action band */}
-          <section className="mt-14 flex flex-col gap-5 rounded-lg border border-ink/80 bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-lg font-semibold">See the show unit in person</p>
-              <p className="mt-1 text-sm text-muted">Book a private viewing of {p.name} with a Housus agent.</p>
-              <p className="text-sm text-muted">{d.showGallery}</p>
-            </div>
-            <div className="flex shrink-0 gap-2">
-              <Button href="#enquire">Book a viewing</Button>
-              <Button href={whatsappLink(`Hi Housus, I'd like to view the ${p.name} show unit.`, d.agent.phone)} external variant="secondary">
-                WhatsApp
-              </Button>
-            </div>
+          <section className="mt-14">
+            <G3Border
+              radius={14}
+              fallbackClassName="rounded-lg"
+              className="bg-ink/80"
+              innerClassName="flex flex-col gap-5 bg-surface p-6 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div>
+                <p className="text-lg font-semibold">See the show unit in person</p>
+                <p className="mt-1 text-sm text-muted">Book a private viewing of {p.name} with a Housus agent.</p>
+                <p className="text-sm text-muted">{d.showGallery}</p>
+              </div>
+              <div className="flex shrink-0 gap-2">
+                <Button href="#enquire">Book a viewing</Button>
+                <Button href={whatsappLink(`Hi Housus, I'd like to view the ${p.name} show unit.`, d.agent.phone)} external variant="secondary">
+                  WhatsApp
+                </Button>
+              </div>
+            </G3Border>
           </section>
 
           {/* 12 · Facilities */}
@@ -265,7 +273,7 @@ export default async function PropertyPage({ params }: Props) {
             projectName={p.name}
             details={d}
             propertyId={assignedAgent.propertyId}
-            assignedAgent={{ name: assignedAgent.name, ren: assignedAgent.ren, phone: assignedAgent.phone }}
+            assignedAgent={{ name: assignedAgent.name, ren: assignedAgent.ren, photo: assignedAgent.photo, phone: assignedAgent.phone }}
           />
         </aside>
       </div>
@@ -276,7 +284,7 @@ export default async function PropertyPage({ params }: Props) {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {others.map((o) => (
             <Link key={o.slug} href={`/properties/${o.slug}`} className="group">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-ink/5">
+              <G3Clip radius={10} fallbackClassName="rounded-md" className="relative aspect-[4/3] overflow-hidden bg-ink/5">
                 {o.images[0] ? (
                   <Image src={o.images[0]} alt={o.name} fill placeholder={typeof o.images[0] === "string" ? undefined : "blur"} sizes="(min-width: 1024px) 22vw, 45vw" className="object-cover transition-transform duration-300 group-hover:scale-105" />
                 ) : (
@@ -284,7 +292,7 @@ export default async function PropertyPage({ params }: Props) {
                     Photos coming soon
                   </div>
                 )}
-              </div>
+              </G3Clip>
               <p className="mt-3 font-semibold">{o.name}</p>
               <p className="border-b border-line pb-2 text-sm text-muted">{o.area}</p>
               <p className="mt-2 text-sm text-muted">{formatSizeRange(o.sizeFrom, o.sizeTo)}</p>
