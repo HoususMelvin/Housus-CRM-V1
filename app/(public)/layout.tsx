@@ -61,7 +61,7 @@ export const metadata: Metadata = {
       'Luxury new developments and resale homes in Kuala Lumpur. Filter by price, bedrooms and area, then speak to a dedicated Housus advisor.',
     images: [
       {
-        url: '/og-default.jpg',
+        url: '/og-housus.png',
         width: 1200,
         height: 630,
         alt: 'Housus Real Estate — Luxury Property in Kuala Lumpur',
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
     title: 'Housus Real Estate | Luxury Property in Kuala Lumpur',
     description:
       'Luxury new developments and resale homes in Kuala Lumpur.',
-    images: ['/og-default.jpg'],
+    images: ['/og-housus.png'],
   },
 };
 

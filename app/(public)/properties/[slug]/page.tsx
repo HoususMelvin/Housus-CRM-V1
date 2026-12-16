@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${formatPropertyTitle(p.name, p.area)} | Housus Real Estate`;
   const description = `${p.usp}. ${formatPriceRange(p.priceFrom, p.priceTo)}.`;
   const firstImg = p.images[0];
-  const ogImage = typeof firstImg === "string" ? firstImg : firstImg?.src ?? "/og-default.jpg";
+  const ogImage = typeof firstImg === "string" ? firstImg : firstImg?.src ?? "/og-housus.png";
 
   return {
     title,
@@ -120,7 +120,7 @@ export default async function PropertyPage({ params }: Props) {
     ? firstImg
     : firstImg?.src
       ? `${SITE_URL}${firstImg.src}`
-      : `${SITE_URL}/og-default.jpg`;
+      : `${SITE_URL}/og-housus.png`;
 
   const propertyJsonLd = {
     "@context": "https://schema.org",

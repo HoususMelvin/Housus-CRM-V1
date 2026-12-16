@@ -35,7 +35,7 @@ export default async function HomePage() {
         legalName: AGENCY.legalName,
         url: SITE_URL,
         logo: `${SITE_URL}/housus-logo-cream.png`,
-        image: `${SITE_URL}/og-default.jpg`,
+        image: `${SITE_URL}/og-housus.png`,
         telephone: AGENCY.phoneDisplay,
         address: {
           "@type": "PostalAddress",
