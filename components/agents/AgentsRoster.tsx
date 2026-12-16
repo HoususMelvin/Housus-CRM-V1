@@ -82,7 +82,7 @@ export function AgentCard({
                   className={`transition-transform duration-500 group-hover:scale-[1.03] ${
                     cover
                       ? agent.name === "Melvin Teh"
-                        ? "object-cover object-[center_4%]"
+                        ? "object-cover object-[center_12%]"
                         : "object-cover object-[center_20%]"
                       : "object-contain object-bottom"
                   }`}
