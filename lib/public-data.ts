@@ -51,18 +51,31 @@ type AgentRow = {
   specialties: string[] | null;
 };
 
+const DISPLAY_NAME_OVERRIDES: Record<string, string> = {
+  'daphne poh cing-vern': 'Daphne Poh',
+  'tan chee yun (isabel)': 'Tan Chee Yun',
+  'lee gy zhe (isaac)': 'Lee Gy Zhe',
+  'daryl toh chen chien': 'Daryl Toh',
+};
+
+function formatDisplayAgentName(raw: string): string {
+  const trimmed = raw.trim();
+  return DISPLAY_NAME_OVERRIDES[trimmed.toLowerCase()] ?? trimmed;
+}
+
 function mapRowsToPublicAgents(rows: AgentRow[]): PublicAgent[] {
   const mapped: PublicAgent[] = [];
 
   for (const row of rows) {
-    const name = row.name?.trim();
-    if (!name) continue;
+    const rawName = row.name?.trim();
+    if (!rawName) continue;
 
+    const name = formatDisplayAgentName(rawName);
     const staticMatch = staticAgents.find(
-      (a) => a.name.toLowerCase() === name.toLowerCase(),
+      (a) => a.name.toLowerCase() === name.toLowerCase() || a.name.toLowerCase() === rawName.toLowerCase(),
     );
     const photo = row.photo_url?.trim() || staticMatch?.photo;
-    const phone = row.phone?.trim() || staticMatch?.phone || getAgentPhones(name)[0];
+    const phone = row.phone?.trim() || staticMatch?.phone || getAgentPhones(name)[0] || getAgentPhones(rawName)[0];
 
     // Never render an agent card without a name, phone, and real photo
     if (!photo || !phone) continue;
