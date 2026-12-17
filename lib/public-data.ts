@@ -64,6 +64,7 @@ const DISPLAY_NAME_OVERRIDES: Record<string, string> = {
   'rhyss': 'Rhyss Chung',
   'joanne': 'Joanne Choong',
   'jason yap jia wey': 'Jason Yap',
+  'mani mala a/p ponnampalam': 'Mani Mala',
 };
 
 function formatDisplayAgentName(raw: string): string {
