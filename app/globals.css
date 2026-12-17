@@ -123,13 +123,20 @@
   .partner-belt { animation: none; }
 }
 
-/* Public site content protection: blocks iOS/Android long-press save callout & image drag/select */
-.public-content-protected img,
-.public-content-protected picture,
-.public-content-protected video,
-.public-content-protected canvas {
+/* Content protection: blocks iOS/Android long-press save callout & media drag/select */
+img,
+picture,
+video,
+canvas {
   -webkit-touch-callout: none;
   -webkit-user-drag: none;
   -webkit-user-select: none;
   user-select: none;
+}
+
+@media print {
+  html,
+  body {
+    display: none !important;
+  }
 }

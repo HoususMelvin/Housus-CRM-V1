@@ -3,7 +3,6 @@ import localFont from 'next/font/local';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { FooterSlot } from '@/components/layout/FooterSlot';
-import { ContentProtection } from '@/components/layout/ContentProtection';
 import { SmoothScroll } from '@/components/ui/SmoothScroll';
 import { CurrencyProvider } from '@/components/ui/CurrencyProvider';
 
@@ -80,7 +79,6 @@ export const metadata: Metadata = {
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`${sans.variable} ${serif.variable} ${display.variable} public-content-protected flex min-h-screen flex-col bg-paper font-sans text-ink antialiased`}>
-      <ContentProtection />
       <SmoothScroll />
       <CurrencyProvider>
         <Navbar />
