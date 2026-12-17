@@ -75,8 +75,8 @@ function whitenPassportBackground(img: HTMLImageElement): Promise<string | null>
     const { data } = imageData;
     const [bgR, bgG, bgB] = sampleCornerBackground(data, w, h);
 
-    // If background isn't already near-pure white, flood-fill from top/left/right borders.
-    if (!(bgR > 248 && bgG > 248 && bgB > 248)) {
+    // If background isn't already pure white, flood-fill from top/left/right borders.
+    if (!(bgR > 253 && bgG > 253 && bgB > 253)) {
       const total = w * h;
       const visited = new Uint8Array(total);
       const queue = new Int32Array(total);
@@ -146,12 +146,13 @@ function whitenPassportBackground(img: HTMLImageElement): Promise<string | null>
 }
 
 /**
- * Renders an agent photo and, for remote Supabase passport images, flood-fills
- * non-white studio backgrounds from the borders to pure white (#FFFFFF) on the client.
+ * Renders an agent photo and flood-fills non-white studio backgrounds from the
+ * borders to pure white (#FFFFFF) on the client (for both remote and bundled photos).
  */
 export function AgentPhoto({ src, alt, placeholder, unoptimized, skipWhiten = false, ...rest }: Props) {
   const isRemote = typeof src === "string";
-  const shouldProcess = isRemote && !skipWhiten;
+  const rawSrc = isRemote ? src : src.src;
+  const shouldProcess = !skipWhiten;
   const [processedUrl, setProcessedUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -173,13 +174,13 @@ export function AgentPhoto({ src, alt, placeholder, unoptimized, skipWhiten = fa
       objectUrl = next;
       setProcessedUrl(next);
     };
-    img.src = src;
+    img.src = rawSrc;
 
     return () => {
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [shouldProcess, src]);
+  }, [shouldProcess, rawSrc]);
 
   return (
     <Image
