@@ -80,7 +80,7 @@ function mapRowsToPublicAgents(rows: AgentRow[]): PublicAgent[] {
 
     const name = formatDisplayAgentName(rawName);
     const staticMatch = findStaticAgent(name) ?? findStaticAgent(rawName);
-    const photo = row.photo_url?.trim() || staticMatch?.photo;
+    const photo = staticMatch?.photo || row.photo_url?.trim();
     const phone = row.phone?.trim() || staticMatch?.phone || getAgentPhones(name)[0] || getAgentPhones(rawName)[0];
 
     // Never render an agent card without a name, phone, and real photo
