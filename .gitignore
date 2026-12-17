@@ -44,3 +44,6 @@ deno.lock
 
 # confidential agent onboarding documents
 assets/Agent_s Info/
+
+# local AI agent instructions
+AGENTS.md
