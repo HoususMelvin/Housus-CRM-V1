@@ -73,6 +73,7 @@ function formatDisplayAgentName(raw: string): string {
 
 function mapRowsToPublicAgents(rows: AgentRow[]): PublicAgent[] {
   const mapped: PublicAgent[] = [];
+  const seenStaticNames = new Set<string>();
 
   for (const row of rows) {
     const rawName = row.name?.trim();
@@ -85,6 +86,9 @@ function mapRowsToPublicAgents(rows: AgentRow[]): PublicAgent[] {
 
     // Never render an agent card without a name, phone, and real photo
     if (!photo || !phone) continue;
+
+    if (staticMatch) seenStaticNames.add(staticMatch.name.toLowerCase());
+    seenStaticNames.add(name.toLowerCase());
 
     const rawRen = (row.ren_number ?? staticMatch?.ren)?.trim();
     const ren = rawRen && !/\bncc\b/i.test(rawRen) ? rawRen : undefined;
@@ -101,6 +105,12 @@ function mapRowsToPublicAgents(rows: AgentRow[]): PublicAgent[] {
       ren,
       photoBg: staticMatch?.photoBg,
     });
+  }
+
+  for (const sa of staticAgents) {
+    if (!seenStaticNames.has(sa.name.toLowerCase()) && sa.photo && sa.phone) {
+      mapped.push(sa);
+    }
   }
 
   return sortPublicAgents(mapped);

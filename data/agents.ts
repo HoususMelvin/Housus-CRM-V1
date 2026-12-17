@@ -3,13 +3,14 @@ import type { StaticImageData } from "next/image";
 import melvin from "@assets/melvin-teh.jpg";
 import christine from "@assets/christine-cheng.jpg";
 import jonathan from "@assets/jonathan-cheng.jpg";
-import daryl from "@assets/agents/daryl-toh.jpg";
+import daryl from "@assets/agents/daryl-toh.webp";
 import rachael from "@assets/agents/rachael-koh.jpg";
 import zarina from "@assets/agents/zarina-suleymanova.jpg";
 import sheena from "@assets/agents/sheena-monterio.jpg";
 import eeVonne from "@assets/agents/ee-vonne-lim.webp";
 import isaac from "@assets/agents/isaac-lee.jpg";
 import daphne from "@assets/agents/daphne.jpg";
+import kathleen from "@assets/agents/kathleen-choong.webp";
 
 export type Agent = {
   name: string;
@@ -94,11 +95,12 @@ export const agents: Agent[] = [
     email: "Joncheng@housus.co",
   },
   // Passport photos from src/assets/Agent_s Info (main folder, 2 Dec).
-  { name: "Daryl Toh", aliases: ["Daryl Toh Chen Chien"], role: "Housus Real Estate", photo: daryl, phone: "019-3179883", photoBg: "#FAFAFA" },
+  { name: "Daryl Toh", aliases: ["Daryl Toh Chen Chien"], role: "Housus Real Estate", photo: daryl, phone: "019-3179883" },
   { name: "Rachael Koh", role: "Housus Real Estate", photo: rachael, phone: "018-6605338" },
   { name: "Zarina Suleymanova", role: "Housus Real Estate", photo: zarina, phone: "019-2223915" },
   { name: "Sheena Monterio", role: "Housus Real Estate", photo: sheena, phone: "012-6968441" },
   { name: "Ee Vonne Lim", role: "Housus Real Estate", photo: eeVonne, phone: "012-3230551" },
   { name: "Isaac Lee", aliases: ["Lee Gy Zhe (Isaac)", "Lee Gy Zhe"], role: "Housus Real Estate", photo: isaac, phone: "017-6109727" },
   { name: "Daphne Poh", aliases: ["Daphne Poh Cing-Vern"], role: "Housus Real Estate", photo: daphne, phone: "012-2196448" },
+  { name: "Kathleen Choong", role: "Housus Real Estate", photo: kathleen, phone: "012-2248823" },
 ];
