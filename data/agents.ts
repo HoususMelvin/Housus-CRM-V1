@@ -7,7 +7,7 @@ import daryl from "@assets/agents/daryl-toh.jpg";
 import rachael from "@assets/agents/rachael-koh.jpg";
 import zarina from "@assets/agents/zarina-suleymanova.jpg";
 import sheena from "@assets/agents/sheena-monterio.jpg";
-import eeVonne from "@assets/agents/ee-vonne-lim.jpg";
+import eeVonne from "@assets/agents/ee-vonne-lim.webp";
 import isaac from "@assets/agents/isaac-lee.jpg";
 import daphne from "@assets/agents/daphne.jpg";
 
