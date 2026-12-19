@@ -12,6 +12,7 @@ export type DashboardTab =
   | "pipeline"
   | "clients"
   | "calendar"
+  | "calculator"
   | "requests"
   | "notifications"
   | "profile";
@@ -63,11 +64,38 @@ export type AgendaItem = {
   completed: boolean;
 };
 
+export type FollowUpUrgency = "overdue" | "due_soon" | "on_track";
+
 export type FollowUpTask = {
   id: string;
   title: string;
   tag: string;
+  urgency: FollowUpUrgency;
+  daysSinceContact: number;
+  stage: string;
+  recommendedAction: string;
   completed: boolean;
+};
+
+export type CalculatorUnitOption = {
+  type: string;
+  label: string;
+  bedrooms: number;
+  bathrooms: number;
+  builtUp: number;
+  priceFrom: number;
+  priceTo: number;
+};
+
+export type CalculatorProperty = {
+  id: string;
+  slug: string;
+  title: string;
+  area: string;
+  basePrice: number;
+  baseSize: number;
+  tenure: string;
+  units: CalculatorUnitOption[];
 };
 
 export type IncomingRequest = {
@@ -110,6 +138,7 @@ export type DashboardInitialData = {
   profile: AgentProfileSummary;
   deals: DealRecord[];
   spotlights: ListingSpotlight[];
+  calculatorProperties: CalculatorProperty[];
   agenda: AgendaItem[];
   followUps: FollowUpTask[];
   requests: IncomingRequest[];

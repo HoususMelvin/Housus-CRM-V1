@@ -1,12 +1,17 @@
 import { getCurrentProfile } from '@/lib/auth';
-import { getLeadTemperature } from '@/lib/lead-temperature';
+import { computeFollowUpQueue, type FollowUpSourceTransaction } from '@/lib/follow-ups';
+import { syncQuietLeadNotifications } from '@/lib/actions/notifications';
 import { createServerClient } from '@/lib/supabase/server';
+import { properties as staticProperties } from '@/data/properties';
+import { getPropertyDetails } from '@/data/propertyDetails';
 import {
   PIPELINE_STAGES,
   type AgendaItem,
   type AgentProfileSummary,
   type Appointment,
   type AppointmentType,
+  type CalculatorProperty,
+  type CalculatorUnitOption,
   type DashboardInitialData,
   type DealRecord,
   type EnclaveActivityRow,
@@ -107,11 +112,10 @@ export async function loadDashboardData(): Promise<DashboardInitialData> {
       .limit(30),
     supabase
       .from('properties')
-      .select('id, slug, title, area, price, size, bedrooms, tenure, highlight')
+      .select('id, slug, title, area, price, size, bedrooms, tenure, highlight, is_featured')
       .eq('status', 'available')
       .order('is_featured', { ascending: false })
-      .order('created_at', { ascending: false })
-      .limit(3),
+      .order('created_at', { ascending: false }),
   ]);
 
   const focusAreas = (agentDetails?.coverage_areas as string[] | null) ?? [];
@@ -222,8 +226,36 @@ export async function loadDashboardData(): Promise<DashboardInitialData> {
       completed: new Date(a.scheduledAt).getTime() < Date.now(),
     }));
 
-  const notifications: NotificationItem[] = (notifRows ?? []).map((n) => {
-    const body = String(n.body ?? '');
+  const followUpSources: FollowUpSourceTransaction[] = (txRows ?? []).map((t) => {
+    const req = t.requests as unknown as TxJoinRequest;
+    const prop = req?.properties ?? null;
+    return {
+      id: t.id as string,
+      clientName: (t.client_name as string | null) ?? req?.client_name ?? 'Client',
+      propertyTitle:
+        prop?.title ?? (t.client_interest as string | null) ?? req?.preferred_location ?? 'Property Enquiry',
+      currentStage: normalizeStage(t.current_stage as string),
+      lastContactedAt: (t.last_contacted_at as string | null) ?? (t.created_at as string),
+      isDead: Boolean(t.is_dead),
+    };
+  });
+
+  const followUps: FollowUpTask[] = computeFollowUpQueue(followUpSources, new Date(), 8);
+
+  let effectiveNotifRows = notifRows ?? [];
+  const createdAlerts = await syncQuietLeadNotifications(profile.id, followUpSources);
+  if (createdAlerts > 0) {
+    const { data: refreshedNotifs } = await supabase
+      .from('notifications')
+      .select('id, body, is_read, created_at')
+      .eq('recipient_id', profile.id)
+      .order('created_at', { ascending: false })
+      .limit(30);
+    if (refreshedNotifs) effectiveNotifRows = refreshedNotifs;
+  }
+
+  const notifications: NotificationItem[] = effectiveNotifRows.map((n) => {
+    const body = String(n.body ?? '').replace(/\s*\[deal:[a-f0-9-]+\]/gi, '');
     const [titlePart, ...rest] = body.split('—');
     return {
       id: n.id as string,
@@ -234,7 +266,7 @@ export async function loadDashboardData(): Promise<DashboardInitialData> {
     };
   });
 
-  const spotlights: ListingSpotlight[] = (propRows ?? []).map((p) => {
+  const spotlights: ListingSpotlight[] = (propRows ?? []).slice(0, 3).map((p) => {
     const priceNum = Number(p.price ?? 0);
     const specsParts = [
       p.size ? `${Number(p.size).toLocaleString('en-MY')} sq.ft` : null,
@@ -252,6 +284,34 @@ export async function loadDashboardData(): Promise<DashboardInitialData> {
     };
   });
 
+  const staticBySlug = new Map(staticProperties.map((sp, idx) => [sp.slug, { prop: sp, idx }]));
+  const calculatorProperties: CalculatorProperty[] = (propRows ?? []).map((p) => {
+    const slug = p.slug as string;
+    const match = staticBySlug.get(slug);
+    const units: CalculatorUnitOption[] = match
+      ? getPropertyDetails(match.prop, match.idx).floorPlans.map((fp) => ({
+          type: fp.type,
+          label: fp.layoutLabel ?? `${fp.type} (${fp.bedrooms} Bed, ${fp.builtUp.toLocaleString('en-MY')} sq.ft)`,
+          bedrooms: fp.bedrooms,
+          bathrooms: fp.bathrooms,
+          builtUp: fp.builtUp,
+          priceFrom: fp.priceFrom,
+          priceTo: fp.priceTo,
+        }))
+      : [];
+
+    return {
+      id: p.id as string,
+      slug,
+      title: p.title as string,
+      area: (p.area as string | null) ?? 'Kuala Lumpur',
+      basePrice: Number(p.price ?? match?.prop.priceFrom ?? 1_000_000),
+      baseSize: Number(p.size ?? match?.prop.sizeFrom ?? 1_000),
+      tenure: (p.tenure as string | null) ?? match?.prop.tenure ?? 'Freehold',
+      units,
+    };
+  });
+
   const enclaveMap = new Map<string, { active: number; volume: number }>();
   for (const d of deals) {
     if (d.stage === 'Closed') continue;
@@ -265,26 +325,11 @@ export async function loadDashboardData(): Promise<DashboardInitialData> {
     .sort((a, b) => b.volume - a.volume || b.active - a.active)
     .slice(0, 5);
 
-  const followUps: FollowUpTask[] = (txRows ?? [])
-    .filter((t) => !t.is_dead && t.current_stage !== 'Closed')
-    .slice(0, 4)
-    .map((t) => {
-      const req = t.requests as unknown as TxJoinRequest;
-      const client = (t.client_name as string | null) ?? req?.client_name ?? 'Client';
-      const temp = getLeadTemperature(t.last_contacted_at as string, Boolean(t.is_dead));
-      const tag = temp === 'hot' ? 'Follow-up' : String(t.current_stage);
-      return {
-        id: t.id as string,
-        title: `Follow up with ${client} (${t.current_stage})`,
-        tag,
-        completed: false,
-      };
-    });
-
   return {
     profile: agentProfile,
     deals,
     spotlights,
+    calculatorProperties,
     agenda,
     followUps,
     requests,
