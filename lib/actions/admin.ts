@@ -43,14 +43,31 @@ export async function updateAgentRoleOrStatus(
   role: Role,
   status: 'active' | 'unassigned' | 'inactive',
 ): Promise<ActionResult> {
-  const { supabase, error } = await requireAdmin();
-  if (!supabase) return { ok: false, error: error ?? 'Unauthorized.' };
+  const { supabase, user, error } = await requireAdmin();
+  if (!supabase || !user) return { ok: false, error: error ?? 'Unauthorized.' };
 
-  const { error: updErr } = await supabase
+  const { data: target, error: targetErr } = await supabase
+    .from('profiles')
+    .select('id, role')
+    .eq('id', profileId)
+    .maybeSingle();
+
+  if (targetErr) return { ok: false, error: targetErr.message };
+  if (!target) return { ok: false, error: 'Advisor profile not found.' };
+
+  if (target.role === 'admin' && target.id !== user.id) {
+    return { ok: false, error: 'Admins cannot change another admin’s role or status.' };
+  }
+
+  const { data: updated, error: updErr } = await supabase
     .from('profiles')
     .update({ role, status })
-    .eq('id', profileId);
+    .eq('id', profileId)
+    .select('id')
+    .maybeSingle();
+
   if (updErr) return { ok: false, error: updErr.message };
+  if (!updated) return { ok: false, error: 'Unable to update this profile.' };
 
   revalidatePath('/admin/agents');
   revalidatePath('/agents');

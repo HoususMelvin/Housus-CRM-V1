@@ -76,7 +76,7 @@ function AcceptInviteForm() {
       setError(signInError.message);
       return;
     }
-    router.push(res.role === 'admin' ? '/admin' : '/dashboard');
+    router.push(res.role === 'admin' ? '/admin' : '/dashboard/onboarding');
   }
 
   return (

@@ -7,7 +7,8 @@ export const dynamic = 'force-dynamic';
 export default async function AdminAgentsPage() {
   const supabase = await createServerClient();
 
-  const [{ data: profiles }, { data: details }, { data: invites }] = await Promise.all([
+  const [{ data: authData }, { data: profiles }, { data: details }, { data: invites }] = await Promise.all([
+    supabase.auth.getUser(),
     supabase.from('profiles').select('id, name, email, phone, role, status').order('name'),
     supabase.from('agent_details').select('profile_id, ren_number'),
     supabase.from('invites').select('id, email, role, status, token, created_at').order('created_at', { ascending: false }).limit(20),
@@ -27,6 +28,7 @@ export default async function AdminAgentsPage() {
 
   return (
     <AgentsConsole
+      currentUserId={authData.user?.id ?? ''}
       agents={agents}
       invites={(invites ?? []).map((i) => ({
         id: i.id as string,

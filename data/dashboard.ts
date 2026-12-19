@@ -126,6 +126,12 @@ export type AgentProfileSummary = {
   email: string;
   phone: string;
   focusAreas: string[];
+  renNumber: string | null;
+  photoUrl: string | null;
+  specialties: string[];
+  blurb: string | null;
+  quote: string | null;
+  needsOnboarding: boolean;
 };
 
 export type EnclaveActivityRow = {

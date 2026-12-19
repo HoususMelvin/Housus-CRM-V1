@@ -83,7 +83,7 @@ export async function loadDashboardData(): Promise<DashboardInitialData> {
   ] = await Promise.all([
     supabase
       .from('agent_details')
-      .select('coverage_areas, specialties, ren_number')
+      .select('coverage_areas, specialties, ren_number, photo_url, blurb, quote')
       .eq('profile_id', profile.id)
       .maybeSingle(),
     supabase
@@ -119,7 +119,16 @@ export async function loadDashboardData(): Promise<DashboardInitialData> {
   ]);
 
   const focusAreas = (agentDetails?.coverage_areas as string[] | null) ?? [];
+  const specialties = (agentDetails?.specialties as string[] | null) ?? [];
   const renNumber = (agentDetails?.ren_number as string | null) ?? null;
+  const photoUrl = (agentDetails?.photo_url as string | null) ?? null;
+  const blurb = (agentDetails?.blurb as string | null) ?? null;
+  const quote = (agentDetails?.quote as string | null) ?? null;
+  const needsOnboarding =
+    profile.role !== 'admin' &&
+    (!profile.name.trim() ||
+      profile.name.trim().toLowerCase() === profile.email.trim().toLowerCase() ||
+      !profile.phone?.trim());
   const licenseParts = [
     renNumber || 'Pending REN',
     focusAreas.length > 0 ? focusAreas.slice(0, 2).join(' & ') : 'Kuala Lumpur',
@@ -135,6 +144,12 @@ export async function loadDashboardData(): Promise<DashboardInitialData> {
     email: profile.email,
     phone: profile.phone ?? '—',
     focusAreas,
+    renNumber,
+    photoUrl,
+    specialties,
+    blurb,
+    quote,
+    needsOnboarding,
   };
 
   type TxJoinRequest = {

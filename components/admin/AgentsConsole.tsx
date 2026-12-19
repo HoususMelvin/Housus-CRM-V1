@@ -25,7 +25,15 @@ type InviteRow = {
   created_at: string;
 };
 
-export function AgentsConsole({ agents, invites }: { agents: AgentRow[]; invites: InviteRow[] }) {
+export function AgentsConsole({
+  currentUserId,
+  agents,
+  invites,
+}: {
+  currentUserId: string;
+  agents: AgentRow[];
+  invites: InviteRow[];
+}) {
   const router = useRouter();
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<Role>('agent');
@@ -135,15 +143,18 @@ export function AgentsConsole({ agents, invites }: { agents: AgentRow[]; invites
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {agents.map((a) => (
+              {agents.map((a) => {
+                const isOtherAdmin = a.role === 'admin' && a.id !== currentUserId;
+                const lockedTitle = isOtherAdmin ? 'Admins cannot change another admin’s role or status' : undefined;
+                return (
                 <tr key={a.id} className="hover:bg-bone/45">
                   <td className="px-5 py-3.5 font-medium text-onyx">{a.name}</td>
                   <td className="px-5 py-3.5 text-onyx/75">{a.email}</td>
                   <td className="px-5 py-3.5 text-onyx/75">{a.phone ?? '—'}</td>
                   <td className="px-5 py-3.5 text-onyx/75">{a.ren_number ?? '—'}</td>
-                  <td className="px-5 py-3.5">
+                  <td className="px-5 py-3.5" title={lockedTitle}>
                     <StyledSelect
-                      disabled={busyId === a.id}
+                      disabled={busyId === a.id || isOtherAdmin}
                       value={a.role}
                       onChange={(e) => handleRoleStatusChange(a.id, e.target.value as Role, a.status)}
                     >
@@ -152,9 +163,9 @@ export function AgentsConsole({ agents, invites }: { agents: AgentRow[]; invites
                       <option value="admin">Admin</option>
                     </StyledSelect>
                   </td>
-                  <td className="px-5 py-3.5">
+                  <td className="px-5 py-3.5" title={lockedTitle}>
                     <StyledSelect
-                      disabled={busyId === a.id}
+                      disabled={busyId === a.id || isOtherAdmin}
                       value={a.status}
                       onChange={(e) =>
                         handleRoleStatusChange(a.id, a.role, e.target.value as 'active' | 'unassigned' | 'inactive')
@@ -166,7 +177,8 @@ export function AgentsConsole({ agents, invites }: { agents: AgentRow[]; invites
                     </StyledSelect>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

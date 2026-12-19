@@ -41,3 +41,106 @@ export async function updateProfileDetails(name: string, phone: string, renNumbe
   revalidatePath('/agents');
   return { ok: true };
 }
+
+const ALLOWED_PHOTO_TYPES: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+export async function uploadAgentPhoto(
+  formData: FormData,
+): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  const file = formData.get('file');
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: 'Please select an image file.' };
+  }
+  const ext = ALLOWED_PHOTO_TYPES[file.type];
+  if (!ext) {
+    return { ok: false, error: 'Only JPG, PNG, or WebP images are supported.' };
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    return { ok: false, error: 'Photo must be 5 MB or smaller.' };
+  }
+
+  const supabase = await createServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: 'Not signed in.' };
+
+  const path = `${user.id}/avatar-${Date.now()}.${ext}`;
+  const { error: uploadErr } = await supabase.storage
+    .from('agent-photos')
+    .upload(path, file, { contentType: file.type, upsert: true });
+
+  if (uploadErr) return { ok: false, error: uploadErr.message };
+
+  const { data: pub } = supabase.storage.from('agent-photos').getPublicUrl(path);
+  return { ok: true, url: pub.publicUrl };
+}
+
+export type AdvisorOnboardingInput = {
+  name: string;
+  phone: string;
+  renNumber: string;
+  photoUrl: string | null;
+  coverageAreas: string[];
+  specialties: string[];
+  blurb: string;
+  quote: string;
+};
+
+export async function completeAdvisorOnboarding(input: AdvisorOnboardingInput): Promise<ActionResult> {
+  const name = input.name.trim();
+  const phone = input.phone.trim();
+  if (!name) return { ok: false, error: 'Full name is required.' };
+  if (!phone) return { ok: false, error: 'Phone / WhatsApp number is required.' };
+
+  const supabase = await createServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: 'Not signed in.' };
+
+  const { error: profErr } = await supabase
+    .from('profiles')
+    .update({ name, phone })
+    .eq('id', user.id);
+  if (profErr) return { ok: false, error: profErr.message };
+
+  const cleanList = (items: string[]) =>
+    Array.from(new Set(items.map((item) => item.trim()).filter(Boolean)));
+
+  const detailsPayload: {
+    profile_id: string;
+    ren_number: string | null;
+    coverage_areas: string[];
+    specialties: string[];
+    blurb: string | null;
+    quote: string | null;
+    photo_url?: string | null;
+  } = {
+    profile_id: user.id,
+    ren_number: input.renNumber.trim() || null,
+    coverage_areas: cleanList(input.coverageAreas),
+    specialties: cleanList(input.specialties),
+    blurb: input.blurb.trim() || null,
+    quote: input.quote.trim() || null,
+  };
+
+  if (input.photoUrl !== null) {
+    detailsPayload.photo_url = input.photoUrl.trim() || null;
+  }
+
+  const { error: detErr } = await supabase
+    .from('agent_details')
+    .upsert(detailsPayload, { onConflict: 'profile_id' });
+  if (detErr) return { ok: false, error: detErr.message };
+
+  revalidatePath('/dashboard');
+  revalidatePath('/dashboard/profile');
+  revalidatePath('/dashboard/onboarding');
+  revalidatePath('/agents');
+  return { ok: true };
+}

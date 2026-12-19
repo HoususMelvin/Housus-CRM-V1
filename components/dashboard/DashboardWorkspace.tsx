@@ -32,6 +32,7 @@ import {
 } from "@/data/dashboard";
 import { CalendarView } from "@/components/dashboard/RedesignedCalendarView";
 import { DossierDrawer } from "@/components/dashboard/DossierDrawer";
+import { AdvisorOnboardingForm } from "@/components/dashboard/AdvisorOnboardingForm";
 import { LoanCalculator } from "@/components/dashboard/LoanCalculator";
 import { NewLeadModal } from "@/components/dashboard/NewLeadModal";
 import { createClient } from "@/lib/supabase/client";
@@ -487,9 +488,17 @@ export function DashboardWorkspace({
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3.5">
               <div className="relative shrink-0">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full border border-taupe/40 bg-oxblood font-serif text-lg tracking-wider text-[#E8DED2]">
-                  {agentProfile.initials}
-                </div>
+                {agentProfile.photoUrl ? (
+                  <img
+                    src={agentProfile.photoUrl}
+                    alt={agentProfile.name}
+                    className="h-11 w-11 rounded-full border border-taupe/40 object-cover"
+                  />
+                ) : (
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-taupe/40 bg-oxblood font-serif text-lg tracking-wider text-[#E8DED2]">
+                    {agentProfile.initials}
+                  </div>
+                )}
                 <span
                   className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-mahogany"
                   title="Active on Agent Desk"
@@ -1392,9 +1401,17 @@ export function DashboardWorkspace({
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <div className="space-y-4 rounded-xl bg-alabaster/95 p-6 shadow-editorial hairline-border">
                   <div className="flex items-center gap-4">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-full border border-taupe/40 bg-mahogany font-serif text-xl text-[#E8DED2]">
-                      {agentProfile.initials}
-                    </div>
+                    {agentProfile.photoUrl ? (
+                      <img
+                        src={agentProfile.photoUrl}
+                        alt={agentProfile.name}
+                        className="h-14 w-14 rounded-full border border-taupe/40 object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-14 w-14 items-center justify-center rounded-full border border-taupe/40 bg-mahogany font-serif text-xl text-[#E8DED2]">
+                        {agentProfile.initials}
+                      </div>
+                    )}
                     <div>
                       <h3 className="font-serif text-2xl text-onyx">{agentProfile.name}</h3>
                       <p className="text-xs text-onyx/65">{agentProfile.license}</p>
@@ -1434,6 +1451,12 @@ export function DashboardWorkspace({
                   </div>
                 </div>
               </div>
+
+              <AdvisorOnboardingForm
+                profile={agentProfile}
+                mode="profile"
+                onSaved={() => showToast("Advisor profile updated.")}
+              />
             </section>
           )}
         </div>
