@@ -384,6 +384,13 @@ export async function getPublicProperties(): Promise<Property[]> {
       return agentPhone ? { ...prop, agentPhone } : prop;
     });
 
+    const dbSlugs = new Set(mapped.map((p) => p.slug));
+    for (const sp of staticProperties) {
+      if (!dbSlugs.has(sp.slug)) {
+        mapped.push(sp);
+      }
+    }
+
     mapped.sort((a, b) => {
       const ai = staticOrder.get(a.slug);
       const bi = staticOrder.get(b.slug);

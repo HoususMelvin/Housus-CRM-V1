@@ -54,6 +54,7 @@ module.exports = function propertyAssetsLoader() {
 
   const heroEntries = [];
   const facilityEntries = [];
+  const galleryEntries = [];
 
   if (fs.existsSync(assetsDir)) {
     const propertyDirs = [];
@@ -67,7 +68,9 @@ module.exports = function propertyAssetsLoader() {
       const fullPath = path.join(assetsDir, dirName);
       this.addContextDependency(fullPath);
       const hasHeroOrFacilities =
-        fs.existsSync(path.join(fullPath, "hero")) || fs.existsSync(path.join(fullPath, "facilities"));
+        fs.existsSync(path.join(fullPath, "hero")) ||
+        fs.existsSync(path.join(fullPath, "facilities")) ||
+        fs.existsSync(path.join(fullPath, "gallery"));
       if (hasHeroOrFacilities) {
         propertyDirs.push({ slug: dirName, relParts: [dirName], propDir: fullPath });
       } else {
@@ -79,7 +82,11 @@ module.exports = function propertyAssetsLoader() {
           .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
         for (const subName of subDirs) {
           const subPath = path.join(fullPath, subName);
-          if (fs.existsSync(path.join(subPath, "hero")) || fs.existsSync(path.join(subPath, "facilities"))) {
+          if (
+            fs.existsSync(path.join(subPath, "hero")) ||
+            fs.existsSync(path.join(subPath, "facilities")) ||
+            fs.existsSync(path.join(subPath, "gallery"))
+          ) {
             this.addContextDependency(subPath);
             propertyDirs.push({ slug: subName, relParts: [dirName, subName], propDir: subPath });
           }
@@ -124,6 +131,17 @@ module.exports = function propertyAssetsLoader() {
           facilityEntries.push(`  [${JSON.stringify(slug)}, [${items.join(", ")}]]`);
         }
       }
+
+      // 3. Gallery-only images: src/assets/.../<slug>/gallery/*
+      const galleryDir = path.join(propDir, "gallery");
+      if (fs.existsSync(galleryDir) && fs.statSync(galleryDir).isDirectory()) {
+        this.addContextDependency(galleryDir);
+        const galleryFiles = listImages(galleryDir).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        if (galleryFiles.length > 0) {
+          const vars = galleryFiles.map((file) => addImport([...relParts, "gallery", file]));
+          galleryEntries.push(`  [${JSON.stringify(slug)}, [${vars.join(", ")}]]`);
+        }
+      }
     }
   }
 
@@ -137,12 +155,20 @@ const facilitiesBySlug = new Map([
 ${facilityEntries.join(",\n")}
 ]);
 
+const galleryBySlug = new Map([
+${galleryEntries.join(",\n")}
+]);
+
 export function getHeroImages(slug) {
   return heroBySlug.get(slug) ?? [];
 }
 
 export function getFacilityImages(slug) {
   return facilitiesBySlug.get(slug) ?? [];
+}
+
+export function getGalleryImages(slug) {
+  return galleryBySlug.get(slug) ?? [];
 }
 
 export function heroImagesFor(slug, fallback = []) {
@@ -152,6 +178,11 @@ export function heroImagesFor(slug, fallback = []) {
 
 export function facilityImagesFor(slug, fallback = []) {
   const images = getFacilityImages(slug);
+  return images.length > 0 ? images : fallback;
+}
+
+export function galleryImagesFor(slug, fallback = []) {
+  const images = getGalleryImages(slug);
   return images.length > 0 ? images : fallback;
 }
 `;

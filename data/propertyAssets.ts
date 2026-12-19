@@ -27,3 +27,11 @@ export function facilityImagesFor(
 ): { name: string; image: PropertyImage }[] {
   return fallback;
 }
+
+export function getGalleryImages(_slug: string): StaticImageData[] {
+  return [];
+}
+
+export function galleryImagesFor(_slug: string, fallback: PropertyImage[] = []): PropertyImage[] {
+  return fallback;
+}

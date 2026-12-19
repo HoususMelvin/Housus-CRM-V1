@@ -89,8 +89,8 @@ export function PropertyGallery({ name, subtitle, images, moreImages = [], viewe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewer]);
 
-  // The boxes on the right show the next photos after the one on the big screen.
-  const boxCount = total > 1 ? Math.min(3, total - 1) : 0;
+  // The boxes on the right show the next photos after the one on the big screen (falling back to viewer-only gallery photos if there are fewer than 4 rotating photos).
+  const boxCount = viewerTotal > 1 ? Math.min(3, viewerTotal - 1) : 0;
   const boxes = Array.from({ length: boxCount }, (_, k) => k + 1);
   // Only the photo on screen, the one before it (still fading out) and the next one (preloading) are
   // mounted, so a page with 60 photos does not load all 60 at once.
@@ -99,27 +99,40 @@ export function PropertyGallery({ name, subtitle, images, moreImages = [], viewe
   const renderThumbBoxes = (mobile: boolean) =>
     boxes.map((k) => {
       const isLast = k === boxCount;
+      const fromHero = k < total;
+      const targetIndex = isLast ? slide : fromHero ? at(slide + k) : k;
       return (
         <button
           key={k}
-          onClick={() => openViewer(isLast ? slide : at(slide + k))}
-          aria-label={isLast ? "View all photos" : `Open photo ${at(slide + k) + 1}`}
+          onClick={() => openViewer(targetIndex)}
+          aria-label={isLast ? "View all photos" : `Open photo ${targetIndex + 1}`}
           className="group relative aspect-square w-full overflow-hidden rounded-lg border border-white/40 bg-ink/40"
         >
-          {near(slide + k).map((i) => (
+          {fromHero ? (
+            near(slide + k).map((i) => (
+              <Image
+                key={i}
+                src={all[i]}
+                alt=""
+                fill
+                quality={85}
+                sizes={mobile ? "33vw" : "640px"}
+                className={cn(
+                  "object-cover transition-all duration-1000 group-hover:scale-105",
+                  i === at(slide + k) ? "opacity-100" : "opacity-0",
+                )}
+              />
+            ))
+          ) : (
             <Image
-              key={i}
-              src={all[i]}
+              src={viewerImages[k]}
               alt=""
               fill
               quality={85}
               sizes={mobile ? "33vw" : "640px"}
-              className={cn(
-                "object-cover transition-all duration-1000 group-hover:scale-105",
-                i === at(slide + k) ? "opacity-100" : "opacity-0",
-              )}
+              className="object-cover transition-all duration-1000 group-hover:scale-105"
             />
-          ))}
+          )}
           {isLast && (
             <span className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-black/55 px-2 text-center text-xs font-medium transition-colors group-hover:bg-black/65 lg:gap-2 lg:text-sm">
               <Images className="h-4 w-4 lg:h-5 lg:w-5" />

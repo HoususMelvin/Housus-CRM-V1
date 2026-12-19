@@ -1,6 +1,6 @@
 import type { StaticImageData } from "next/image";
 import type { Property, PropertyImage } from "./properties";
-import { facilityImagesFor } from "./propertyAssets";
+import { facilityImagesFor, galleryImagesFor } from "./propertyAssets";
 import { agents, type Agent } from "./agents";
 
 import psqDropOff from "@/assets/pavilion-square-luxury-residences/hero/02-drop-off.jpg";
@@ -141,6 +141,8 @@ export type PropertyDetails = {
   developerProjects: { name: string; year: string }[];
   /** Extra photos that appear only in the "View all photos" viewer, after the facility photos */
   showUnitPhotos?: StaticImageData[];
+  /** Gallery-only photos loaded from assets/<slug>/gallery/* (shown in viewer, excluded from hero rotation) */
+  galleryImages?: PropertyImage[];
 };
 
 const agentProfile = (i: number) => ({
@@ -711,5 +713,6 @@ export function getPropertyDetails(p: Property, index: number): PropertyDetails 
   return {
     ...merged,
     facilities: facilityImagesFor(p.slug, merged.facilities),
+    galleryImages: galleryImagesFor(p.slug, merged.galleryImages),
   };
 }

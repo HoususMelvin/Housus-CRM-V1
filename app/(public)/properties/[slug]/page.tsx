@@ -184,7 +184,10 @@ export default async function PropertyPage({ params }: Props) {
         moreImages={d.facilities
           .filter((f) => !(p.slug === "imperial-residences" && f.name === "Drop off") && !isViewerOnlyFacility(f.name))
           .map((f) => f.image)}
-        viewerOnlyImages={d.facilities.filter((f) => isViewerOnlyFacility(f.name)).map((f) => f.image)}
+        viewerOnlyImages={[
+          ...d.facilities.filter((f) => isViewerOnlyFacility(f.name)).map((f) => f.image),
+          ...(d.galleryImages ?? []),
+        ]}
       />
 
       {/* Enquiry form starts beside Project details, so the photos above get the full width */}
