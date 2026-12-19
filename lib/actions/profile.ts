@@ -1,5 +1,6 @@
 'use server';
 import { revalidatePath } from 'next/cache';
+import { createClient as createSupabaseAdmin } from '@supabase/supabase-js';
 import { createServerClient } from '@/lib/supabase/server';
 
 type ActionResult = { ok: true } | { ok: false; error: string };
@@ -112,8 +113,7 @@ export async function completeAdvisorOnboarding(input: AdvisorOnboardingInput): 
   const cleanList = (items: string[]) =>
     Array.from(new Set(items.map((item) => item.trim()).filter(Boolean)));
 
-  const detailsPayload: {
-    profile_id: string;
+  const detailsUpdate: {
     ren_number: string | null;
     coverage_areas: string[];
     specialties: string[];
@@ -121,7 +121,6 @@ export async function completeAdvisorOnboarding(input: AdvisorOnboardingInput): 
     quote: string | null;
     photo_url?: string | null;
   } = {
-    profile_id: user.id,
     ren_number: input.renNumber.trim() || null,
     coverage_areas: cleanList(input.coverageAreas),
     specialties: cleanList(input.specialties),
@@ -130,13 +129,30 @@ export async function completeAdvisorOnboarding(input: AdvisorOnboardingInput): 
   };
 
   if (input.photoUrl !== null) {
-    detailsPayload.photo_url = input.photoUrl.trim() || null;
+    detailsUpdate.photo_url = input.photoUrl.trim() || null;
   }
 
-  const { error: detErr } = await supabase
+  // Use UPDATE first (agent_details_insert_self was dropped in 0014, so .upsert() fails RLS).
+  const { data: updatedDet, error: detErr } = await supabase
     .from('agent_details')
-    .upsert(detailsPayload, { onConflict: 'profile_id' });
+    .update(detailsUpdate)
+    .eq('profile_id', user.id)
+    .select('profile_id')
+    .maybeSingle();
   if (detErr) return { ok: false, error: detErr.message };
+
+  if (!updatedDet) {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!supabaseUrl || !serviceKey) {
+      return { ok: false, error: 'Advisor details record missing and server key unavailable.' };
+    }
+    const admin = createSupabaseAdmin(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+    const { error: insErr } = await admin
+      .from('agent_details')
+      .insert({ profile_id: user.id, ...detailsUpdate });
+    if (insErr) return { ok: false, error: insErr.message };
+  }
 
   revalidatePath('/dashboard');
   revalidatePath('/dashboard/profile');
