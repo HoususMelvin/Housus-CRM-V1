@@ -45,6 +45,17 @@ import rsFpM1 from "@/assets/damansara-height/royal-suites/floor-plans/type-m1.w
 import rsFpM2 from "@/assets/damansara-height/royal-suites/floor-plans/type-m2.webp";
 import rsFpDk1 from "@/assets/damansara-height/royal-suites/floor-plans/type-dk1.webp";
 import rsFpDk2 from "@/assets/damansara-height/royal-suites/floor-plans/type-dk2.webp";
+import bevFpA from "@/assets/beverly-residence/floor-plans/type-a.webp";
+import bevFpA1 from "@/assets/beverly-residence/floor-plans/type-a1.webp";
+import bevFpB from "@/assets/beverly-residence/floor-plans/type-b.webp";
+import bevFpB1 from "@/assets/beverly-residence/floor-plans/type-b1.webp";
+import bevFpC from "@/assets/beverly-residence/floor-plans/type-c.webp";
+import bevFpC1 from "@/assets/beverly-residence/floor-plans/type-c1.webp";
+import bevFpC2 from "@/assets/beverly-residence/floor-plans/type-c2.webp";
+import bevFpC3 from "@/assets/beverly-residence/floor-plans/type-c3.webp";
+import bevFpD from "@/assets/beverly-residence/floor-plans/type-d.webp";
+import bevFpD1 from "@/assets/beverly-residence/floor-plans/type-d1.webp";
+import bevFpE from "@/assets/beverly-residence/floor-plans/type-e.webp";
 import psqFpA from "@/assets/pavilion-square-luxury-residences/floor-plans/type-a.webp";
 import psqFpB1 from "@/assets/pavilion-square-luxury-residences/floor-plans/type-b1.webp";
 import psqFpB2 from "@/assets/pavilion-square-luxury-residences/floor-plans/type-b2.webp";
@@ -553,6 +564,144 @@ overrides["royal-suites"] = () => ({
   developerAbout:
     "Pavilion Group is the developer behind Pavilion Kuala Lumpur, which holds 64 local and international awards. Pavilion Damansara Heights is a joint venture between Pavilion Group and CPP Investments, which manages the Canada Pension Plan fund for 20 million Canadians. The development's Phase 1 corporate towers are completed and handed over, and its Phase 1 mall opened in October 2023.",
   developerProjects: [{ name: "Pavilion Damansara Heights Corporate Towers 1–9", year: "Completed" }],
+});
+
+// REAL DATA from Beverly Residence Sales Kit_v9 (261117). Individual unit-type prices are not in Sales Kit v9 (priceFrom/priceTo = 0).
+overrides["beverly-residence"] = () => ({
+  agent: agentProfile(agents.findIndex((a) => a.name === "Melvin Teh")),
+  status: "Pre-Launch",
+  propertyType: "Serviced residence",
+  subtitleArea: "Tun Razak Exchange (TRX)",
+  developer: "Beverly Group",
+  totalUnits: 315, // KIT p24, p53
+  storeys: 53, // KIT p24
+  priceListDate: "17/11/2026", // Sales Kit v9 date 261117
+  overview: [
+    "Beverly Residence TRX is a 53-storey freehold residential tower on 1.08 acres at the southern edge of Tun Razak Exchange (TRX), comprising 315 residences with only 6 to 10 units per floor. Developed by Beverly Group (Beverly 37 Sdn Bhd) in partnership with MYM Land Sdn. Bhd. and Admantime Capital, the LEED-certified tower sits steps from The Exchange TRX mall and the TRX MRT interchange.",
+    "Residences span 700 sq ft 1-bedroom layouts to 3,649 sq ft 4-bedroom suites with private lift lobbies, 3.5 m floor-to-floor ceiling heights, column-free living spaces, and private balconies up to 1.8 m deep. Four curated facility levels — The Arrival on the Ground Floor, The Retreat on Level 8, The Sky Lounge on Level 51, and The Horizon on Level 52 — pair a reservable Private Wellness Atelier with sky dining and a rooftop pool.",
+  ],
+  highlights: [
+    { title: "Steps from TRX MRT", body: "800 m to TRX interchange (Putrajaya & Kajang lines) and 150 m to The Exchange TRX", icon: "train" },
+    { title: "Four facility levels", body: "Level 8 Retreat, Private Wellness Atelier, Level 51 Sky Lounge & Level 52 Sky Pool", icon: "pool" },
+    { title: "3.5 m ceiling heights", body: "Column-free layouts, balconies up to 1.8 m deep & private lift lobbies on larger types", icon: "building" },
+    { title: "Freehold in TRX", body: "Low-density 315 units on 1.08 acres with 6–10 units per floor & LEED certification", icon: "shield" },
+  ],
+  floorPlans: [
+    { type: "Type A", image: bevFpA, bedrooms: 1, bathrooms: 2, builtUp: 700, priceFrom: 0, priceTo: 0, layoutLabel: "1 bed · 1 bath + powder room" },
+    { type: "Type A1", image: bevFpA1, bedrooms: 1, bathrooms: 2, builtUp: 883, priceFrom: 0, priceTo: 0, layoutLabel: "1 bed (Duplex) · 2 bath" },
+    { type: "Type B", image: bevFpB, bedrooms: 2, bathrooms: 2, builtUp: 893, priceFrom: 0, priceTo: 0 },
+    { type: "Type B1", image: bevFpB1, bedrooms: 2, bathrooms: 2, builtUp: 1119, priceFrom: 0, priceTo: 0, layoutLabel: "2 bed · 2 bath + powder room" },
+    { type: "Type C", image: bevFpC, bedrooms: 3, bathrooms: 3, builtUp: 1496, priceFrom: 0, priceTo: 0 },
+    { type: "Type C1", image: bevFpC1, bedrooms: 3, bathrooms: 3, builtUp: 1658, priceFrom: 0, priceTo: 0, layoutLabel: "3 bed · 3 bath + powder room" },
+    { type: "Type C2", image: bevFpC2, bedrooms: 3, bathrooms: 3, plusOne: true, builtUp: 1916, priceFrom: 0, priceTo: 0, layoutLabel: "3+1 bed · 3 bath + powder room" },
+    { type: "Type C3", image: bevFpC3, bedrooms: 3, bathrooms: 3, plusOne: true, builtUp: 1981, priceFrom: 0, priceTo: 0, layoutLabel: "3+1 bed + family room · 3 bath + powder room" },
+    { type: "Type E", image: bevFpE, bedrooms: 4, bathrooms: 4, plusOne: true, study: true, builtUp: 2293, priceFrom: 0, priceTo: 0, layoutLabel: "4+1 bed + study · 4 bath + powder room" },
+    { type: "Type D", image: bevFpD, bedrooms: 4, bathrooms: 4, plusOne: true, builtUp: 3358, priceFrom: 0, priceTo: 0, layoutLabel: "4+1 bed + family room · 4 bath + powder room" },
+    { type: "Type D1", image: bevFpD1, bedrooms: 4, bathrooms: 4, plusOne: true, builtUp: 3649, priceFrom: 0, priceTo: 0, layoutLabel: "4+1 bed + family room · 4 bath + powder room" },
+  ],
+  facilityDecks: [
+    {
+      level: "Ground Floor",
+      name: "The Arrival",
+      items: ["The Arrival", "Lobby", "Parcel Room", "Management Office", "Mail Room", "Resident's Club", "Play Atelier", "The Verdant Screen", "Perimeter Tree Planting"],
+    },
+    {
+      level: "Level 8",
+      name: "The Retreat",
+      items: [
+        "The Retreat (Private Wellness Atelier)",
+        "The Pilates",
+        "The Training Lab",
+        "The Kinetic Grove",
+        "The Timber Tiles Plinth",
+        "The Shallow Threshold",
+        "The Kid Oasis",
+        "The Banded Veranda",
+        "The Obsidian Pool",
+        "Surau",
+      ],
+    },
+    {
+      level: "Level 51",
+      name: "The Sky Lounge",
+      items: ["Culinary Studio", "Social Room", "Cloud Deck", "Melody Lounge", "Cloud Terrace", "Outdoor BBQ Terrace"],
+    },
+    {
+      level: "Level 52",
+      name: "The Horizon",
+      items: ["Sunset Pavilion", "Sky Pool", "Pool Terrace", "Cloud Terrace", "Sunlit Pavilion", "The Dink and Social"],
+    },
+  ],
+  facilityCount: 31, // KIT p26, p29, p33, p36 (excluding guard house, lift lobby, toilets & changing rooms)
+  address: "Tun Razak Exchange (TRX), 55188 Kuala Lumpur", // KIT p8–10
+  mapLngLat: [101.7182, 3.1398],
+  nearby: [
+    {
+      category: "Public transport",
+      places: [{ name: "Tun Razak Exchange MRT (KG20 / PY23)", km: 0.8, lngLat: [101.7195, 3.1425] }],
+    },
+    {
+      category: "Shopping",
+      places: [
+        { name: "The Exchange TRX", km: 0.15, lngLat: [101.719, 3.142] },
+        { name: "TREC KL", km: 0.7 },
+        { name: "Berjaya Times Square", km: 1.6 },
+        { name: "IKEA Cheras", km: 1.9 },
+        { name: "LaLaport Bukit Bintang City Centre", km: 1.9 },
+        { name: "Pavilion Kuala Lumpur", km: 2.4, lngLat: [101.7133, 3.1489] },
+        { name: "Suria KLCC", km: 3.5, lngLat: [101.7119, 3.1578] },
+      ],
+    },
+    {
+      category: "Schools",
+      places: [
+        { name: "Monash University Malaysia (Upcoming)", km: 0.65, lngLat: [101.7165, 3.1392] },
+        { name: "Taylor's International School Kuala Lumpur", km: 2.4 },
+        { name: "The International School of Kuala Lumpur (ISKL)", km: 4.1, lngLat: [101.7376, 3.1583] },
+        { name: "Alice Smith School", km: 5.1 },
+      ],
+    },
+    {
+      category: "Hospitals",
+      places: [
+        { name: "Prince Court Medical Centre", km: 2.2, lngLat: [101.7219, 3.1494] },
+        { name: "Sunway Medical Centre Velocity", km: 2.8, lngLat: [101.7235, 3.1282] },
+        { name: "National Heart Institute (IJN)", km: 4.8 },
+        { name: "Gleneagles Hospital Kuala Lumpur", km: 4.9 },
+      ],
+    },
+    {
+      category: "Parks & clubs",
+      places: [
+        { name: "The Royal Selangor Golf Club", km: 1.9, lngLat: [101.7259, 3.1453] },
+        { name: "KLCC Park", km: 2.9 },
+        { name: "Kuala Lumpur Forest Eco Park", km: 3.4 },
+        { name: "Royal Selangor Polo Club", km: 4.0 },
+      ],
+    },
+    {
+      category: "Embassies",
+      places: [
+        { name: "Indonesian Embassy", km: 1.3 },
+        { name: "Embassy of Japan", km: 2.1 },
+        { name: "High Commission of Singapore", km: 2.3 },
+        { name: "British High Commission", km: 3.1 },
+        { name: "Embassy of the United States", km: 3.7 },
+      ],
+    },
+  ],
+  developerAbout:
+    "Established in 1980, Beverly Group has built a track record across residential, hospitality, mixed-use, and golf and country club developments in Singapore, China, Brunei, and Malaysia — including its flagship Marc Residence at KLCC. Recognised by the StarProperty Awards, BCA Green Building Index, and Malaysia's Top 100 Property Developer Brands, Beverly Group develops Beverly Residence TRX through Beverly 37 Sdn Bhd alongside MYM Land Sdn. Bhd. and Admantime Capital.",
+  developerProjects: [
+    { name: "Marc Residence (KLCC)", year: "Completed" },
+    { name: "28 Blvd", year: "Completed" },
+    { name: "Equine", year: "Completed" },
+    { name: "One Equine", year: "Completed" },
+    { name: "Lexa / Fera", year: "Completed" },
+    { name: "Henna", year: "Completed" },
+    { name: "Altris", year: "Completed" },
+    { name: "Milla", year: "Completed" },
+  ],
 });
 
 export function getPropertyDetails(p: Property, index: number): PropertyDetails {

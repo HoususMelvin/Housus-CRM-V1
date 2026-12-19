@@ -139,6 +139,25 @@ export const properties: Property[] = [
     mapPosition: { x: 35, y: 42 },
     lngLat: [101.66324671, 3.14634522],
   },
+  {
+    // REAL DATA from Beverly Residence Sales Kit_v9 (261117): p15 (price/psf), p24 (fact sheet), p53 (unit mix).
+    // Completion date is not stated in Sales Kit v9 ("TBC"). Hero/facility photos pending separate upload.
+    slug: "beverly-residence",
+    name: "Beverly Residence",
+    area: "TRX",
+    type: "new-launch",
+    priceFrom: 1_800_000,
+    priceTo: 9_400_000,
+    sizeFrom: 700,
+    sizeTo: 3649,
+    bedrooms: [1, 2, 3, 4],
+    tenure: "Freehold",
+    completion: "TBC",
+    usp: "Freehold 53-storey sanctuary in TRX with 3.5 m ceilings, private wellness atelier and sky pool",
+    images: heroImagesFor("beverly-residence"),
+    mapPosition: { x: 64, y: 48 },
+    lngLat: [101.7182, 3.1398], // South edge of TRX masterplan (next to CORE Residence), KIT p8–10
+  },
 ];
 
 export const LISTING_TYPE_LABEL: Record<ListingType, string> = {
