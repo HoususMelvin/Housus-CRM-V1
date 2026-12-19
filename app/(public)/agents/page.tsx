@@ -36,7 +36,7 @@ export default async function AgentsPage() {
     getPublicProperties(),
   ]);
   const founders = agents.slice(0, 3);
-  const advisors = agents.slice(3);
+  const advisors = [...agents.slice(3)].sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <>

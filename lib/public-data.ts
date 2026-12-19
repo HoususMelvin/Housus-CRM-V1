@@ -118,7 +118,7 @@ function mapRowsToPublicAgents(rows: AgentRow[]): PublicAgent[] {
 }
 
 export async function getPublicAgents(): Promise<PublicAgent[]> {
-  if (!hasPublicSupabaseEnv()) return staticAgents;
+  if (!hasPublicSupabaseEnv()) return sortPublicAgents(staticAgents);
 
   try {
     const supabase = createPublicClient();
@@ -156,7 +156,7 @@ export async function getPublicAgents(): Promise<PublicAgent[]> {
       .eq('status', 'active');
 
     if (error || !data || data.length === 0) {
-      return staticAgents;
+      return sortPublicAgents(staticAgents);
     }
 
     type FallbackRow = {
@@ -178,9 +178,9 @@ export async function getPublicAgents(): Promise<PublicAgent[]> {
     }));
 
     const agents = mapRowsToPublicAgents(rows);
-    return agents.length > 0 ? agents : staticAgents;
+    return agents.length > 0 ? agents : sortPublicAgents(staticAgents);
   } catch {
-    return staticAgents;
+    return sortPublicAgents(staticAgents);
   }
 }
 

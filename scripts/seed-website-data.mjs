@@ -371,7 +371,7 @@ const AGENT_PHOTOS = [
   { name: "Jonathan Cheng", file: "Placeholder-assets/jonathan-cheng.jpg" },
   { name: "Daphne Poh Cing-Vern", file: "Placeholder-assets/agents/daphne.jpg" },
   { name: "Daryl Toh Chen Chien", file: "Placeholder-assets/agents/daryl-toh.webp" },
-  { name: "Ee Vonne Lim", file: "Placeholder-assets/agents/ee-vonne-lim.webp" },
+  { name: "Ee Vonne Lim", file: "Placeholder-assets/agents/ee-vonne-lim.jpg" },
   { name: "Kathleen Choong", file: "Placeholder-assets/agents/kathleen-choong.webp" },
   { name: "Lee Gy Zhe (Isaac)", file: "Placeholder-assets/agents/isaac-lee.jpg" },
   { name: "Rachael Koh", file: "Placeholder-assets/agents/rachael-koh.jpg" },
