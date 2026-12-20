@@ -174,8 +174,11 @@ export async function loadDashboardData(): Promise<DashboardInitialData> {
     const prop = req?.properties ?? null;
     const stage = normalizeStage(t.current_stage as string);
     const dealValue = Number(t.deal_value ?? prop?.price ?? 0);
-    const commRate = Number(t.commission_rate ?? 0.02);
-    const fee = dealValue > 0 ? Math.round(dealValue * (commRate > 1 ? commRate / 100 : commRate)) : 0;
+    // commission_rate is stored in percentage points (e.g. 2 = 2%, 1 = 1%, 0.5 = 0.5%).
+    const commRatePct = t.commission_rate != null ? Number(t.commission_rate) : 2;
+    const fee = dealValue > 0 && Number.isFinite(commRatePct) && commRatePct >= 0
+      ? Math.round(dealValue * (commRatePct / 100))
+      : 0;
 
     const specsParts = [
       prop?.size ? `${Number(prop.size).toLocaleString('en-MY')} sq.ft` : null,

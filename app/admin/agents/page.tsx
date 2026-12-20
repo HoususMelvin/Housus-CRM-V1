@@ -1,6 +1,6 @@
 import { createServerClient } from '@/lib/supabase/server';
 import { AgentsConsole } from '@/components/admin/AgentsConsole';
-import type { Role } from '@/lib/types';
+import type { ProfileStatus, Role } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +22,7 @@ export default async function AdminAgentsPage() {
     email: p.email as string,
     phone: (p.phone as string | null) ?? null,
     role: p.role as Role,
-    status: p.status as 'active' | 'unassigned' | 'inactive',
+    status: p.status as ProfileStatus,
     ren_number: renByProfile.get(p.id as string) ?? null,
   }));
 

@@ -605,10 +605,7 @@ export function DashboardWorkspace({
                         </span>
                         <button
                           type="button"
-                          onClick={() => {
-                            setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
-                            showToast("All notifications marked as read.");
-                          }}
+                          onClick={handleMarkAllRead}
                           className="cursor-pointer micro-label text-[8px] text-onyx/65 hover:text-oxblood hover:underline"
                         >
                           Mark all read

@@ -41,7 +41,7 @@ export async function createInvite(email: string, role: Role): Promise<ActionRes
 export async function updateAgentRoleOrStatus(
   profileId: string,
   role: Role,
-  status: 'active' | 'unassigned' | 'inactive',
+  status: 'active' | 'unassigned' | 'suspended' | 'inactive',
 ): Promise<ActionResult> {
   const { supabase, user, error } = await requireAdmin();
   if (!supabase || !user) return { ok: false, error: error ?? 'Unauthorized.' };
@@ -59,9 +59,11 @@ export async function updateAgentRoleOrStatus(
     return { ok: false, error: 'Admins cannot change another admin’s role or status.' };
   }
 
+  const dbStatus = status === 'inactive' ? 'suspended' : status;
+
   const { data: updated, error: updErr } = await supabase
     .from('profiles')
-    .update({ role, status })
+    .update({ role, status: dbStatus })
     .eq('id', profileId)
     .select('id')
     .maybeSingle();
@@ -79,15 +81,28 @@ export async function assignPendingRequest(requestId: string, agentId: string): 
   const { supabase, error } = await requireAdmin();
   if (!supabase) return { ok: false, error: error ?? 'Unauthorized.' };
 
+  const { data: agent, error: agentErr } = await supabase
+    .from('profiles')
+    .select('id, status')
+    .eq('id', agentId)
+    .maybeSingle();
+  if (agentErr) return { ok: false, error: agentErr.message };
+  if (!agent || agent.status !== 'active') {
+    return { ok: false, error: 'Selected advisor must be active.' };
+  }
+
   const { data: setting } = await supabase.from('settings').select('value').eq('key', 'sla_hours').maybeSingle();
   const slaHours = Number(setting?.value ?? 2);
   const deadline = new Date(Date.now() + (Number.isFinite(slaHours) ? slaHours : 2) * 3600_000).toISOString();
 
-  const { error: updErr } = await supabase
+  const { data: updated, error: updErr } = await supabase
     .from('requests')
     .update({ assigned_agent_id: agentId, status: 'assigned', sla_deadline: deadline })
-    .eq('id', requestId);
+    .eq('id', requestId)
+    .select('id')
+    .maybeSingle();
   if (updErr) return { ok: false, error: updErr.message };
+  if (!updated) return { ok: false, error: 'Request not found.' };
 
   revalidatePath('/admin/leads');
   return { ok: true };
@@ -100,11 +115,14 @@ export async function updateCareerApplicationStatus(
   const { supabase, error } = await requireAdmin();
   if (!supabase) return { ok: false, error: error ?? 'Unauthorized.' };
 
-  const { error: updErr } = await supabase
+  const { data: updated, error: updErr } = await supabase
     .from('career_applications')
     .update({ status })
-    .eq('id', applicationId);
+    .eq('id', applicationId)
+    .select('id')
+    .maybeSingle();
   if (updErr) return { ok: false, error: updErr.message };
+  if (!updated) return { ok: false, error: 'Career application not found.' };
 
   revalidatePath('/admin/leads');
   return { ok: true };
@@ -122,7 +140,7 @@ export async function updatePropertyAdmin(
   const { supabase, error } = await requireAdmin();
   if (!supabase) return { ok: false, error: error ?? 'Unauthorized.' };
 
-  const { error: updErr } = await supabase
+  const { data: updated, error: updErr } = await supabase
     .from('properties')
     .update({
       verification_status: input.verification_status,
@@ -130,13 +148,23 @@ export async function updatePropertyAdmin(
       is_exclusive: input.is_exclusive,
       exclusive_agent_id: input.is_exclusive ? input.exclusive_agent_id : null,
     })
-    .eq('id', propertyId);
+    .eq('id', propertyId)
+    .select('id')
+    .maybeSingle();
   if (updErr) return { ok: false, error: updErr.message };
+  if (!updated) return { ok: false, error: 'Property not found.' };
 
   revalidatePath('/admin/listings');
   revalidatePath('/properties');
   return { ok: true };
 }
+
+const NUMERIC_SETTING_RULES: Record<string, { min: number; max?: number; integer?: boolean; label: string }> = {
+  sla_hours: { min: 0.1, max: 168, label: 'SLA hours must be a positive number (0.1–168).' },
+  rating_blend_pct: { min: 0, max: 1, label: 'Rating weight blend must be between 0 and 1.' },
+  new_agent_grace_count: { min: 0, max: 1000, integer: true, label: 'New advisor grace count must be a non-negative integer.' },
+  agent_commission_split_pct: { min: 0, max: 1, label: 'Agent commission split must be between 0 and 1.' },
+};
 
 export async function updateSetting(key: string, value: string): Promise<ActionResult> {
   const trimmed = value.trim();
@@ -145,7 +173,21 @@ export async function updateSetting(key: string, value: string): Promise<ActionR
   if (!supabase) return { ok: false, error: error ?? 'Unauthorized.' };
 
   let parsed: unknown = trimmed;
-  if (!Number.isNaN(Number(trimmed))) parsed = Number(trimmed);
+  const numericRule = NUMERIC_SETTING_RULES[key];
+  if (numericRule) {
+    const num = Number(trimmed);
+    if (
+      !Number.isFinite(num) ||
+      num < numericRule.min ||
+      (numericRule.max !== undefined && num > numericRule.max) ||
+      (numericRule.integer && !Number.isInteger(num))
+    ) {
+      return { ok: false, error: numericRule.label };
+    }
+    parsed = num;
+  } else if (!Number.isNaN(Number(trimmed))) {
+    parsed = Number(trimmed);
+  }
 
   const { error: updErr } = await supabase
     .from('settings')

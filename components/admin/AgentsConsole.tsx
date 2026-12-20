@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { StyledSelect } from '@/components/ui/StyledSelect';
 import { createInvite, updateAgentRoleOrStatus } from '@/lib/actions/admin';
-import type { Role } from '@/lib/types';
+import type { ProfileStatus, Role } from '@/lib/types';
 
 type AgentRow = {
   id: string;
@@ -12,7 +12,7 @@ type AgentRow = {
   email: string;
   phone: string | null;
   role: Role;
-  status: 'active' | 'unassigned' | 'inactive';
+  status: ProfileStatus;
   ren_number: string | null;
 };
 
@@ -57,7 +57,7 @@ export function AgentsConsole({
     router.refresh();
   }
 
-  async function handleRoleStatusChange(id: string, role: Role, status: 'active' | 'unassigned' | 'inactive') {
+  async function handleRoleStatusChange(id: string, role: Role, status: ProfileStatus) {
     setBusyId(id);
     setFeedback(null);
     const res = await updateAgentRoleOrStatus(id, role, status);
@@ -168,12 +168,12 @@ export function AgentsConsole({
                       disabled={busyId === a.id || isOtherAdmin}
                       value={a.status}
                       onChange={(e) =>
-                        handleRoleStatusChange(a.id, a.role, e.target.value as 'active' | 'unassigned' | 'inactive')
+                        handleRoleStatusChange(a.id, a.role, e.target.value as ProfileStatus)
                       }
                     >
                       <option value="active">Active (Receives Leads)</option>
                       <option value="unassigned">Unassigned (On Site Only)</option>
-                      <option value="inactive">Inactive</option>
+                      <option value="suspended">Inactive</option>
                     </StyledSelect>
                   </td>
                 </tr>

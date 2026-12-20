@@ -79,7 +79,7 @@ export async function acceptInviteAccount(token: string, password: string): Prom
     return { ok: false, error: profErr.message };
   }
 
-  if (role === 'agent') {
+  if (role === 'agent' || role === 'team_lead') {
     await admin.from('agent_details').upsert(
       {
         profile_id: userId,

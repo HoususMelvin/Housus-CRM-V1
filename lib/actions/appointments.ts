@@ -31,12 +31,15 @@ export async function updateAppointment(id: string, title: string, type: string,
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: 'Not signed in.' };
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from('appointments')
     .update({ title: title.trim(), type, scheduled_at: scheduledAt })
     .eq('id', id)
-    .eq('agent_id', user.id);
+    .eq('agent_id', user.id)
+    .select('id')
+    .maybeSingle();
   if (error) return { ok: false, error: error.message };
+  if (!updated) return { ok: false, error: 'Appointment not found.' };
 
   revalidatePath('/dashboard/calendar');
   revalidatePath('/dashboard');

@@ -5,13 +5,39 @@ import { createServerClient } from '@/lib/supabase/server';
 
 type ActionResult = { ok: true } | { ok: false; error: string };
 
+async function upsertOwnAgentDetailsFallback(
+  supabase: Awaited<ReturnType<typeof createServerClient>>,
+  userId: string,
+  patch: Record<string, unknown>,
+): Promise<string | null> {
+  const { data: updated, error: updErr } = await supabase
+    .from('agent_details')
+    .update(patch)
+    .eq('profile_id', userId)
+    .select('profile_id')
+    .maybeSingle();
+  if (updErr) return updErr.message;
+  if (updated) return null;
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceKey) {
+    return 'Advisor details record missing and server key unavailable.';
+  }
+  const admin = createSupabaseAdmin(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+  const { error: insErr } = await admin
+    .from('agent_details')
+    .insert({ profile_id: userId, ...patch });
+  return insErr ? insErr.message : null;
+}
+
 export async function updateAgentDetails(field: 'coverage_areas' | 'specialties', values: string[]): Promise<ActionResult> {
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: 'Not signed in.' };
 
-  const { error } = await supabase.from('agent_details').update({ [field]: values }).eq('profile_id', user.id);
-  if (error) return { ok: false, error: error.message };
+  const errMsg = await upsertOwnAgentDetailsFallback(supabase, user.id, { [field]: values });
+  if (errMsg) return { ok: false, error: errMsg };
 
   revalidatePath('/dashboard/profile');
   return { ok: true };
@@ -31,11 +57,10 @@ export async function updateProfileDetails(name: string, phone: string, renNumbe
   if (error) return { ok: false, error: error.message };
 
   if (renNumber !== undefined) {
-    const { error: renError } = await supabase
-      .from('agent_details')
-      .update({ ren_number: renNumber.trim() || null })
-      .eq('profile_id', user.id);
-    if (renError) return { ok: false, error: renError.message };
+    const renErrMsg = await upsertOwnAgentDetailsFallback(supabase, user.id, {
+      ren_number: renNumber.trim() || null,
+    });
+    if (renErrMsg) return { ok: false, error: renErrMsg };
   }
 
   revalidatePath('/dashboard/profile');

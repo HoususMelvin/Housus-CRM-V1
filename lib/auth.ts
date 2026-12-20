@@ -16,7 +16,7 @@ export async function getCurrentProfile(): Promise<Profile | null> {
 export async function requireRole(allowed: Role[]): Promise<Profile> {
   const profile = await getCurrentProfile();
   const { redirect } = await import('next/navigation');
-  if (!profile) {
+  if (!profile || profile.status === 'suspended') {
     redirect('/auth/login');
   }
   if (!isRoleAllowed(profile!.role, allowed)) {
