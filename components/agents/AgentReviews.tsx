@@ -10,11 +10,15 @@ import { whatsappLink } from "@/lib/utils";
 import { useG3ClipPath } from "@/lib/g3";
 import { G3Border, G3Clip } from "@/components/ui/G3";
 
-function Stars({ size = "h-3.5 w-3.5" }: { size?: string }) {
+export function Stars({ rating = 5, size = "h-3.5 w-3.5" }: { rating?: number; size?: string }) {
+  const filled = Math.max(0, Math.min(5, Math.round(rating)));
   return (
-    <span className="flex gap-0.5" aria-label="5 out of 5 stars">
+    <span className="flex gap-0.5" aria-label={`${rating} out of 5 stars`}>
       {Array.from({ length: 5 }).map((_, i) => (
-        <Star key={i} className={`${size} fill-amber-400 text-amber-400`} />
+        <Star
+          key={i}
+          className={`${size} ${i < filled ? "fill-amber-400 text-amber-400" : "text-line"}`}
+        />
       ))}
     </span>
   );
@@ -106,8 +110,10 @@ export function AgentReviews({
                 )}
                 {reviews.length > 0 && (
                   <div className="mt-3 flex items-center gap-2 border-t border-white/10 pt-3 text-sm text-paper/70">
-                    <span className="font-serif text-xl leading-none text-paper">5.0</span>
-                    <Stars />
+                    <span className="font-serif text-xl leading-none text-paper">
+                      {(agent.rating ?? 5).toFixed(1)}
+                    </span>
+                    <Stars rating={agent.rating ?? 5} />
                     <span>· {reviews.length} on Google</span>
                   </div>
                 )}

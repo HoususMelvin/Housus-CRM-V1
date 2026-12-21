@@ -187,7 +187,7 @@ export function AgentPhoto({ src, alt, placeholder, unoptimized, skipWhiten = fa
       {...rest}
       src={processedUrl ?? src}
       alt={alt}
-      placeholder={isRemote ? undefined : placeholder}
+      placeholder={isRemote || processedUrl ? undefined : placeholder}
       unoptimized={processedUrl ? true : unoptimized}
     />
   );

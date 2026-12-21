@@ -11,7 +11,7 @@ import { whatsappLink } from "@/lib/utils";
 import { Section } from "@/components/layout/Section";
 import { Button } from "@/components/ui/SiteButton";
 import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
-import { AgentReviews } from "@/components/agents/AgentReviews";
+import { AgentReviews, Stars } from "@/components/agents/AgentReviews";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -96,7 +96,17 @@ export function AgentCard({
             </div>
 
             <div className="w-full p-4">
-              <h3 className="font-serif text-xl leading-tight text-ink lg:text-2xl">{agent.name}</h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="min-w-0 font-serif text-xl leading-tight text-ink lg:text-2xl">{agent.name}</h3>
+                {reviews.length > 0 && (
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <Stars rating={agent.rating ?? 5} size="h-3 w-3" />
+                    <span className="text-xs font-medium text-muted">
+                      {(agent.rating ?? 5).toFixed(1)}
+                    </span>
+                  </div>
+                )}
+              </div>
               {cover && <p className="mt-1 text-sm text-muted">{agent.role}</p>}
             </div>
           </button>

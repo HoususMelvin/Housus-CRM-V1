@@ -10,6 +10,7 @@ import { PROPERTY_FIELDS, type PublicProperty, type UnitType } from '@/lib/listi
 export type PublicAgent = Omit<Agent, 'photo'> & {
   id?: string;
   photo: StaticImageData | string;
+  rating?: number | null;
 };
 
 const FOUNDER_ORDER = ['melvin teh', 'christine cheng', 'jonathan cheng'];
@@ -51,7 +52,14 @@ type AgentRow = {
   ren_number: string | null;
   photo_url: string | null;
   specialties: string[] | null;
+  rating?: number | string | null;
 };
+
+function normalizeRating(raw: number | string | null | undefined): number | null {
+  if (raw === null || raw === undefined) return null;
+  const value = typeof raw === 'number' ? raw : Number(raw);
+  return Number.isFinite(value) ? Math.round(value * 10) / 10 : null;
+}
 
 const DISPLAY_NAME_OVERRIDES: Record<string, string> = {
   'daphne poh cing-vern': 'Daphne Poh',
@@ -104,6 +112,7 @@ function mapRowsToPublicAgents(rows: AgentRow[]): PublicAgent[] {
       phone,
       email,
       ren,
+      rating: normalizeRating(row.rating),
       photoBg: staticMatch?.photoBg,
     });
   }
@@ -134,11 +143,22 @@ export async function getPublicAgents(): Promise<PublicAgent[]> {
         const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
         const ids = rows.map((r) => r.id).filter(Boolean);
         if (ids.length > 0) {
-          const { data: emailRows } = await admin.from('profiles').select('id, email').in('id', ids);
+          const [{ data: emailRows }, { data: ratingRows }] = await Promise.all([
+            admin.from('profiles').select('id, email').in('id', ids),
+            admin.from('agent_details').select('profile_id, rating').in('profile_id', ids),
+          ]);
           if (Array.isArray(emailRows)) {
             const emailById = new Map(emailRows.map((e) => [e.id, e.email as string | null]));
             for (const r of rows) {
               if (!r.email && emailById.has(r.id)) r.email = emailById.get(r.id) ?? null;
+            }
+          }
+          if (Array.isArray(ratingRows)) {
+            const ratingByProfileId = new Map(
+              ratingRows.map((r) => [r.profile_id as string, r.rating as number | null]),
+            );
+            for (const r of rows) {
+              if (ratingByProfileId.has(r.id)) r.rating = ratingByProfileId.get(r.id) ?? null;
             }
           }
         }
@@ -150,7 +170,7 @@ export async function getPublicAgents(): Promise<PublicAgent[]> {
     const { data, error } = await supabase
       .from('profiles')
       .select(
-        'id, name, agent_details!agent_details_profile_id_fkey(ren_number, photo_url, specialties, quote, blurb)',
+        'id, name, agent_details!agent_details_profile_id_fkey(ren_number, photo_url, specialties, quote, blurb, rating)',
       )
       .eq('role', 'agent')
       .eq('status', 'active');
@@ -166,6 +186,7 @@ export async function getPublicAgents(): Promise<PublicAgent[]> {
         ren_number: string | null;
         photo_url: string | null;
         specialties: string[] | null;
+        rating?: number | null;
       } | null;
     };
 
@@ -175,6 +196,7 @@ export async function getPublicAgents(): Promise<PublicAgent[]> {
       ren_number: r.agent_details?.ren_number ?? null,
       photo_url: r.agent_details?.photo_url ?? null,
       specialties: r.agent_details?.specialties ?? null,
+      rating: r.agent_details?.rating ?? null,
     }));
 
     const agents = mapRowsToPublicAgents(rows);

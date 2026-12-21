@@ -13,6 +13,7 @@ export async function GET() {
     ren: a.ren ?? null,
     phone: a.phone ?? null,
     photo: typeof a.photo === 'string' ? a.photo : a.photo.src,
+    rating: a.rating ?? null,
   }));
 
   return NextResponse.json({ count: results.length, agents: results });
