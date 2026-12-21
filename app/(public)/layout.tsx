@@ -23,6 +23,7 @@ const sans = localFont({
 const serif = localFont({
   src: [
     { path: '../../assets/fonts/canela/canelaweb-thin.ttf', weight: '100', style: 'normal' },
+    { path: '../fonts/Canela-Light.woff2', weight: '300', style: 'normal' },
     { path: '../../assets/fonts/canela/canelaweb-regular.woff', weight: '400', style: 'normal' },
     { path: '../../assets/fonts/canela/canelaweb-regularitalic.woff', weight: '400', style: 'italic' },
     { path: '../../assets/fonts/canela/canelaweb-medium.woff', weight: '500', style: 'normal' },

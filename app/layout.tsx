@@ -7,7 +7,7 @@ const avenir = localFont({ src: './fonts/AvenirNext-Regular.woff', weight: '400'
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${canela.variable} ${avenir.variable}`}>
-      <body className="bg-ivory font-sans text-navy">{children}</body>
+      <body className="bg-paper font-sans text-ink">{children}</body>
     </html>
   );
 }

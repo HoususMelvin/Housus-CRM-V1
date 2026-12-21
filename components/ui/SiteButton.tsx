@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 type Variant = "primary" | "secondary" | "ghost";
 
 const styles: Record<Variant, string> = {
-  primary: "bg-accent text-white hover:bg-accent-dark",
+  primary: "bg-accent text-paper hover:bg-accent-dark",
   secondary: "relative bg-ink/20 text-ink hover:bg-ink",
   ghost: "text-ink hover:bg-ink/5",
 };

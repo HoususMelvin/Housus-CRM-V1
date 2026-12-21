@@ -35,7 +35,11 @@ export async function AboutAdvisors() {
         <RevealGroup className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {shown.map((advisor, i) => (
             <RevealItem key={advisor.name} className={i >= 3 ? "hidden md:block" : undefined}>
-              <AgentCard agent={advisor} reviews={reviews} surface="paper" />
+              <AgentCard
+                agent={advisor}
+                reviews={reviews.filter((r) => r.agents?.includes(advisor.name))}
+                surface="paper"
+              />
             </RevealItem>
           ))}
         </RevealGroup>

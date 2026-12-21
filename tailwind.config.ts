@@ -25,7 +25,7 @@ const config: Config = {
         oxblood: '#4E1B23',
         mahogany: '#2E0F10',
         onyx: '#0B0909',
-        accent: { DEFAULT: '#0B0909', dark: '#2E0F10', soft: '#E4D9CC' },
+        accent: { DEFAULT: '#4E1B23', dark: '#2E0F10', soft: '#E4D9CC' },
       },
       boxShadow: {
         editorial: '0 10px 30px -10px rgba(11, 9, 9, 0.06)',
