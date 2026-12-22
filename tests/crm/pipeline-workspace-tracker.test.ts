@@ -119,7 +119,7 @@ describe.skipIf(!canRunLiveCrmTests)('CRM Pipeline, Clients, Workspace, Notes, D
         .select('id, name, stage, status')
         .eq('transaction_id', txId);
       expect(docs).toHaveLength(1);
-      expect(docs![0]).toMatchObject({ name: 'Booking Form & 2% Deposit', stage: 'New Request', status: 'pending' });
+      expect(docs![0]).toMatchObject({ name: 'Booking Form & 2% Deposit', stage: 'New Lead', status: 'pending' });
 
       expect(await updateDocumentStatus(docs![0].id, txId, 'verified')).toEqual({ ok: true });
       expect(await updateDocumentStatus(docs![0].id, txId, 'rejected')).toEqual({ ok: true });
@@ -144,7 +144,7 @@ describe.skipIf(!canRunLiveCrmTests)('CRM Pipeline, Clients, Workspace, Notes, D
         .eq('entity_type', 'transaction')
         .eq('entity_id', txId);
       const events = (activity ?? []).map((a) => a.event);
-      expect(events).toContain('Created — New Request');
+      expect(events).toContain('Created — New Lead');
       for (const st of PIPELINE_STAGES.slice(1)) {
         expect(events).toContain(`Moved to ${st}`);
       }
@@ -161,7 +161,7 @@ describe.skipIf(!canRunLiveCrmTests)('CRM Pipeline, Clients, Workspace, Notes, D
           email: `manual.${h.runId}@example.test`,
           type: 'buy',
           interest: 'Pavilion Damansara Heights',
-          stage: 'In Progress',
+          stage: 'Viewing',
           temperature: 'cold',
           dealValue: 4_500_000,
           note: 'Initial intro note',
@@ -171,9 +171,9 @@ describe.skipIf(!canRunLiveCrmTests)('CRM Pipeline, Clients, Workspace, Notes, D
       // Bulk CSV import
       const csv = [
         'Name,Phone,Email,Type,Interest,Stage,Temperature',
-        `CSV Buyer 1 ${h.runId},+60120001123,csv1.${h.runId}@test.local,buy,KLCC,Applied,warm`,
-        `CSV Buyer 2 ${h.runId},+60120001124,csv2.${h.runId}@test.local,rental,Bangsar,New Request,hot`,
-        `,+60120001125,blank@test.local,buy,Ignored,New Request,hot`,
+        `CSV Buyer 1 ${h.runId},+60120001123,csv1.${h.runId}@test.local,buy,KLCC,Contacted,warm`,
+        `CSV Buyer 2 ${h.runId},+60120001124,csv2.${h.runId}@test.local,rental,Bangsar,New Lead,hot`,
+        `,+60120001125,blank@test.local,buy,Ignored,New Lead,hot`,
       ].join('\n');
       const parsed = csvToRecords(csv);
       const bulkRes = await addManualClientsBulk(
@@ -265,31 +265,31 @@ describe.skipIf(!canRunLiveCrmTests)('CRM Pipeline, Clients, Workspace, Notes, D
     it('Edge Case: advanceStage blocks skipping stages, reversing stages, and advancing dead transactions', async () => {
       activeClient = agentA.client;
       const name = `StageRules ${h.runId}`;
-      await addManualClient({ name, stage: 'Applied' });
+      await addManualClient({ name, stage: 'Contacted' });
       const { data: tx } = await h.admin.from('transactions').select('id').eq('client_name', name).single();
       const txId = tx!.id as string;
 
-      // Skip from Applied -> In Progress
-      expect(await advanceStage(txId, 'In Progress')).toEqual({
+      // Skip from Contacted -> Viewing
+      expect(await advanceStage(txId, 'Viewing')).toEqual({
         ok: false,
         error: 'Cannot skip or reverse stages.',
       });
-      // Reverse from Applied -> New Request
-      expect(await advanceStage(txId, 'New Request')).toEqual({
+      // Reverse from Contacted -> New Lead
+      expect(await advanceStage(txId, 'New Lead')).toEqual({
         ok: false,
         error: 'Cannot skip or reverse stages.',
       });
 
       // Mark transaction dead -> advancing a dead deal should be blocked
       await h.admin.from('transactions').update({ is_dead: true }).eq('id', txId);
-      const deadAdvance = await advanceStage(txId, 'Client Selected');
+      const deadAdvance = await advanceStage(txId, 'In Discussion');
       expect(deadAdvance.ok).toBe(false);
     });
 
     it('Edge Case: Cross-Agent Isolation — Agent B cannot read, advance, edit financials/docs, update quality, or delete Agent A’s transaction', async () => {
       activeClient = agentA.client;
       const name = `AgentA Private ${h.runId}`;
-      await addManualClient({ name, stage: 'New Request' });
+      await addManualClient({ name, stage: 'New Lead' });
       const { data: tx } = await h.admin.from('transactions').select('id').eq('client_name', name).single();
       const txId = tx!.id as string;
       await addChecklistItem(txId, 'Private IC Copy');
@@ -304,7 +304,7 @@ describe.skipIf(!canRunLiveCrmTests)('CRM Pipeline, Clients, Workspace, Notes, D
       expect(leakedTx).toEqual([]);
 
       // Stage advance, financials, checklist add/update blocked
-      expect((await advanceStage(txId, 'Applied')).ok).toBe(false);
+      expect((await advanceStage(txId, 'Contacted')).ok).toBe(false);
       expect((await updateTransactionFinancials(txId, 999, 5)).ok).toBe(false);
       expect((await addChecklistItem(txId, 'Injected Doc')).ok).toBe(false);
       expect((await updateDocumentStatus(docId, txId, 'verified')).ok).toBe(false);
@@ -321,7 +321,7 @@ describe.skipIf(!canRunLiveCrmTests)('CRM Pipeline, Clients, Workspace, Notes, D
     it('Edge Case (Security): Agent B cannot inject a note onto Agent A’s transaction via addNote', async () => {
       activeClient = agentA.client;
       const name = `AgentA NoteTarget ${h.runId}`;
-      await addManualClient({ name, stage: 'New Request' });
+      await addManualClient({ name, stage: 'New Lead' });
       const { data: tx } = await h.admin.from('transactions').select('id').eq('client_name', name).single();
       const txId = tx!.id as string;
 

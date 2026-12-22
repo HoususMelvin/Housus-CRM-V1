@@ -18,11 +18,11 @@ export type DashboardTab =
   | "profile";
 
 export const PIPELINE_STAGES = [
-  "New Request",
-  "Applied",
-  "Client Selected",
-  "In Progress",
-  "Docs Pending",
+  "New Lead",
+  "Contacted",
+  "In Discussion",
+  "Viewing",
+  "Proposal",
   "Closed",
 ] as const;
 

@@ -159,6 +159,33 @@ export async function updatePropertyAdmin(
   return { ok: true };
 }
 
+export async function setPropertyAllocatedAgents(
+  propertyId: string,
+  agentIds: string[],
+): Promise<ActionResult> {
+  const { supabase, error } = await requireAdmin();
+  if (!supabase) return { ok: false, error: error ?? 'Unauthorized.' };
+
+  const uniqueIds = Array.from(new Set(agentIds.filter(Boolean)));
+
+  const { error: delErr } = await supabase
+    .from('project_agents')
+    .delete()
+    .eq('property_id', propertyId);
+  if (delErr) return { ok: false, error: delErr.message };
+
+  if (uniqueIds.length > 0) {
+    const { error: insErr } = await supabase
+      .from('project_agents')
+      .insert(uniqueIds.map((agentId) => ({ property_id: propertyId, agent_id: agentId })));
+    if (insErr) return { ok: false, error: insErr.message };
+  }
+
+  revalidatePath('/admin/listings');
+  revalidatePath('/admin/agents');
+  return { ok: true };
+}
+
 const NUMERIC_SETTING_RULES: Record<string, { min: number; max?: number; integer?: boolean; label: string }> = {
   sla_hours: { min: 0.1, max: 168, label: 'SLA hours must be a positive number (0.1–168).' },
   rating_blend_pct: { min: 0, max: 1, label: 'Rating weight blend must be between 0 and 1.' },

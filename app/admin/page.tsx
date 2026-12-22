@@ -220,12 +220,16 @@ export default async function AdminExecutiveDeskPage() {
                 <p className="text-xs text-onyx/60">No advisors set to active routing yet.</p>
               ) : (
                 activeAdvisors.slice(0, 6).map((a) => (
-                  <div key={a.id} className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-onyx">{a.name}</span>
+                  <Link
+                    key={a.id}
+                    href={`/admin/agents/${a.id}`}
+                    className="flex items-center justify-between rounded-lg px-2 py-1.5 text-xs transition hover:bg-bone/70"
+                  >
+                    <span className="font-medium text-onyx hover:text-oxblood">{a.name}</span>
                     <span className="rounded-full bg-bone px-2.5 py-0.5 micro-label text-[8px] text-onyx/75 hairline-border">
-                      {a.role}
+                      {a.role} →
                     </span>
-                  </div>
+                  </Link>
                 ))
               )}
             </div>

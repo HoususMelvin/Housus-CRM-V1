@@ -18,7 +18,7 @@ export function NewLeadModal({
   const [enclave, setEnclave] = useState("KLCC");
   const [price, setPrice] = useState("");
   const [buyer, setBuyer] = useState("");
-  const [stage, setStage] = useState<PipelineStage>("New Request");
+  const [stage, setStage] = useState<PipelineStage>("New Lead");
   const [notes, setNotes] = useState("");
 
   if (!open) return null;
@@ -43,7 +43,7 @@ export function NewLeadModal({
     setProperty("");
     setPrice("");
     setBuyer("");
-    setStage("New Request");
+    setStage("New Lead");
     setNotes("");
     onClose();
   }

@@ -29,7 +29,7 @@ export async function acceptRequest(requestId: string): Promise<ActionResult> {
     agent_id: user.id,
     client_id: request.client_id,
     type: request.transaction_type ?? 'buy',
-    current_stage: 'New Request',
+    current_stage: 'New Lead',
   });
   if (insertError) {
     // Roll back status if transaction creation failed so the request isn't orphaned in 'selected'

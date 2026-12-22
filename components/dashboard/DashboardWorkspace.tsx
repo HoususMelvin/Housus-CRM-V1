@@ -45,11 +45,11 @@ function formatMYR(amount: number) {
 }
 
 const STAGE_BADGE: Record<PipelineStage, string> = {
-  "Docs Pending": "bg-oxblood text-[#E8DED2]",
-  "In Progress": "bg-mahogany/15 text-mahogany border border-mahogany/30",
-  "Client Selected": "bg-taupe/30 text-onyx",
-  Applied: "bg-bone text-onyx/80 hairline-border",
-  "New Request": "bg-bone text-onyx/75 hairline-border",
+  Proposal: "bg-oxblood text-[#E8DED2]",
+  Viewing: "bg-mahogany/15 text-mahogany border border-mahogany/30",
+  "In Discussion": "bg-taupe/30 text-onyx",
+  Contacted: "bg-bone text-onyx/80 hairline-border",
+  "New Lead": "bg-bone text-onyx/75 hairline-border",
   Closed: "bg-emerald-900/10 text-emerald-900",
 };
 
@@ -215,7 +215,7 @@ export function DashboardWorkspace({
   const openFollowUpsCount = followUps.filter((f) => !f.completed).length;
   const openRequestsCount = requests.filter((r) => r.status === "Assigned").length;
   const unreadNotificationsCount = notifications.filter((n) => n.unread).length;
-  const pendingDocsCount = deals.filter((d) => d.stage === "Docs Pending").length;
+  const pendingDocsCount = deals.filter((d) => d.stage === "Proposal").length;
   const activeTransactionsCount = deals.filter((d) => d.stage !== "Closed").length;
   const filteredPipelineTotal = filteredDeals.reduce((sum, d) => sum + d.price, 0);
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { StyledSelect } from '@/components/ui/StyledSelect';
 import { createInvite, updateAgentRoleOrStatus } from '@/lib/actions/admin';
@@ -14,7 +15,19 @@ type AgentRow = {
   role: Role;
   status: ProfileStatus;
   ren_number: string | null;
+  active_leads_count: number;
+  follow_ups_due_count: number;
+  last_activity_at: string | null;
 };
+
+function formatShortDate(iso: string | null): string {
+  if (!iso) return 'No activity yet';
+  return new Date(iso).toLocaleDateString('en-MY', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+}
 
 type InviteRow = {
   id: string;
@@ -136,10 +149,13 @@ export function AgentsConsole({
               <tr className="bg-bone/50 text-onyx/65 hairline-b">
                 <th className="px-5 py-3 micro-label text-[9px]">Name</th>
                 <th className="px-5 py-3 micro-label text-[9px]">Email</th>
-                <th className="px-5 py-3 micro-label text-[9px]">Phone</th>
                 <th className="px-5 py-3 micro-label text-[9px]">REN</th>
+                <th className="px-5 py-3 micro-label text-[9px]">Active Leads</th>
+                <th className="px-5 py-3 micro-label text-[9px]">Follow-Ups Due</th>
+                <th className="px-5 py-3 micro-label text-[9px]">Last Activity</th>
                 <th className="px-5 py-3 micro-label text-[9px]">Role</th>
                 <th className="px-5 py-3 micro-label text-[9px]">Routing Status</th>
+                <th className="px-5 py-3 micro-label text-[9px]">Activity</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -148,10 +164,24 @@ export function AgentsConsole({
                 const lockedTitle = isOtherAdmin ? 'Admins cannot change another admin’s role or status' : undefined;
                 return (
                 <tr key={a.id} className="hover:bg-bone/45">
-                  <td className="px-5 py-3.5 font-medium text-onyx">{a.name}</td>
+                  <td className="px-5 py-3.5 font-medium text-onyx">
+                    <Link href={`/admin/agents/${a.id}`} className="hover:text-oxblood hover:underline">
+                      {a.name}
+                    </Link>
+                  </td>
                   <td className="px-5 py-3.5 text-onyx/75">{a.email}</td>
-                  <td className="px-5 py-3.5 text-onyx/75">{a.phone ?? '—'}</td>
                   <td className="px-5 py-3.5 text-onyx/75">{a.ren_number ?? '—'}</td>
+                  <td className="px-5 py-3.5 tabular-nums font-medium text-onyx">{a.active_leads_count}</td>
+                  <td className="px-5 py-3.5 tabular-nums">
+                    {a.follow_ups_due_count > 0 ? (
+                      <span className="inline-flex rounded-full bg-oxblood/12 px-2.5 py-0.5 font-medium text-oxblood">
+                        {a.follow_ups_due_count} due
+                      </span>
+                    ) : (
+                      <span className="text-onyx/55">0</span>
+                    )}
+                  </td>
+                  <td className="px-5 py-3.5 text-onyx/70">{formatShortDate(a.last_activity_at)}</td>
                   <td className="px-5 py-3.5" title={lockedTitle}>
                     <StyledSelect
                       disabled={busyId === a.id || isOtherAdmin}
@@ -175,6 +205,14 @@ export function AgentsConsole({
                       <option value="unassigned">Unassigned (On Site Only)</option>
                       <option value="suspended">Inactive</option>
                     </StyledSelect>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <Link
+                      href={`/admin/agents/${a.id}`}
+                      className="micro-label text-[9px] text-oxblood hover:underline"
+                    >
+                      Inspect →
+                    </Link>
                   </td>
                 </tr>
                 );

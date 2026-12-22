@@ -29,14 +29,14 @@ function recommendedActionForStage(stage: string, urgency: FollowUpUrgency): str
     return `Quiet for 7+ days — send a check-in or schedule a call`;
   }
   switch (stage) {
-    case 'New Request':
+    case 'New Lead':
       return 'Qualify budget & preferred viewing slot';
-    case 'Applied':
-    case 'Client Selected':
+    case 'Contacted':
+    case 'In Discussion':
       return 'Share unit floor plans & financing estimate';
-    case 'In Progress':
+    case 'Viewing':
       return 'Confirm viewing feedback or next unit shortlist';
-    case 'Docs Pending':
+    case 'Proposal':
       return 'Follow up on booking form & loan documents';
     default:
       return 'Log touchpoint to keep deal momentum warm';

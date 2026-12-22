@@ -23,11 +23,11 @@ import {
 } from '@/data/dashboard';
 
 const STAGE_PROBABILITY: Record<PipelineStage, number> = {
-  'New Request': 25,
-  Applied: 40,
-  'Client Selected': 55,
-  'In Progress': 75,
-  'Docs Pending': 90,
+  'New Lead': 15,
+  Contacted: 30,
+  'In Discussion': 50,
+  Viewing: 70,
+  Proposal: 90,
   Closed: 100,
 };
 
@@ -62,7 +62,7 @@ function formatRelativeDate(iso: string): string {
 function normalizeStage(stage: string): PipelineStage {
   return (PIPELINE_STAGES as readonly string[]).includes(stage)
     ? (stage as PipelineStage)
-    : 'New Request';
+    : 'New Lead';
 }
 
 export async function loadDashboardData(): Promise<DashboardInitialData> {

@@ -114,7 +114,7 @@ describe.skipIf(!canRunLiveCrmTests)('CRM Lead Intake, Routing, SLA & Accept/Dec
         .eq('request_id', req!.id)
         .single();
       expect(tx).toMatchObject({
-        current_stage: 'New Request',
+        current_stage: 'New Lead',
         type: 'rental',
         agent_id: assignedUser.id,
       });
@@ -124,7 +124,7 @@ describe.skipIf(!canRunLiveCrmTests)('CRM Lead Intake, Routing, SLA & Accept/Dec
         .select('event')
         .eq('entity_type', 'transaction')
         .eq('entity_id', tx!.id);
-      expect((act ?? []).some((a) => a.event === 'Created — New Request')).toBe(true);
+      expect((act ?? []).some((a) => a.event === 'Created — New Lead')).toBe(true);
 
       const dashAfter = await loadDashboardData();
       expect(dashAfter.deals.some((d) => d.id === tx!.id && d.buyer === leadName)).toBe(true);

@@ -33,14 +33,14 @@ describe('CRM Middleware, Role Guards, Public APIs & Core Pure Logic', () => {
         expect(canAdvance(PIPELINE_STAGES[i], PIPELINE_STAGES[i])).toBe(false);
       }
       // Skipping stages
-      expect(canAdvance('New Request', 'Client Selected')).toBe(false);
-      expect(canAdvance('New Request', 'Closed')).toBe(false);
+      expect(canAdvance('New Lead', 'In Discussion')).toBe(false);
+      expect(canAdvance('New Lead', 'Closed')).toBe(false);
       // Reversing stages
-      expect(canAdvance('Applied', 'New Request')).toBe(false);
-      expect(canAdvance('Closed', 'Docs Pending')).toBe(false);
+      expect(canAdvance('Contacted', 'New Lead')).toBe(false);
+      expect(canAdvance('Closed', 'Proposal')).toBe(false);
       // Unknown stages
-      expect(canAdvance('Nonexistent', 'Applied')).toBe(false);
-      expect(canAdvance('New Request', 'Nonexistent')).toBe(false);
+      expect(canAdvance('Nonexistent', 'Contacted')).toBe(false);
+      expect(canAdvance('New Lead', 'Nonexistent')).toBe(false);
     });
 
     it('getLeadTemperature handles boundaries (0d, 7d, 7.1d, 30d, 30.1d, dead)', () => {
