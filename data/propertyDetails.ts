@@ -579,11 +579,11 @@ overrides["beverly-residence"] = () => ({
   storeys: 53, // KIT p24
   priceListDate: "17/11/2026", // Sales Kit v9 date 261117
   overview: [
-    "Beverly Residence TRX is a 53-storey freehold residential tower on 1.08 acres at the southern edge of Tun Razak Exchange (TRX), comprising 315 residences with only 6 to 10 units per floor. Developed by Beverly Group (Beverly 37 Sdn Bhd) in partnership with MYM Land Sdn. Bhd. and Admantime Capital, the LEED-certified tower sits steps from The Exchange TRX mall and the TRX MRT interchange.",
+    "Beverly Residence TRX is a 53-storey freehold residential tower on 1.08 acres at the southern edge of Tun Razak Exchange (TRX), comprising 315 residences with only 6 to 10 units per floor. Developed by Beverly Group (Beverly 37 Sdn Bhd), the LEED-certified tower sits steps from The Exchange TRX mall and the TRX MRT interchange.",
     "Residences span 700 sq ft 1-bedroom layouts to 3,649 sq ft 4-bedroom suites with private lift lobbies, 3.5 m floor-to-floor ceiling heights, column-free living spaces, and private balconies up to 1.8 m deep. Four curated facility levels — The Arrival on the Ground Floor, The Retreat on Level 8, The Sky Lounge on Level 51, and The Horizon on Level 52 — pair a reservable Private Wellness Atelier with sky dining and a rooftop pool.",
   ],
   highlights: [
-    { title: "Steps from TRX MRT", body: "800 m to TRX interchange (Putrajaya & Kajang lines) and 150 m to The Exchange TRX", icon: "train" },
+    { title: "Steps from TRX MRT", body: "800 m to Malaysia's largest underground interchange station (Putrajaya & Kajang lines) and 150 m to The Exchange TRX", icon: "train" },
     { title: "Four facility levels", body: "Level 8 Retreat, Private Wellness Atelier, Level 51 Sky Lounge & Level 52 Sky Pool", icon: "pool" },
     { title: "3.5 m ceiling heights", body: "Column-free layouts, balconies up to 1.8 m deep & private lift lobbies on larger types", icon: "building" },
     { title: "Freehold in TRX", body: "Low-density 315 units on 1.08 acres with 6–10 units per floor & LEED certification", icon: "shield" },

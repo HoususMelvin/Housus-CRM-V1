@@ -341,11 +341,6 @@ export default async function PropertyPage({ params }: Props) {
             <p className="max-w-3xl text-[17px] leading-relaxed text-ink/85">
               <span className="font-semibold">{d.developer}:</span> {d.developerAbout}
             </p>
-            {d.developerProjects.length > 0 && (
-              <p className="mt-3 text-sm text-muted">
-                Completed projects: {d.developerProjects.map((x) => `${x.name} (${x.year})`).join(" · ")}
-              </p>
-            )}
           </section>
         </div>
 
