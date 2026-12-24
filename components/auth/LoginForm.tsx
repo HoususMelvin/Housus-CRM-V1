@@ -56,7 +56,16 @@ export function LoginForm() {
     }
     const agentDashboardUrl = process.env.NEXT_PUBLIC_AGENT_DASHBOARD_URL || '/dashboard';
     if (/^https?:\/\//.test(agentDashboardUrl)) {
-      window.location.assign(agentDashboardUrl);
+      try {
+        const parsed = new URL(agentDashboardUrl);
+        if (typeof window !== 'undefined' && parsed.origin !== window.location.origin && parsed.pathname.startsWith('/dashboard')) {
+          router.push(`${parsed.pathname}${parsed.search}${parsed.hash}`);
+        } else {
+          window.location.assign(agentDashboardUrl);
+        }
+      } catch {
+        router.push('/dashboard');
+      }
     } else {
       router.push(agentDashboardUrl);
     }

@@ -5,7 +5,19 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Building2, Home, Inbox, Menu, PanelLeftClose, PanelLeftOpen, Settings, Users, X } from 'lucide-react';
+import {
+  Briefcase,
+  Building2,
+  ExternalLink,
+  Home,
+  Inbox,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings,
+  Users,
+  X,
+} from 'lucide-react';
 import logoBlownUp from '@/assets/logo-blown-up-transparent.png';
 import { createClient } from '@/lib/supabase/client';
 import type { Profile } from '@/lib/types';
@@ -42,8 +54,9 @@ export function AdminShell({ profile, children }: { profile: Profile; children: 
 
   return (
     <div className="paper-texture flex min-h-screen flex-col bg-bone text-onyx lg:flex-row">
+      {/* Single sticky bar on mobile (fixes mobile logo misroute & prevents double-sticky overlap) */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-taupe/20 bg-mahogany px-5 py-3 text-[#E8DED2] lg:hidden">
-        <Link href="/admin/agents" className="flex items-center gap-3">
+        <Link href="/admin" className="flex items-center gap-3">
           <Image src={logoBlownUp} alt="Housus" width={40} height={40} className="h-10 w-10 object-contain" />
           <span className="micro-label text-[10px] text-taupe">Admin Console</span>
         </Link>
@@ -58,7 +71,11 @@ export function AdminShell({ profile, children }: { profile: Profile; children: 
       </header>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 bg-onyx/60 backdrop-blur-[2px] lg:hidden" onClick={() => setMobileOpen(false)} aria-hidden />
+        <div
+          className="fixed inset-0 z-40 bg-onyx/60 backdrop-blur-[2px] lg:hidden"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden
+        />
       )}
 
       <aside
@@ -76,7 +93,16 @@ export function AdminShell({ profile, children }: { profile: Profile; children: 
             >
               <X className="h-5 w-5" aria-hidden />
             </button>
-            <Image src={logoBlownUp} alt="Housus Real Estate" width={140} height={140} priority className="h-32 w-auto object-contain" />
+            <Link href="/admin">
+              <Image
+                src={logoBlownUp}
+                alt="Housus Real Estate"
+                width={140}
+                height={140}
+                priority
+                className="h-28 w-auto object-contain"
+              />
+            </Link>
             <span className="mt-2 micro-label text-[9px] text-taupe">Admin Console</span>
           </div>
 
@@ -124,6 +150,18 @@ export function AdminShell({ profile, children }: { profile: Profile; children: 
               <p className="truncate text-[11px] text-taupe">{profile.email}</p>
             </div>
           </div>
+
+          <Link
+            href="/dashboard"
+            className="mt-3 flex items-center justify-between rounded-lg border border-taupe/25 bg-oxblood/50 px-3 py-2 micro-label text-[8px] text-[#E8DED2] transition hover:bg-oxblood"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Briefcase className="h-3 w-3" />
+              Switch to Agent Desk
+            </span>
+            <span>→</span>
+          </Link>
+
           <div className="mt-3 flex items-center justify-between border-t border-taupe/15 pt-2.5">
             <span className="micro-label text-[8px] text-taupe/70">Admin</span>
             <button
@@ -138,7 +176,8 @@ export function AdminShell({ profile, children }: { profile: Profile; children: 
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="sticky top-0 z-20 flex items-center justify-between bg-bone/90 px-5 py-4 backdrop-blur-md hairline-b sm:px-8">
+        {/* Sticky only on desktop lg+ so mobile never has double-sticky bar overlap */}
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-bone/95 px-5 py-4 backdrop-blur-md hairline-b sm:px-8 lg:sticky lg:top-0 lg:z-20">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -150,9 +189,20 @@ export function AdminShell({ profile, children }: { profile: Profile; children: 
             </button>
             <span className="micro-label text-oxblood">Housus Operations</span>
           </div>
-          <Link href="/" className="micro-label text-[9px] text-onyx/65 hover:text-oxblood">
-            View Public Site →
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link href="/dashboard" className="micro-label text-[9px] text-onyx/70 hover:text-oxblood hover:underline">
+              My Agent Desk →
+            </Link>
+            <Link
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 micro-label text-[9px] text-onyx/65 hover:text-oxblood"
+            >
+              Public Site
+              <ExternalLink className="h-3 w-3" />
+            </Link>
+          </div>
         </div>
 
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-5 py-7 sm:px-8">{children}</main>

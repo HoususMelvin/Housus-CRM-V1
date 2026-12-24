@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { Button } from "@/components/ui/SiteButton";
-import { addAppointment, updateAppointment } from "@/lib/actions/appointments";
-import type { Appointment, AppointmentType } from "@/data/dashboard";
+import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { StyledSelect } from "@/components/ui/StyledSelect";
+import { addAppointment, deleteAppointment, updateAppointment } from "@/lib/actions/appointments";
+import type { Appointment, AppointmentType, DealRecord } from "@/data/dashboard";
 
 type View = "day" | "week" | "month" | "year";
 
@@ -46,88 +46,146 @@ function AppointmentForm({
   initialTitle = "",
   initialType = "viewing",
   initialDate,
+  initialDealId = "",
+  deals = [],
   onSubmit,
+  onDelete,
   onCancel,
 }: {
   initialTitle?: string;
   initialType?: AppointmentType;
   initialDate: Date;
-  onSubmit: (title: string, type: AppointmentType, scheduledAt: Date) => void;
+  initialDealId?: string;
+  deals?: DealRecord[];
+  onSubmit: (title: string, type: AppointmentType, scheduledAt: Date, dealId: string | null) => void;
+  onDelete?: () => void;
   onCancel: () => void;
 }) {
   const [title, setTitle] = useState(initialTitle);
   const [type, setType] = useState<AppointmentType>(initialType);
   const [date, setDate] = useState(toDateInputValue(initialDate));
   const [time, setTime] = useState(toTimeInputValue(initialDate));
+  const [dealId, setDealId] = useState(initialDealId);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim() || !date || !time) return;
     const [year, month, day] = date.split("-").map(Number);
     const [hours, minutes] = time.split(":").map(Number);
-    onSubmit(title.trim(), type, new Date(year, month - 1, day, hours, minutes));
+    onSubmit(title.trim(), type, new Date(year, month - 1, day, hours, minutes), dealId || null);
   }
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-3 flex flex-wrap items-center gap-2.5 rounded-xl border border-line bg-surface p-3.5"
+      className="mt-3 space-y-3 rounded-xl bg-alabaster/95 p-4 shadow-editorial hairline-border"
     >
-      <input
-        placeholder="Title (e.g. Pavilion Square viewing)"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        required
-        className="field-sm min-w-[180px] flex-1"
-      />
-      <span className="relative">
-        <select
+      <div className="flex flex-wrap items-center gap-2.5">
+        <input
+          placeholder="Title (e.g. Pavilion Square gallery viewing)"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
+          className="h-10 min-w-[200px] flex-1 rounded-lg bg-bone/70 px-3.5 text-xs text-onyx hairline-border focus:border-oxblood focus:outline-none"
+        />
+        <StyledSelect
           value={type}
           onChange={(e) => setType(e.target.value as AppointmentType)}
-          className="field-sm field-select w-32"
+          className="py-2.5"
         >
           {TYPE_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
             </option>
           ))}
-        </select>
-        <ChevronDown className="field-chevron" aria-hidden />
-      </span>
-      <input
-        type="date"
-        value={date}
-        onChange={(e) => setDate(e.target.value)}
-        required
-        className="field-sm w-auto"
-      />
-      <input
-        type="time"
-        value={time}
-        onChange={(e) => setTime(e.target.value)}
-        required
-        className="field-sm w-auto"
-      />
-      <Button type="submit" className="h-9 px-4 text-xs">
-        Save
-      </Button>
-      <button
-        type="button"
-        onClick={onCancel}
-        className="px-2 text-xs font-medium text-muted underline-offset-4 hover:text-ink hover:underline"
-      >
-        Cancel
-      </button>
+        </StyledSelect>
+        <input
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          required
+          className="h-10 rounded-lg bg-bone/70 px-3 text-xs text-onyx hairline-border focus:border-oxblood focus:outline-none"
+        />
+        <input
+          type="time"
+          value={time}
+          onChange={(e) => setTime(e.target.value)}
+          required
+          className="h-10 rounded-lg bg-bone/70 px-3 text-xs text-onyx hairline-border focus:border-oxblood focus:outline-none"
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          {deals.length > 0 && (
+            <StyledSelect
+              value={dealId}
+              onChange={(e) => setDealId(e.target.value)}
+              className="max-w-xs py-2"
+            >
+              <option value="">Link to Client / Deal (optional)</option>
+              {deals
+                .filter((d) => !d.isArchived)
+                .map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.buyer} — {d.property}
+                  </option>
+                ))}
+            </StyledSelect>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {onDelete && (
+            <button
+              type="button"
+              onClick={onDelete}
+              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg bg-bone px-3 micro-label text-[9px] text-oxblood hairline-border transition hover:bg-oxblood hover:text-[#E8DED2]"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onCancel}
+            className="h-9 cursor-pointer px-3 micro-label text-[9px] text-onyx/65 hover:text-onyx hover:underline"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className="h-9 cursor-pointer rounded-lg bg-oxblood px-4 micro-label text-[9px] text-[#E8DED2] transition hover:bg-mahogany"
+          >
+            Save
+          </button>
+        </div>
+      </div>
     </form>
   );
 }
 
-export function CalendarView({ initialAppointments }: { initialAppointments: Appointment[] }) {
+export function CalendarView({
+  initialAppointments,
+  deals = [],
+  onOpenDeal,
+  onToast,
+}: {
+  initialAppointments: Appointment[];
+  deals?: DealRecord[];
+  onOpenDeal?: (dealId: string) => void;
+  onToast?: (msg: string) => void;
+}) {
   const [appointments, setAppointments] = useState<Appointment[]>(initialAppointments);
   const [view, setView] = useState<View>("week");
   const [selected, setSelected] = useState(() => new Date());
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    setAppointments(initialAppointments);
+  }, [initialAppointments]);
 
   const today = new Date();
 
@@ -140,11 +198,18 @@ export function CalendarView({ initialAppointments }: { initialAppointments: App
     setSelected(d);
   }
 
-  const router = useRouter();
+  function dealLabelFor(dealId: string | null): string | null {
+    if (!dealId) return null;
+    const found = deals.find((d) => d.id === dealId);
+    return found ? `${found.buyer} (${found.property})` : null;
+  }
 
-  async function handleAdd(title: string, type: AppointmentType, scheduledAt: Date) {
-    const res = await addAppointment(title, type, scheduledAt.toISOString());
-    if (!res.ok) return;
+  async function handleAdd(title: string, type: AppointmentType, scheduledAt: Date, dealId: string | null) {
+    const res = await addAppointment(title, type, scheduledAt.toISOString(), dealId);
+    if (!res.ok) {
+      onToast?.(res.error);
+      return;
+    }
     setAppointments((prev) => [
       ...prev,
       {
@@ -152,21 +217,49 @@ export function CalendarView({ initialAppointments }: { initialAppointments: App
         title,
         type,
         scheduledAt: scheduledAt.toISOString(),
+        dealId,
+        dealLabel: dealLabelFor(dealId),
       },
     ]);
     setAdding(false);
+    onToast?.(`Scheduled "${title}".`);
     router.refresh();
   }
 
-  async function handleUpdate(id: string, title: string, type: AppointmentType, scheduledAt: Date) {
-    const res = await updateAppointment(id, title, type, scheduledAt.toISOString());
-    if (!res.ok) return;
+  async function handleUpdate(id: string, title: string, type: AppointmentType, scheduledAt: Date, dealId: string | null) {
+    const res = await updateAppointment(id, title, type, scheduledAt.toISOString(), dealId);
+    if (!res.ok) {
+      onToast?.(res.error);
+      return;
+    }
     setAppointments((prev) =>
       prev.map((a) =>
-        a.id === id ? { ...a, title, type, scheduledAt: scheduledAt.toISOString() } : a,
+        a.id === id
+          ? {
+              ...a,
+              title,
+              type,
+              scheduledAt: scheduledAt.toISOString(),
+              dealId,
+              dealLabel: dealLabelFor(dealId),
+            }
+          : a,
       ),
     );
     setEditingId(null);
+    onToast?.("Appointment updated.");
+    router.refresh();
+  }
+
+  async function handleDelete(id: string) {
+    const res = await deleteAppointment(id);
+    if (!res.ok) {
+      onToast?.(res.error);
+      return;
+    }
+    setAppointments((prev) => prev.filter((a) => a.id !== id));
+    setEditingId(null);
+    onToast?.("Appointment removed.");
     router.refresh();
   }
 
@@ -208,36 +301,36 @@ export function CalendarView({ initialAppointments }: { initialAppointments: App
             type="button"
             onClick={() => shift(-1)}
             aria-label="Previous"
-            className="rounded-md border border-line bg-surface p-1.5 text-muted transition-colors hover:border-taupe hover:text-ink"
+            className="cursor-pointer rounded-md bg-alabaster p-2 text-onyx/75 hairline-border transition hover:border-oxblood hover:text-oxblood"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden />
           </button>
-          <p className="min-w-[155px] text-center font-serif text-lg text-ink">{label}</p>
+          <p className="min-w-[155px] text-center font-serif text-lg text-onyx">{label}</p>
           <button
             type="button"
             onClick={() => shift(1)}
             aria-label="Next"
-            className="rounded-md border border-line bg-surface p-1.5 text-muted transition-colors hover:border-taupe hover:text-ink"
+            className="cursor-pointer rounded-md bg-alabaster p-2 text-onyx/75 hairline-border transition hover:border-oxblood hover:text-oxblood"
           >
             <ChevronRight className="h-4 w-4" aria-hidden />
           </button>
           <button
             type="button"
             onClick={() => setSelected(new Date())}
-            className="ml-2 text-xs font-medium uppercase tracking-[0.14em] text-oxblood underline-offset-4 hover:underline"
+            className="ml-2 cursor-pointer micro-label text-[9px] text-oxblood hover:underline"
           >
             Today
           </button>
         </div>
 
-        <div className="flex gap-1 rounded-lg border border-line bg-surface p-1">
+        <div className="flex gap-1 rounded-lg bg-alabaster p-1 hairline-border">
           {(["day", "week", "month", "year"] as View[]).map((v) => (
             <button
               key={v}
               type="button"
               onClick={() => setView(v)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
-                view === v ? "bg-mahogany text-[#E8DED2]" : "text-muted hover:text-ink"
+              className={`cursor-pointer rounded-md px-3 py-1.5 micro-label text-[9px] transition-colors ${
+                view === v ? "bg-mahogany text-[#E8DED2]" : "text-onyx/65 hover:text-onyx"
               }`}
             >
               {v}
@@ -247,7 +340,7 @@ export function CalendarView({ initialAppointments }: { initialAppointments: App
       </div>
 
       {view === "week" && (
-        <div className="mb-7 grid grid-cols-7 gap-2">
+        <div className="mb-7 grid grid-cols-7 gap-1.5 sm:gap-2">
           {Array.from({ length: 7 }, (_, i) => {
             const d = new Date(startOfWeek(selected));
             d.setDate(d.getDate() + i);
@@ -259,13 +352,13 @@ export function CalendarView({ initialAppointments }: { initialAppointments: App
                 key={d.toISOString()}
                 type="button"
                 onClick={() => setSelected(d)}
-                className={`flex flex-col items-center gap-1.5 rounded-xl border py-3 transition-colors ${
+                className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-xl py-3 transition-colors ${
                   isSelected
-                    ? "border-mahogany bg-mahogany text-[#E8DED2]"
-                    : "border-line bg-surface text-ink hover:border-taupe"
+                    ? "bg-mahogany text-[#E8DED2]"
+                    : "bg-alabaster/90 text-onyx hairline-border hover:border-oxblood/45"
                 } ${isToday && !isSelected ? "ring-1 ring-oxblood" : ""}`}
               >
-                <span className="text-[11px] uppercase opacity-70">
+                <span className="text-[10px] uppercase opacity-70 sm:text-[11px]">
                   {d.toLocaleDateString("en-US", { weekday: "short" })}
                 </span>
                 <span className="font-serif text-base">{d.getDate()}</span>
@@ -307,8 +400,8 @@ export function CalendarView({ initialAppointments }: { initialAppointments: App
 
       {(view === "day" || view === "week" || view === "month") && (
         <>
-          <div className="flex items-baseline justify-between">
-            <p className="eyebrow">
+          <div className="flex items-center justify-between">
+            <p className="micro-label text-oxblood">
               {selected.toLocaleDateString("en-US", {
                 weekday: "long",
                 day: "numeric",
@@ -321,14 +414,14 @@ export function CalendarView({ initialAppointments }: { initialAppointments: App
                 setAdding((a) => !a);
                 setEditingId(null);
               }}
-              className="inline-flex items-center gap-1 text-xs font-medium uppercase tracking-[0.14em] text-oxblood underline-offset-4 hover:underline"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-oxblood px-3.5 py-2 micro-label text-[9px] text-[#E8DED2] transition hover:bg-mahogany"
             >
               {adding ? (
-                "Cancel"
+                "Close Form"
               ) : (
                 <>
                   <Plus className="h-3.5 w-3.5" aria-hidden />
-                  Add
+                  Schedule Appointment
                 </>
               )}
             </button>
@@ -337,6 +430,7 @@ export function CalendarView({ initialAppointments }: { initialAppointments: App
           {adding && (
             <AppointmentForm
               initialDate={selected}
+              deals={deals}
               onSubmit={handleAdd}
               onCancel={() => setAdding(false)}
             />
@@ -344,8 +438,8 @@ export function CalendarView({ initialAppointments }: { initialAppointments: App
 
           <div className="mt-4 flex flex-col gap-2.5">
             {dayAppointments.length === 0 && (
-              <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-                Nothing scheduled for this day.
+              <p className="rounded-xl bg-alabaster/90 p-5 text-xs text-onyx/60 hairline-border">
+                Nothing scheduled for this day. Click &ldquo;Schedule Appointment&rdquo; to book a viewing or call.
               </p>
             )}
             {dayAppointments.map((a) =>
@@ -355,36 +449,65 @@ export function CalendarView({ initialAppointments }: { initialAppointments: App
                   initialTitle={a.title}
                   initialType={a.type}
                   initialDate={new Date(a.scheduledAt)}
-                  onSubmit={(title, type, scheduledAt) =>
-                    handleUpdate(a.id, title, type, scheduledAt)
+                  initialDealId={a.dealId ?? ""}
+                  deals={deals}
+                  onSubmit={(title, type, scheduledAt, dealId) =>
+                    handleUpdate(a.id, title, type, scheduledAt, dealId)
                   }
+                  onDelete={() => handleDelete(a.id)}
                   onCancel={() => setEditingId(null)}
                 />
               ) : (
-                <button
+                <div
                   key={a.id}
-                  type="button"
-                  onClick={() => {
-                    setEditingId(a.id);
-                    setAdding(false);
-                  }}
-                  className="flex items-center gap-4 rounded-xl border border-line bg-surface px-4 py-3.5 text-left transition-colors hover:border-taupe"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-alabaster/95 px-4 py-3.5 shadow-editorial hairline-border transition hover:border-oxblood/45"
                 >
-                  <span className="w-16 flex-shrink-0 text-sm text-muted">
-                    {new Date(a.scheduledAt).toLocaleTimeString("en-US", {
-                      hour: "numeric",
-                      minute: "2-digit",
-                    })}
-                  </span>
-                  <span
-                    className={`rounded px-2 py-1 text-[10px] font-semibold uppercase tracking-wide ${
-                      TYPE_BADGE[a.type] ?? "bg-accent-soft text-ink"
-                    }`}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingId(a.id);
+                      setAdding(false);
+                    }}
+                    className="flex min-w-0 flex-1 cursor-pointer flex-wrap items-center gap-3 text-left"
                   >
-                    {a.type}
-                  </span>
-                  <span className="flex-1 text-sm text-ink">{a.title}</span>
-                </button>
+                    <span className="w-16 shrink-0 text-xs font-medium tabular-nums text-onyx/65">
+                      {new Date(a.scheduledAt).toLocaleTimeString("en-US", {
+                        hour: "numeric",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 micro-label text-[8px] ${
+                        TYPE_BADGE[a.type] ?? "bg-accent-soft text-ink"
+                      }`}
+                    >
+                      {a.type}
+                    </span>
+                    <span className="min-w-0 flex-1 text-xs font-medium text-onyx">{a.title}</span>
+                  </button>
+
+                  <div className="flex items-center gap-2">
+                    {a.dealId && onOpenDeal && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenDeal(a.dealId!)}
+                        className="cursor-pointer rounded-full bg-bone px-2.5 py-1 micro-label text-[8px] text-oxblood hairline-border hover:underline"
+                      >
+                        {a.dealLabel ?? "Open Client"} →
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingId(a.id);
+                        setAdding(false);
+                      }}
+                      className="cursor-pointer micro-label text-[8px] text-onyx/55 hover:text-oxblood hover:underline"
+                    >
+                      Edit
+                    </button>
+                  </div>
+                </div>
               ),
             )}
           </div>
@@ -419,13 +542,13 @@ function MonthGrid({
   });
 
   return (
-    <div className="mb-7 rounded-xl border border-line bg-surface p-4">
-      <div className="grid grid-cols-7 gap-2 text-center text-[11px] uppercase tracking-wider text-muted">
+    <div className="mb-7 rounded-xl bg-alabaster/95 p-4 shadow-editorial hairline-border">
+      <div className="grid grid-cols-7 gap-2 text-center micro-label text-[9px] text-onyx/55">
         {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
           <span key={d}>{d}</span>
         ))}
       </div>
-      <div className="mt-2 grid grid-cols-7 gap-2">
+      <div className="mt-2 grid grid-cols-7 gap-1.5 sm:gap-2">
         {days.map((d) => {
           const inMonth = d.getMonth() === selected.getMonth();
           const isSelected = sameDay(d, selected);
@@ -436,12 +559,12 @@ function MonthGrid({
               key={d.toISOString()}
               type="button"
               onClick={() => onSelect(d)}
-              className={`flex flex-col items-center gap-1 rounded-lg py-2.5 transition-colors ${
+              className={`flex cursor-pointer flex-col items-center gap-1 rounded-lg py-2.5 transition-colors ${
                 isSelected
                   ? "bg-mahogany text-[#E8DED2]"
                   : inMonth
-                    ? "bg-paper/60 text-ink hover:bg-paper"
-                    : "bg-transparent text-muted/40"
+                    ? "bg-bone/60 text-onyx hover:bg-bone"
+                    : "bg-transparent text-onyx/30"
               } ${isToday && !isSelected ? "ring-1 ring-oxblood" : ""}`}
             >
               <span className="font-serif text-sm">{d.getDate()}</span>
@@ -476,7 +599,7 @@ function YearGrid({
   const months = Array.from({ length: 12 }, (_, m) => m);
 
   return (
-    <div className="mb-7 grid grid-cols-2 gap-6 rounded-xl border border-line bg-surface p-5 sm:grid-cols-3">
+    <div className="mb-7 grid grid-cols-1 gap-6 rounded-xl bg-alabaster/95 p-5 shadow-editorial hairline-border sm:grid-cols-2 lg:grid-cols-3">
       {months.map((m) => {
         const monthStart = new Date(selected.getFullYear(), m, 1);
         const gridStart = startOfWeek(monthStart);
@@ -492,7 +615,7 @@ function YearGrid({
         });
         return (
           <div key={m}>
-            <p className="mb-1.5 text-center text-xs font-medium uppercase tracking-[0.14em] text-muted">
+            <p className="mb-1.5 text-center micro-label text-[9px] text-onyx/65">
               {monthStart.toLocaleDateString("en-US", { month: "long" })}
             </p>
             <div className="grid grid-cols-7 gap-0.5">
@@ -505,8 +628,8 @@ function YearGrid({
                     key={d.toISOString()}
                     type="button"
                     onClick={() => onSelect(d)}
-                    className={`flex h-6 items-center justify-center rounded text-[10px] transition-colors ${
-                      inMonth ? "text-ink hover:bg-paper" : "text-muted/30"
+                    className={`flex h-6 cursor-pointer items-center justify-center rounded text-[10px] transition-colors ${
+                      inMonth ? "text-onyx hover:bg-bone" : "text-onyx/25"
                     } ${
                       isToday
                         ? "bg-mahogany text-[#E8DED2]"

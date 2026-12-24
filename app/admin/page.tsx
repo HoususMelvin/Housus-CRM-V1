@@ -24,7 +24,9 @@ export default async function AdminExecutiveDeskPage() {
     supabase.from('profiles').select('id, name, role, status').order('name'),
     supabase
       .from('transactions')
-      .select('id, client_name, client_interest, current_stage, deal_value, is_dead, agent_id, created_at, profiles(name)')
+      .select(
+        'id, client_name, client_interest, current_stage, deal_value, is_dead, agent_id, created_at, profiles(name), requests(client_name, preferred_location, properties(title, area, price))',
+      )
       .order('created_at', { ascending: false })
       .limit(40),
     supabase.from('requests').select('id', { count: 'exact', head: true }).eq('status', 'pending_assignment'),
@@ -38,14 +40,17 @@ export default async function AdminExecutiveDeskPage() {
   const totalRoster = (profiles ?? []).length;
 
   const activeDeals = (transactions ?? []).filter((t) => !t.is_dead && t.current_stage !== 'Closed');
-  const pipelineVolume = activeDeals.reduce((sum, t) => sum + Number(t.deal_value ?? 0), 0);
+  const pipelineVolume = activeDeals.reduce((sum, t) => {
+    const req = t.requests as unknown as { properties?: { price?: number | null } | null } | null;
+    return sum + Number(t.deal_value ?? req?.properties?.price ?? 0);
+  }, 0);
 
   const verifiedListings = (properties ?? []).filter((p) => p.verification_status === 'verified').length;
   const exclusiveListings = (properties ?? []).filter((p) => p.is_exclusive).length;
   const slaHours = Number(slaSetting?.value ?? 2);
 
   const triageTotal = (pendingLeadsCount ?? 0) + (newCareersCount ?? 0);
-  const recentDeals = (transactions ?? []).slice(0, 5);
+  const recentDeals = (transactions ?? []).slice(0, 8);
 
   return (
     <div className="space-y-8">
@@ -85,14 +90,15 @@ export default async function AdminExecutiveDeskPage() {
         </div>
       </section>
 
-      {/* 4 EXECUTIVE KPI CARDS */}
+      {/* 4 ALL-CLICKABLE EXECUTIVE KPI CARDS */}
       <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <Link
           href="/admin/leads"
-          className="group grid grid-rows-[1.5rem_3.5rem_minmax(0,1fr)] rounded-xl bg-alabaster/90 p-6 shadow-editorial hairline-border transition hover:border-oxblood/45"
+          className="group grid grid-rows-[1.5rem_3.5rem_minmax(0,1fr)] rounded-xl bg-alabaster/90 p-6 shadow-editorial hairline-border transition hover:border-oxblood/55"
         >
-          <div>
+          <div className="flex items-center justify-between">
             <span className="micro-label whitespace-nowrap text-onyx/60">Priority Triage</span>
+            <span className="micro-label text-[8px] text-oxblood group-hover:underline">Triage →</span>
           </div>
           <div className="mt-4 flex items-baseline gap-2">
             <span className="font-serif text-3xl font-medium tabular-nums text-oxblood sm:text-4xl">
@@ -105,9 +111,13 @@ export default async function AdminExecutiveDeskPage() {
           </div>
         </Link>
 
-        <div className="grid grid-rows-[1.5rem_3.5rem_minmax(0,1fr)] rounded-xl bg-alabaster/90 p-6 shadow-editorial hairline-border">
-          <div>
+        <Link
+          href="#pipeline-movements"
+          className="group grid grid-rows-[1.5rem_3.5rem_minmax(0,1fr)] rounded-xl bg-alabaster/90 p-6 shadow-editorial hairline-border transition hover:border-oxblood/55"
+        >
+          <div className="flex items-center justify-between">
             <span className="micro-label whitespace-nowrap text-onyx/60">Brokerage Pipeline</span>
+            <span className="micro-label text-[8px] text-oxblood group-hover:underline">Inspect →</span>
           </div>
           <div className="mt-4 flex items-baseline gap-2">
             <span className="font-serif text-3xl font-medium tabular-nums text-onyx sm:text-4xl">
@@ -118,14 +128,15 @@ export default async function AdminExecutiveDeskPage() {
           <div className="mt-3 pt-3 text-xs text-onyx/65 hairline-t">
             <strong className="font-medium tabular-nums text-onyx">{formatMYR(pipelineVolume)}</strong> total volume
           </div>
-        </div>
+        </Link>
 
         <Link
           href="/admin/agents"
-          className="group grid grid-rows-[1.5rem_3.5rem_minmax(0,1fr)] rounded-xl bg-alabaster/90 p-6 shadow-editorial hairline-border transition hover:border-oxblood/45"
+          className="group grid grid-rows-[1.5rem_3.5rem_minmax(0,1fr)] rounded-xl bg-alabaster/90 p-6 shadow-editorial hairline-border transition hover:border-oxblood/55"
         >
-          <div>
+          <div className="flex items-center justify-between">
             <span className="micro-label whitespace-nowrap text-onyx/60">Advisor Roster</span>
+            <span className="micro-label text-[8px] text-oxblood group-hover:underline">Roster →</span>
           </div>
           <div className="mt-4 flex items-baseline gap-2">
             <span className="font-serif text-3xl font-medium tabular-nums text-onyx sm:text-4xl">
@@ -140,10 +151,11 @@ export default async function AdminExecutiveDeskPage() {
 
         <Link
           href="/admin/listings"
-          className="group grid grid-rows-[1.5rem_3.5rem_minmax(0,1fr)] rounded-xl bg-alabaster/90 p-6 shadow-editorial hairline-border transition hover:border-oxblood/45"
+          className="group grid grid-rows-[1.5rem_3.5rem_minmax(0,1fr)] rounded-xl bg-alabaster/90 p-6 shadow-editorial hairline-border transition hover:border-oxblood/55"
         >
-          <div>
+          <div className="flex items-center justify-between">
             <span className="micro-label whitespace-nowrap text-onyx/60">Exclusive Portfolio</span>
+            <span className="micro-label text-[8px] text-oxblood group-hover:underline">Manage →</span>
           </div>
           <div className="mt-4 flex items-baseline gap-2">
             <span className="font-serif text-3xl font-medium tabular-nums text-onyx sm:text-4xl">
@@ -159,16 +171,16 @@ export default async function AdminExecutiveDeskPage() {
 
       {/* TWO-COLUMN EXECUTIVE WORKSPACE */}
       <section className="grid grid-cols-1 gap-7 xl:grid-cols-12">
-        {/* LEFT: LIVE BROKERAGE PULSE */}
-        <div className="space-y-6 xl:col-span-7">
+        {/* LEFT: LIVE BROKERAGE PULSE (WITH CLICKABLE DEAL & ADVISOR DRILL-DOWNS) */}
+        <div id="pipeline-movements" className="space-y-6 xl:col-span-7">
           <div className="overflow-hidden rounded-xl bg-alabaster/95 shadow-editorial hairline-border">
             <div className="flex items-center justify-between px-6 py-4 hairline-b">
               <div>
                 <span className="micro-label text-[9px] text-oxblood">Live Brokerage Activity</span>
                 <h2 className="mt-0.5 font-serif text-xl text-onyx">Recent Pipeline Movements</h2>
               </div>
-              <Link href="/admin/leads" className="micro-label text-[9px] text-oxblood hover:underline">
-                Open Triage →
+              <Link href="/admin/agents" className="micro-label text-[9px] text-oxblood hover:underline">
+                By Advisor →
               </Link>
             </div>
 
@@ -178,22 +190,59 @@ export default async function AdminExecutiveDeskPage() {
               <div className="divide-y divide-line">
                 {recentDeals.map((deal) => {
                   const agentName = (deal.profiles as unknown as { name: string } | null)?.name ?? 'Advisor';
-                  const val = Number(deal.deal_value ?? 0);
+                  const req = deal.requests as unknown as {
+                    client_name?: string | null;
+                    preferred_location?: string | null;
+                    properties?: { title?: string | null; area?: string | null; price?: number | null } | null;
+                  } | null;
+                  const clientLabel = (deal.client_name as string | null) || req?.client_name || 'Client';
+                  const propLabel =
+                    req?.properties?.title ||
+                    (deal.client_interest as string | null) ||
+                    req?.preferred_location ||
+                    'Property Enquiry';
+                  const val = Number(deal.deal_value ?? req?.properties?.price ?? 0);
+                  const agentId = deal.agent_id as string | null;
+
                   return (
-                    <div key={deal.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-xs">
+                    <div
+                      key={deal.id}
+                      className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-xs transition hover:bg-bone/45"
+                    >
                       <div>
-                        <p className="font-medium text-onyx">
-                          {deal.client_name ?? 'Client'} — {deal.client_interest ?? 'Property Enquiry'}
+                        <Link
+                          href={`/dashboard/clients/${deal.id}`}
+                          className="font-medium text-onyx hover:text-oxblood hover:underline"
+                        >
+                          {clientLabel} — {propLabel}
+                        </Link>
+                        <p className="mt-0.5 text-onyx/60">
+                          Advisor:{' '}
+                          {agentId ? (
+                            <Link
+                              href={`/admin/agents/${agentId}`}
+                              className="font-medium text-onyx/80 hover:text-oxblood hover:underline"
+                            >
+                              {agentName}
+                            </Link>
+                          ) : (
+                            agentName
+                          )}
                         </p>
-                        <p className="mt-0.5 text-onyx/60">Advisor: {agentName}</p>
                       </div>
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-2.5">
                         {val > 0 && (
                           <span className="tabular-nums font-medium text-onyx">{formatMYR(val)}</span>
                         )}
                         <span className="rounded-full bg-bone px-2.5 py-1 micro-label text-[9px] text-onyx hairline-border">
                           {deal.current_stage}
                         </span>
+                        <Link
+                          href={`/dashboard/clients/${deal.id}`}
+                          className="micro-label text-[8px] text-oxblood hover:underline"
+                        >
+                          Open →
+                        </Link>
                       </div>
                     </div>
                   );
@@ -212,22 +261,22 @@ export default async function AdminExecutiveDeskPage() {
                 <h2 className="mt-0.5 font-serif text-xl text-onyx">Active Advisors</h2>
               </div>
               <Link href="/admin/agents" className="micro-label text-[9px] text-oxblood hover:underline">
-                Manage →
+                Full Roster ({totalRoster}) →
               </Link>
             </div>
-            <div className="mt-4 space-y-3">
+            <div className="mt-4 space-y-2.5">
               {activeAdvisors.length === 0 ? (
                 <p className="text-xs text-onyx/60">No advisors set to active routing yet.</p>
               ) : (
-                activeAdvisors.slice(0, 6).map((a) => (
+                activeAdvisors.slice(0, 8).map((a) => (
                   <Link
                     key={a.id}
                     href={`/admin/agents/${a.id}`}
-                    className="flex items-center justify-between rounded-lg px-2 py-1.5 text-xs transition hover:bg-bone/70"
+                    className="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs transition hover:bg-bone/70"
                   >
                     <span className="font-medium text-onyx hover:text-oxblood">{a.name}</span>
                     <span className="rounded-full bg-bone px-2.5 py-0.5 micro-label text-[8px] text-onyx/75 hairline-border">
-                      {a.role} →
+                      {a.role} · Inspect →
                     </span>
                   </Link>
                 ))
@@ -256,7 +305,7 @@ export default async function AdminExecutiveDeskPage() {
                 href="/admin/listings"
                 className="flex items-center justify-between rounded-lg bg-bone/75 px-4 py-3 text-xs font-medium text-onyx hairline-border transition hover:border-oxblood"
               >
-                <span>Verify Listings &amp; Exclusive Mandates</span>
+                <span>Verify Listings &amp; Project Rotation Pools</span>
                 <span className="text-oxblood">→</span>
               </Link>
               <Link

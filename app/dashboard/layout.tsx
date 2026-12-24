@@ -7,6 +7,6 @@ export const metadata: Metadata = {
 };
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  await requireRole(['agent', 'team_lead']);
+  await requireRole(['agent', 'team_lead', 'admin']);
   return <>{children}</>;
 }

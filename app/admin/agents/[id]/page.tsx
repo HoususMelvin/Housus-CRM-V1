@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createServerClient } from '@/lib/supabase/server';
+import { parseAppointmentTitle } from '@/lib/appointment-meta';
+import { toWhatsAppHref } from '@/lib/contact-links';
 import {
   classifyFollowUpUrgency,
   computeFollowUpQueue,
@@ -87,13 +89,13 @@ export default async function AdminAgentActivityPage({
     supabase
       .from('transactions')
       .select(
-        'id, type, current_stage, deal_value, last_contacted_at, is_dead, client_name, client_phone, client_interest, created_at, requests(client_name, preferred_location, properties(title, area))',
+        'id, type, current_stage, deal_value, last_contacted_at, is_dead, client_name, client_phone, client_interest, created_at, requests(client_name, client_phone, preferred_location, properties(title, area, price))',
       )
       .eq('agent_id', id)
       .order('last_contacted_at', { ascending: true }),
     supabase
       .from('requests')
-      .select('id, client_name, transaction_type, preferred_location, status, sla_deadline, created_at, properties(title)')
+      .select('id, client_name, client_phone, transaction_type, preferred_location, status, sla_deadline, created_at, properties(title)')
       .eq('assigned_agent_id', id)
       .order('created_at', { ascending: false })
       .limit(30),
@@ -141,10 +143,12 @@ export default async function AdminAgentActivityPage({
   const normalizedDeals = txList.map((t) => {
     const req = t.requests as unknown as {
       client_name: string | null;
+      client_phone: string | null;
       preferred_location: string | null;
-      properties: { title: string | null; area: string | null } | null;
+      properties: { title: string | null; area: string | null; price?: number | null } | null;
     } | null;
     const clientName = (t.client_name as string | null) || req?.client_name || 'Client';
+    const clientPhone = (t.client_phone as string | null) ?? req?.client_phone ?? null;
     const propertyTitle =
       req?.properties?.title ||
       (t.client_interest as string | null) ||
@@ -154,16 +158,18 @@ export default async function AdminAgentActivityPage({
     return {
       id: t.id as string,
       clientName,
-      clientPhone: (t.client_phone as string | null) ?? null,
+      clientPhone,
       propertyTitle,
       currentStage: t.current_stage as string,
-      dealValue: Number(t.deal_value ?? 0),
+      dealValue: Number(t.deal_value ?? req?.properties?.price ?? 0),
       lastContactedAt: t.last_contacted_at as string,
       daysSinceContact,
       urgency: classifyFollowUpUrgency(daysSinceContact),
       isDead: Boolean(t.is_dead),
     };
   });
+
+  const dealById = new Map(normalizedDeals.map((d) => [d.id, d]));
 
   const activeDeals = normalizedDeals.filter((d) => !d.isDead && d.currentStage !== 'Closed');
   const closedDeals = normalizedDeals.filter((d) => !d.isDead && d.currentStage === 'Closed');
@@ -188,7 +194,10 @@ export default async function AdminAgentActivityPage({
   const acceptedRequests = (reqRows ?? []).filter((r) => r.status === 'selected' || r.status === 'closed');
 
   const notes = noteRows ?? [];
-  const appointments = apptRows ?? [];
+  const appointments = (apptRows ?? []).map((a) => ({
+    ...a,
+    title: parseAppointmentTitle(a.title as string).cleanTitle,
+  }));
   const upcomingAppointments = appointments.filter((a) => new Date(a.scheduled_at as string) >= now);
   const docs = docRows ?? [];
   const activities = activityRows ?? [];
@@ -262,6 +271,8 @@ export default async function AdminAgentActivityPage({
     count: activeDeals.filter((d) => d.currentStage === stage).length,
   }));
 
+  const advisorWaHref = toWhatsAppHref(agent.phone as string | null);
+
   return (
     <div className="space-y-8">
       {/* BACK + ADVISOR HEADER */}
@@ -302,7 +313,17 @@ export default async function AdminAgentActivityPage({
               )}
             </div>
 
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {advisorWaHref && (
+                <a
+                  href={advisorWaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full bg-bone px-4 py-1.5 micro-label text-[9px] text-mahogany transition hover:bg-alabaster"
+                >
+                  WhatsApp Advisor →
+                </a>
+              )}
               <span className="rounded-full border border-taupe/30 bg-onyx/40 px-4 py-1.5 micro-label text-[9px] text-[#E8DED2]">
                 {details?.assignments_count ?? 0} Total Assignments
               </span>
@@ -314,10 +335,13 @@ export default async function AdminAgentActivityPage({
         </section>
       </div>
 
-      {/* 4 KPI CARDS */}
+      {/* 4 CLICKABLE KPI CARDS */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl bg-alabaster/95 p-5 shadow-editorial hairline-border">
-          <span className="micro-label text-[9px] text-onyx/60">Active Leads</span>
+        <a
+          href="#active-leads"
+          className="rounded-xl bg-alabaster/95 p-5 shadow-editorial hairline-border transition hover:border-oxblood/50"
+        >
+          <span className="micro-label text-[9px] text-onyx/60">Active Leads →</span>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="font-serif text-3xl tabular-nums text-onyx">{activeDeals.length}</span>
             <span className="text-xs text-onyx/55">{closedDeals.length} closed</span>
@@ -325,10 +349,13 @@ export default async function AdminAgentActivityPage({
           <p className="mt-2 pt-2 text-xs text-onyx/65 hairline-t">
             {formatMYR(activeVolume)} active volume
           </p>
-        </div>
+        </a>
 
-        <div className="rounded-xl bg-alabaster/95 p-5 shadow-editorial hairline-border">
-          <span className="micro-label text-[9px] text-onyx/60">Outstanding Follow-Ups</span>
+        <a
+          href="#follow-ups"
+          className="rounded-xl bg-alabaster/95 p-5 shadow-editorial hairline-border transition hover:border-oxblood/50"
+        >
+          <span className="micro-label text-[9px] text-onyx/60">Outstanding Follow-Ups →</span>
           <div className="mt-2 flex items-baseline gap-2">
             <span
               className={`font-serif text-3xl tabular-nums ${
@@ -342,10 +369,13 @@ export default async function AdminAgentActivityPage({
           <p className="mt-2 pt-2 text-xs text-onyx/65 hairline-t">
             Leads with 3+ days since last contact
           </p>
-        </div>
+        </a>
 
-        <div className="rounded-xl bg-alabaster/95 p-5 shadow-editorial hairline-border">
-          <span className="micro-label text-[9px] text-onyx/60">Pending Requests</span>
+        <a
+          href="#pending-requests"
+          className="rounded-xl bg-alabaster/95 p-5 shadow-editorial hairline-border transition hover:border-oxblood/50"
+        >
+          <span className="micro-label text-[9px] text-onyx/60">Pending Requests →</span>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="font-serif text-3xl tabular-nums text-onyx">{pendingRequests.length}</span>
             <span className="text-xs text-onyx/55">{acceptedRequests.length} accepted</span>
@@ -353,10 +383,13 @@ export default async function AdminAgentActivityPage({
           <p className="mt-2 pt-2 text-xs text-onyx/65 hairline-t">
             Incoming leads awaiting advisor action
           </p>
-        </div>
+        </a>
 
-        <div className="rounded-xl bg-alabaster/95 p-5 shadow-editorial hairline-border">
-          <span className="micro-label text-[9px] text-onyx/60">Viewings &amp; Touchpoints</span>
+        <a
+          href="#recent-activity"
+          className="rounded-xl bg-alabaster/95 p-5 shadow-editorial hairline-border transition hover:border-oxblood/50"
+        >
+          <span className="micro-label text-[9px] text-onyx/60">Viewings &amp; Touchpoints →</span>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="font-serif text-3xl tabular-nums text-onyx">{upcomingAppointments.length}</span>
             <span className="text-xs text-onyx/55">upcoming</span>
@@ -364,7 +397,7 @@ export default async function AdminAgentActivityPage({
           <p className="mt-2 pt-2 text-xs text-onyx/65 hairline-t">
             {notes.length} notes · {appointments.length} total calendar events
           </p>
-        </div>
+        </a>
       </section>
 
       {/* SYSTEM USAGE BREAKDOWN */}
@@ -405,20 +438,26 @@ export default async function AdminAgentActivityPage({
         </div>
       </section>
 
-      {/* OUTSTANDING FOLLOW-UPS */}
-      {outstandingFollowUps.length > 0 && (
-        <section className="overflow-hidden rounded-xl bg-alabaster/95 shadow-editorial hairline-border">
-          <div className="px-6 py-4 hairline-b">
-            <span className="micro-label text-[9px] text-oxblood">Attention Needed</span>
-            <h2 className="mt-0.5 font-serif text-xl text-onyx">
-              Outstanding Follow-Ups ({outstandingFollowUps.length})
-            </h2>
-          </div>
+      {/* OUTSTANDING FOLLOW-UPS (CLICKABLE TO CLIENT DOSSIER) */}
+      <section id="follow-ups" className="overflow-hidden rounded-xl bg-alabaster/95 shadow-editorial hairline-border">
+        <div className="px-6 py-4 hairline-b">
+          <span className="micro-label text-[9px] text-oxblood">Attention Needed</span>
+          <h2 className="mt-0.5 font-serif text-xl text-onyx">
+            Outstanding Follow-Ups ({outstandingFollowUps.length})
+          </h2>
+        </div>
+        {outstandingFollowUps.length === 0 ? (
+          <p className="px-6 py-5 text-xs text-onyx/60">No quiet or overdue leads right now.</p>
+        ) : (
           <div className="divide-y divide-line">
             {outstandingFollowUps.map((item) => (
-              <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5 text-xs">
+              <Link
+                key={item.id}
+                href={`/dashboard/clients/${item.id}`}
+                className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5 text-xs transition hover:bg-bone/50"
+              >
                 <div>
-                  <p className="font-medium text-onyx">{item.title}</p>
+                  <p className="font-medium text-onyx hover:text-oxblood">{item.title}</p>
                   <p className="mt-0.5 text-onyx/65">{item.recommendedAction}</p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -434,15 +473,16 @@ export default async function AdminAgentActivityPage({
                   >
                     {item.tag}
                   </span>
+                  <span className="micro-label text-[8px] text-oxblood">Open Client →</span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
-        </section>
-      )}
+        )}
+      </section>
 
-      {/* ACTIVE LEADS TABLE */}
-      <section className="overflow-hidden rounded-xl bg-alabaster/95 shadow-editorial hairline-border">
+      {/* ACTIVE LEADS (MOBILE STACKED CARDS + DESKTOP CLICKABLE TABLE) */}
+      <section id="active-leads" className="overflow-hidden rounded-xl bg-alabaster/95 shadow-editorial hairline-border">
         <div className="px-6 py-4 hairline-b">
           <span className="micro-label text-[9px] text-oxblood">Pipeline Oversight</span>
           <h2 className="mt-0.5 font-serif text-xl text-onyx">
@@ -453,66 +493,113 @@ export default async function AdminAgentActivityPage({
         {activeDeals.length === 0 ? (
           <p className="px-6 py-6 text-xs text-onyx/60">No active leads in this advisor’s pipeline yet.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="bg-bone/50 text-onyx/65 hairline-b">
-                  <th className="px-5 py-3 micro-label text-[9px]">Client</th>
-                  <th className="px-5 py-3 micro-label text-[9px]">Property / Interest</th>
-                  <th className="px-5 py-3 micro-label text-[9px]">Stage</th>
-                  <th className="px-5 py-3 micro-label text-[9px]">Deal Value</th>
-                  <th className="px-5 py-3 micro-label text-[9px]">Last Contacted</th>
-                  <th className="px-5 py-3 micro-label text-[9px]">Follow-Up Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {activeDeals.map((d) => (
-                  <tr key={d.id} className="hover:bg-bone/45">
-                    <td className="px-5 py-3.5">
-                      <div className="font-medium text-onyx">{d.clientName}</div>
-                      {d.clientPhone && <div className="text-[11px] text-onyx/55">{d.clientPhone}</div>}
-                    </td>
-                    <td className="px-5 py-3.5 text-onyx/80">{d.propertyTitle}</td>
-                    <td className="px-5 py-3.5">
-                      <span className="rounded-full bg-bone px-2.5 py-0.5 micro-label text-[8px] text-onyx hairline-border">
-                        {d.currentStage}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 tabular-nums text-onyx">
+          <>
+            {/* Mobile Stacked Cards (< md) */}
+            <div className="divide-y divide-line md:hidden">
+              {activeDeals.map((d) => (
+                <Link
+                  key={d.id}
+                  href={`/dashboard/clients/${d.id}`}
+                  className="block space-y-2 p-5 text-xs transition hover:bg-bone/45"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-serif text-base font-medium text-onyx">{d.clientName}</p>
+                      <p className="text-onyx/70">{d.propertyTitle}</p>
+                    </div>
+                    <span className="rounded-full bg-bone px-2.5 py-0.5 micro-label text-[8px] text-onyx hairline-border">
+                      {d.currentStage}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <span className="tabular-nums font-medium text-onyx">
                       {d.dealValue > 0 ? formatMYR(d.dealValue) : '—'}
-                    </td>
-                    <td className="px-5 py-3.5 text-onyx/75">
-                      <div>{formatDate(d.lastContactedAt)}</div>
-                      <div className="text-[11px] text-onyx/50">
-                        {d.daysSinceContact === 0 ? 'Today' : `${d.daysSinceContact}d ago`}
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      {d.urgency === 'overdue' ? (
-                        <span className="rounded-full bg-oxblood px-2.5 py-0.5 micro-label text-[8px] text-[#E8DED2]">
-                          Overdue ({d.daysSinceContact}d)
-                        </span>
-                      ) : d.urgency === 'due_soon' ? (
-                        <span className="rounded-full bg-amber-900/12 px-2.5 py-0.5 micro-label text-[8px] text-amber-900">
-                          Quiet ({d.daysSinceContact}d)
-                        </span>
-                      ) : (
-                        <span className="rounded-full bg-emerald-900/10 px-2.5 py-0.5 micro-label text-[8px] text-emerald-900">
-                          On Track
-                        </span>
-                      )}
-                    </td>
+                    </span>
+                    <span className="text-[11px] text-onyx/60">
+                      Last contact: {d.daysSinceContact === 0 ? 'Today' : `${d.daysSinceContact}d ago`}
+                    </span>
+                    <span className="micro-label text-[8px] text-oxblood">Open →</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            {/* Desktop Table (md+) */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="bg-bone/50 text-onyx/65 hairline-b">
+                    <th className="px-5 py-3 micro-label text-[9px]">Client</th>
+                    <th className="px-5 py-3 micro-label text-[9px]">Property / Interest</th>
+                    <th className="px-5 py-3 micro-label text-[9px]">Stage</th>
+                    <th className="px-5 py-3 micro-label text-[9px]">Deal Value</th>
+                    <th className="px-5 py-3 micro-label text-[9px]">Last Contacted</th>
+                    <th className="px-5 py-3 micro-label text-[9px]">Follow-Up Status</th>
+                    <th className="px-5 py-3 micro-label text-[9px]">Workspace</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {activeDeals.map((d) => (
+                    <tr key={d.id} className="hover:bg-bone/45">
+                      <td className="px-5 py-3.5">
+                        <Link
+                          href={`/dashboard/clients/${d.id}`}
+                          className="font-medium text-onyx hover:text-oxblood hover:underline"
+                        >
+                          {d.clientName}
+                        </Link>
+                        {d.clientPhone && <div className="text-[11px] text-onyx/55">{d.clientPhone}</div>}
+                      </td>
+                      <td className="px-5 py-3.5 text-onyx/80">{d.propertyTitle}</td>
+                      <td className="px-5 py-3.5">
+                        <span className="rounded-full bg-bone px-2.5 py-0.5 micro-label text-[8px] text-onyx hairline-border">
+                          {d.currentStage}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 tabular-nums text-onyx">
+                        {d.dealValue > 0 ? formatMYR(d.dealValue) : '—'}
+                      </td>
+                      <td className="px-5 py-3.5 text-onyx/75">
+                        <div>{formatDate(d.lastContactedAt)}</div>
+                        <div className="text-[11px] text-onyx/50">
+                          {d.daysSinceContact === 0 ? 'Today' : `${d.daysSinceContact}d ago`}
+                        </div>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        {d.urgency === 'overdue' ? (
+                          <span className="rounded-full bg-oxblood px-2.5 py-0.5 micro-label text-[8px] text-[#E8DED2]">
+                            Overdue ({d.daysSinceContact}d)
+                          </span>
+                        ) : d.urgency === 'due_soon' ? (
+                          <span className="rounded-full bg-amber-900/12 px-2.5 py-0.5 micro-label text-[8px] text-amber-900">
+                            Quiet ({d.daysSinceContact}d)
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-emerald-900/10 px-2.5 py-0.5 micro-label text-[8px] text-emerald-900">
+                            On Track
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <Link
+                          href={`/dashboard/clients/${d.id}`}
+                          className="whitespace-nowrap micro-label text-[9px] text-oxblood hover:underline"
+                        >
+                          Inspect →
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
 
-      {/* PENDING REQUESTS + RECENT ACTIVITY */}
+      {/* PENDING REQUESTS + RECENT ACTIVITY (WITH CLIENT CONTEXT & CLICKABLE LINKS) */}
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <div className="overflow-hidden rounded-xl bg-alabaster/95 shadow-editorial hairline-border">
+        <div id="pending-requests" className="overflow-hidden rounded-xl bg-alabaster/95 shadow-editorial hairline-border">
           <div className="px-6 py-4 hairline-b">
             <h2 className="font-serif text-xl text-onyx">
               Pending Incoming Requests ({pendingRequests.length})
@@ -524,14 +611,16 @@ export default async function AdminAgentActivityPage({
             <div className="divide-y divide-line">
               {pendingRequests.map((r) => {
                 const propTitle = (r.properties as unknown as { title: string | null } | null)?.title;
+                const phone = (r.client_phone as string | null) ?? null;
                 return (
-                  <div key={r.id as string} className="flex items-center justify-between gap-3 px-6 py-3.5 text-xs">
+                  <div key={r.id as string} className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5 text-xs">
                     <div>
                       <p className="font-medium text-onyx">
-                        {(r.client_name as string | null) ?? 'Client'} — {propTitle ?? (r.preferred_location as string | null) ?? 'General Enquiry'}
+                        {(r.client_name as string | null) ?? 'Client'} —{' '}
+                        {propTitle ?? (r.preferred_location as string | null) ?? 'General Enquiry'}
                       </p>
                       <p className="mt-0.5 text-onyx/60">
-                        SLA deadline: {formatDateTime(r.sla_deadline as string | null)}
+                        {phone ? `${phone} · ` : ''}SLA deadline: {formatDateTime(r.sla_deadline as string | null)}
                       </p>
                     </div>
                     <span className="rounded-full bg-bone px-2.5 py-0.5 micro-label text-[8px] text-onyx hairline-border">
@@ -544,7 +633,7 @@ export default async function AdminAgentActivityPage({
           )}
         </div>
 
-        <div className="overflow-hidden rounded-xl bg-alabaster/95 shadow-editorial hairline-border">
+        <div id="recent-activity" className="overflow-hidden rounded-xl bg-alabaster/95 shadow-editorial hairline-border">
           <div className="px-6 py-4 hairline-b">
             <h2 className="font-serif text-xl text-onyx">Recent Interaction Notes &amp; Activity</h2>
           </div>
@@ -553,31 +642,54 @@ export default async function AdminAgentActivityPage({
           ) : (
             <div className="divide-y divide-line">
               {[
-                ...notes.slice(0, 6).map((n) => ({
-                  id: `note-${n.id as string}`,
-                  label: 'Note',
-                  body: n.body as string,
-                  at: n.created_at as string,
-                })),
-                ...activities.slice(0, 6).map((a) => ({
-                  id: `act-${a.id as string}`,
-                  label: 'Pipeline',
-                  body: a.event as string,
-                  at: a.created_at as string,
-                })),
+                ...notes.slice(0, 6).map((n) => {
+                  const txId = n.transaction_id as string;
+                  const deal = dealById.get(txId);
+                  return {
+                    id: `note-${n.id as string}`,
+                    txId,
+                    clientLabel: deal ? `${deal.clientName} (${deal.propertyTitle})` : null,
+                    label: 'Note',
+                    body: n.body as string,
+                    at: n.created_at as string,
+                  };
+                }),
+                ...activities.slice(0, 6).map((a) => {
+                  const txId = a.entity_id as string;
+                  const deal = dealById.get(txId);
+                  return {
+                    id: `act-${a.id as string}`,
+                    txId,
+                    clientLabel: deal ? `${deal.clientName} (${deal.propertyTitle})` : null,
+                    label: 'Pipeline',
+                    body: a.event as string,
+                    at: a.created_at as string,
+                  };
+                }),
               ]
                 .sort((a, b) => (b.at > a.at ? 1 : -1))
                 .slice(0, 8)
                 .map((item) => (
-                  <div key={item.id} className="flex items-start justify-between gap-3 px-6 py-3.5 text-xs">
+                  <Link
+                    key={item.id}
+                    href={`/dashboard/clients/${item.txId}`}
+                    className="flex items-start justify-between gap-3 px-6 py-3.5 text-xs transition hover:bg-bone/45"
+                  >
                     <div>
-                      <span className="mr-2 rounded bg-bone px-1.5 py-0.5 micro-label text-[8px] text-oxblood hairline-border">
-                        {item.label}
-                      </span>
-                      <span className="text-onyx/85">{item.body}</span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded bg-bone px-1.5 py-0.5 micro-label text-[8px] text-oxblood hairline-border">
+                          {item.label}
+                        </span>
+                        {item.clientLabel && (
+                          <span className="font-medium text-onyx hover:text-oxblood">
+                            {item.clientLabel}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-onyx/80">{item.body}</p>
                     </div>
                     <span className="shrink-0 text-[11px] text-onyx/50">{formatDateTime(item.at)}</span>
-                  </div>
+                  </Link>
                 ))}
             </div>
           )}

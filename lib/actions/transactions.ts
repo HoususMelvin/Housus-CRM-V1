@@ -75,6 +75,7 @@ export async function addManualClient(input: ManualClientInput): Promise<ActionR
     }
   }
 
+  revalidatePath('/dashboard');
   revalidatePath('/dashboard/clients');
   revalidatePath('/dashboard/pipeline');
   return { ok: true };
@@ -91,6 +92,7 @@ export async function addManualClientsBulk(rows: ManualClientInput[]): Promise<A
   const { error } = await supabase.from('transactions').insert(valid.map((r) => normalizeManualClient(r, user.id)));
   if (error) return { ok: false, error: error.message };
 
+  revalidatePath('/dashboard');
   revalidatePath('/dashboard/clients');
   revalidatePath('/dashboard/pipeline');
   return { ok: true, count: valid.length };
@@ -111,6 +113,7 @@ export async function deleteManualClient(transactionId: string): Promise<ActionR
   if (error) return { ok: false, error: error.message };
   if (!deleted) return { ok: false, error: 'Client not found or cannot be deleted.' };
 
+  revalidatePath('/dashboard');
   revalidatePath('/dashboard/clients');
   revalidatePath('/dashboard/pipeline');
   return { ok: true };
@@ -133,7 +136,34 @@ export async function advanceStage(transactionId: string, toStage: string): Prom
   const { error } = await supabase.from('transactions').update({ current_stage: toStage }).eq('id', transactionId);
   if (error) return { ok: false, error: error.message };
 
+  revalidatePath('/dashboard');
   revalidatePath('/dashboard/pipeline');
+  revalidatePath('/dashboard/clients');
+  revalidatePath(`/dashboard/clients/${transactionId}`);
+  revalidatePath(`/dashboard/transactions/${transactionId}`);
+  return { ok: true };
+}
+
+export async function setTransactionArchived(transactionId: string, archived: boolean): Promise<ActionResult> {
+  const supabase = await createServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: 'Not signed in.' };
+
+  const { data: updated, error } = await supabase
+    .from('transactions')
+    .update({ is_dead: archived })
+    .eq('id', transactionId)
+    .eq('agent_id', user.id)
+    .select('id')
+    .maybeSingle();
+  if (error) return { ok: false, error: error.message };
+  if (!updated) return { ok: false, error: 'Deal not found.' };
+
+  revalidatePath('/dashboard');
+  revalidatePath('/dashboard/pipeline');
+  revalidatePath('/dashboard/clients');
+  revalidatePath(`/dashboard/clients/${transactionId}`);
+  revalidatePath(`/dashboard/transactions/${transactionId}`);
   return { ok: true };
 }
 
@@ -156,6 +186,7 @@ export async function updateLeadQuality(transactionId: string, quality: string):
   if (error) return { ok: false, error: error.message };
   if (!updated) return { ok: false, error: 'Client not found.' };
 
+  revalidatePath('/dashboard');
   revalidatePath(`/dashboard/clients/${transactionId}`);
   revalidatePath('/dashboard/clients');
   return { ok: true };
@@ -179,6 +210,8 @@ export async function addNote(transactionId: string, body: string): Promise<Acti
   const { error } = await supabase.from('notes').insert({ transaction_id: transactionId, author_id: user.id, body: trimmed });
   if (error) return { ok: false, error: error.message };
 
+  revalidatePath('/dashboard');
   revalidatePath(`/dashboard/clients/${transactionId}`);
+  revalidatePath(`/dashboard/transactions/${transactionId}`);
   return { ok: true };
 }

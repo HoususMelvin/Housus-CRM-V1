@@ -4,7 +4,11 @@ import { createServerClient } from '@/lib/supabase/server';
 
 type ActionResult = { ok: true } | { ok: false; error: string };
 
-export async function updateTransactionFinancials(transactionId: string, dealValue: number | null, commissionRate: number | null): Promise<ActionResult> {
+export async function updateTransactionFinancials(
+  transactionId: string,
+  dealValue: number | null,
+  commissionRate: number | null,
+): Promise<ActionResult> {
   if (dealValue !== null && (!Number.isFinite(dealValue) || dealValue < 0)) {
     return { ok: false, error: 'Deal value must be a non-negative number.' };
   }
@@ -19,10 +23,15 @@ export async function updateTransactionFinancials(transactionId: string, dealVal
   const { data: transaction } = await supabase.from('transactions').select('agent_id').eq('id', transactionId).single();
   if (!transaction || transaction.agent_id !== user.id) return { ok: false, error: 'Not your transaction.' };
 
-  const { error } = await supabase.from('transactions').update({ deal_value: dealValue, commission_rate: commissionRate }).eq('id', transactionId);
+  const { error } = await supabase
+    .from('transactions')
+    .update({ deal_value: dealValue, commission_rate: commissionRate })
+    .eq('id', transactionId);
   if (error) return { ok: false, error: error.message };
 
   revalidatePath(`/dashboard/transactions/${transactionId}`);
+  revalidatePath(`/dashboard/clients/${transactionId}`);
+  revalidatePath('/dashboard');
   return { ok: true };
 }
 
@@ -33,7 +42,11 @@ export async function addChecklistItem(transactionId: string, name: string): Pro
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: 'Not signed in.' };
 
-  const { data: transaction } = await supabase.from('transactions').select('agent_id, current_stage').eq('id', transactionId).single();
+  const { data: transaction } = await supabase
+    .from('transactions')
+    .select('agent_id, current_stage')
+    .eq('id', transactionId)
+    .single();
   if (!transaction || transaction.agent_id !== user.id) return { ok: false, error: 'Not your transaction.' };
 
   const { error } = await supabase.from('documents').insert({
@@ -45,10 +58,16 @@ export async function addChecklistItem(transactionId: string, name: string): Pro
   if (error) return { ok: false, error: error.message };
 
   revalidatePath(`/dashboard/transactions/${transactionId}`);
+  revalidatePath(`/dashboard/clients/${transactionId}`);
+  revalidatePath('/dashboard');
   return { ok: true };
 }
 
-export async function updateDocumentStatus(documentId: string, transactionId: string, status: 'pending' | 'verified' | 'rejected'): Promise<ActionResult> {
+export async function updateDocumentStatus(
+  documentId: string,
+  transactionId: string,
+  status: 'pending' | 'verified' | 'rejected',
+): Promise<ActionResult> {
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: 'Not signed in.' };
@@ -64,5 +83,28 @@ export async function updateDocumentStatus(documentId: string, transactionId: st
   if (error) return { ok: false, error: error.message };
 
   revalidatePath(`/dashboard/transactions/${transactionId}`);
+  revalidatePath(`/dashboard/clients/${transactionId}`);
+  revalidatePath('/dashboard');
+  return { ok: true };
+}
+
+export async function deleteChecklistItem(documentId: string, transactionId: string): Promise<ActionResult> {
+  const supabase = await createServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: 'Not signed in.' };
+
+  const { data: transaction } = await supabase.from('transactions').select('agent_id').eq('id', transactionId).single();
+  if (!transaction || transaction.agent_id !== user.id) return { ok: false, error: 'Not your transaction.' };
+
+  const { error } = await supabase
+    .from('documents')
+    .delete()
+    .eq('id', documentId)
+    .eq('transaction_id', transactionId);
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath(`/dashboard/transactions/${transactionId}`);
+  revalidatePath(`/dashboard/clients/${transactionId}`);
+  revalidatePath('/dashboard');
   return { ok: true };
 }

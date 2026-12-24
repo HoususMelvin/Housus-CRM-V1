@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Building2, Calculator, Check, Copy } from "lucide-react";
-import type { CalculatorProperty } from "@/data/dashboard";
+import { Building2, Calculator, Check, Copy, FileText, MessageCircle } from "lucide-react";
+import { StyledSelect } from "@/components/ui/StyledSelect";
+import type { CalculatorProperty, DealRecord } from "@/data/dashboard";
 import { calculatePropertyLoan } from "@/lib/loan-calculator";
+import { toWhatsAppHref } from "@/lib/contact-links";
 
 function formatMYR(amount: number): string {
   return `RM ${amount.toLocaleString("en-MY")}`;
@@ -11,10 +13,14 @@ function formatMYR(amount: number): string {
 
 export function LoanCalculator({
   properties,
+  deals = [],
   onCopySummary,
+  onSaveToClientNote,
 }: {
   properties: CalculatorProperty[];
+  deals?: DealRecord[];
   onCopySummary?: () => void;
+  onSaveToClientNote?: (dealId: string, summaryText: string) => Promise<void>;
 }) {
   const [mode, setMode] = useState<"inventory" | "custom">(
     properties.length > 0 ? "inventory" : "custom",
@@ -46,6 +52,14 @@ export function LoanCalculator({
   const [interestRatePct, setInterestRatePct] = useState<number>(4.1);
   const [tenureYears, setTenureYears] = useState<number>(30);
   const [copied, setCopied] = useState(false);
+  const [targetDealId, setTargetDealId] = useState<string>("");
+  const [savingNote, setSavingNote] = useState(false);
+
+  const activeDeals = useMemo(() => deals.filter((d) => !d.isArchived), [deals]);
+  const selectedDeal = useMemo(
+    () => activeDeals.find((d) => d.id === targetDealId) ?? null,
+    [activeDeals, targetDealId],
+  );
 
   const effectivePrice =
     mode === "inventory"
@@ -68,6 +82,25 @@ export function LoanCalculator({
     [effectivePrice, downpaymentPct, interestRatePct, tenureYears, effectiveSqFt],
   );
 
+  function buildSummaryText(): string {
+    const projectLabel =
+      mode === "inventory" && selectedProperty
+        ? `${selectedProperty.title}${selectedUnit ? ` — ${selectedUnit.type}` : ""}`
+        : "Custom Property Estimate";
+
+    return [
+      `*Housus Financing Estimate — ${projectLabel}*`,
+      `Property Price: ${formatMYR(result.price)}${result.pricePerSqFt ? ` (${formatMYR(result.pricePerSqFt)}/sq.ft)` : ""}`,
+      `Downpayment (${downpaymentPct}%): ${formatMYR(result.downpaymentAmount)}`,
+      `Loan Amount (${100 - downpaymentPct}%): ${formatMYR(result.loanAmount)}`,
+      `Rate & Tenure: ${interestRatePct.toFixed(2)}% p.a. • ${tenureYears} years`,
+      `Est. Monthly Installment: ${formatMYR(result.monthlyInstallment)} / month`,
+      `Est. MOT + Loan Stamp Duty: ${formatMYR(result.motStampDuty + result.loanStampDuty)}`,
+      `Total Upfront Cash Needed: ${formatMYR(result.totalUpfrontCash)}`,
+      `Recommended Min. Gross Income: ${formatMYR(result.recommendedMinIncome)} / month`,
+    ].join("\n");
+  }
+
   function handlePropertyChange(nextId: string) {
     setSelectedPropertyId(nextId);
     const nextProp = properties.find((p) => p.id === nextId);
@@ -89,25 +122,9 @@ export function LoanCalculator({
   }
 
   async function handleCopy() {
-    const projectLabel =
-      mode === "inventory" && selectedProperty
-        ? `${selectedProperty.title}${selectedUnit ? ` — ${selectedUnit.type}` : ""}`
-        : "Custom Property Estimate";
-
-    const lines = [
-      `*Housus Financing Estimate — ${projectLabel}*`,
-      `Property Price: ${formatMYR(result.price)}${result.pricePerSqFt ? ` (${formatMYR(result.pricePerSqFt)}/sq.ft)` : ""}`,
-      `Downpayment (${downpaymentPct}%): ${formatMYR(result.downpaymentAmount)}`,
-      `Loan Amount (${100 - downpaymentPct}%): ${formatMYR(result.loanAmount)}`,
-      `Rate & Tenure: ${interestRatePct.toFixed(2)}% p.a. • ${tenureYears} years`,
-      `Est. Monthly Installment: ${formatMYR(result.monthlyInstallment)} / month`,
-      `Est. MOT + Loan Stamp Duty: ${formatMYR(result.motStampDuty + result.loanStampDuty)}`,
-      `Total Upfront Cash Needed: ${formatMYR(result.totalUpfrontCash)}`,
-      `Recommended Min. Gross Income: ${formatMYR(result.recommendedMinIncome)} / month`,
-    ];
-
+    const text = buildSummaryText();
     try {
-      await navigator.clipboard.writeText(lines.join("\n"));
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       onCopySummary?.();
       setTimeout(() => setCopied(false), 2000);
@@ -115,6 +132,17 @@ export function LoanCalculator({
       // Clipboard blocked in non-HTTPS contexts; ignore silently.
     }
   }
+
+  async function handleSaveToClient() {
+    if (!targetDealId || !onSaveToClientNote) return;
+    setSavingNote(true);
+    await onSaveToClientNote(targetDealId, buildSummaryText().replace(/\*/g, ""));
+    setSavingNote(false);
+  }
+
+  const clientWhatsAppHref = selectedDeal
+    ? toWhatsAppHref(selectedDeal.clientPhone, buildSummaryText())
+    : null;
 
   return (
     <section className="space-y-6">
@@ -163,37 +191,39 @@ export function LoanCalculator({
                 <label className="micro-label text-[9px] text-onyx/60">Project</label>
                 <div className="relative mt-1.5">
                   <Building2
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-oxblood/60"
+                    className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-oxblood/60"
                     aria-hidden
                   />
-                  <select
+                  <StyledSelect
                     value={selectedProperty.id}
                     onChange={(e) => handlePropertyChange(e.target.value)}
-                    className="w-full rounded-lg bg-bone py-2.5 pl-9 pr-3 text-xs text-onyx hairline-border focus:outline-none focus:ring-1 focus:ring-oxblood"
+                    wrapperClassName="w-full"
+                    className="rounded-lg py-2.5 pl-9 text-xs"
                   >
                     {properties.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.title} ({p.area})
                       </option>
                     ))}
-                  </select>
+                  </StyledSelect>
                 </div>
               </div>
 
               {selectedProperty.units.length > 0 && (
                 <div>
                   <label className="micro-label text-[9px] text-onyx/60">Unit Layout</label>
-                  <select
+                  <StyledSelect
                     value={selectedUnit?.type ?? ""}
                     onChange={(e) => handleUnitChange(e.target.value)}
-                    className="mt-1.5 w-full rounded-lg bg-bone px-3 py-2.5 text-xs text-onyx hairline-border focus:outline-none focus:ring-1 focus:ring-oxblood"
+                    wrapperClassName="mt-1.5 w-full"
+                    className="rounded-lg py-2.5 text-xs"
                   >
                     {selectedProperty.units.map((u) => (
                       <option key={u.type} value={u.type}>
                         {u.label} — From {formatMYR(u.priceFrom)}
                       </option>
                     ))}
-                  </select>
+                  </StyledSelect>
                 </div>
               )}
 
@@ -291,6 +321,55 @@ export function LoanCalculator({
               />
             </div>
           </div>
+
+          {/* LINK ESTIMATE TO AN ACTIVE CLIENT */}
+          {activeDeals.length > 0 && (
+            <div className="space-y-3 pt-4 hairline-t">
+              <label className="block micro-label text-[9px] text-oxblood">
+                Attach or Send Estimate to Client
+              </label>
+              <StyledSelect
+                value={targetDealId}
+                onChange={(e) => setTargetDealId(e.target.value)}
+                wrapperClassName="w-full"
+                className="rounded-lg py-2.5 text-xs"
+              >
+                <option value="">Select active client / deal…</option>
+                {activeDeals.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.buyer} — {d.property}
+                  </option>
+                ))}
+              </StyledSelect>
+
+              {targetDealId && (
+                <div className="flex flex-wrap gap-2">
+                  {onSaveToClientNote && (
+                    <button
+                      type="button"
+                      disabled={savingNote}
+                      onClick={handleSaveToClient}
+                      className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-oxblood px-3.5 py-2.5 micro-label text-[9px] text-[#E8DED2] transition hover:bg-mahogany disabled:opacity-55"
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                      {savingNote ? "Saving Note…" : "Save to Client Notes"}
+                    </button>
+                  )}
+                  {clientWhatsAppHref && (
+                    <a
+                      href={clientWhatsAppHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-bone px-3.5 py-2.5 micro-label text-[9px] text-onyx hairline-border transition hover:border-oxblood hover:text-oxblood"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      Send on WhatsApp
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* RIGHT: BREAKDOWN */}
@@ -326,7 +405,7 @@ export function LoanCalculator({
                 <dt className="text-taupe/80">Total Interest ({tenureYears} yrs)</dt>
                 <dd className="font-medium tabular-nums">{formatMYR(result.totalInterest)}</dd>
               </div>
-              <div className="my-2 border-t border-taupe/15 pt-2.5 flex justify-between">
+              <div className="my-2 flex justify-between border-t border-taupe/15 pt-2.5">
                 <dt className="text-taupe/80">Est. MOT Stamp Duty</dt>
                 <dd className="font-medium tabular-nums">{formatMYR(result.motStampDuty)}</dd>
               </div>
@@ -338,7 +417,7 @@ export function LoanCalculator({
                 <dt>Total Upfront Cash (DP + Stamp Duties)</dt>
                 <dd className="tabular-nums">{formatMYR(result.totalUpfrontCash)}</dd>
               </div>
-              <div className="mt-2 border-t border-taupe/15 pt-2.5 flex justify-between">
+              <div className="mt-2 flex justify-between border-t border-taupe/15 pt-2.5">
                 <dt className="text-taupe/80">Min. Recommended Gross Income (33% DSR)</dt>
                 <dd className="font-medium tabular-nums">{formatMYR(result.recommendedMinIncome)} / mo</dd>
               </div>

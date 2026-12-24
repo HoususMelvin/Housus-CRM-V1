@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { updateSetting } from '@/lib/actions/admin';
 
@@ -17,7 +17,17 @@ export function SettingsConsole({ settings }: { settings: SettingItem[] }) {
     Object.fromEntries(settings.map((s) => [s.key, s.value])),
   );
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [savingKey, setSavingKey] = useState<string | null>(null);
+  const [savingAll, setSavingAll] = useState(false);
+
+  function notify(msg: string) {
+    setFeedback(msg);
+    setToast(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 3500);
+  }
 
   async function handleSave(key: string) {
     setSavingKey(key);
@@ -25,18 +35,44 @@ export function SettingsConsole({ settings }: { settings: SettingItem[] }) {
     const res = await updateSetting(key, values[key] ?? '');
     setSavingKey(null);
     if (!res.ok) {
-      setFeedback(res.error);
+      notify(res.error);
       return;
     }
-    setFeedback(`Saved "${key}".`);
+    notify(`Saved "${key}".`);
+    router.refresh();
+  }
+
+  async function handleSaveAll() {
+    setSavingAll(true);
+    setFeedback(null);
+    for (const s of settings) {
+      const res = await updateSetting(s.key, values[s.key] ?? '');
+      if (!res.ok) {
+        setSavingAll(false);
+        notify(res.error);
+        return;
+      }
+    }
+    setSavingAll(false);
+    notify('All routing and SLA settings saved.');
     router.refresh();
   }
 
   return (
     <div className="space-y-8">
-      <div>
-        <span className="micro-label text-oxblood">Routing &amp; SLA Configuration</span>
-        <h1 className="mt-1 font-serif text-3xl text-onyx">System Settings</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span className="micro-label text-oxblood">Routing &amp; SLA Configuration</span>
+          <h1 className="mt-1 font-serif text-3xl text-onyx">System Settings</h1>
+        </div>
+        <button
+          type="button"
+          disabled={savingAll}
+          onClick={handleSaveAll}
+          className="cursor-pointer rounded-lg bg-oxblood px-5 py-2.5 micro-label text-[10px] text-[#E8DED2] transition hover:bg-mahogany disabled:opacity-50"
+        >
+          {savingAll ? 'Saving All…' : 'Save All Settings'}
+        </button>
       </div>
 
       {feedback && (
@@ -57,7 +93,7 @@ export function SettingsConsole({ settings }: { settings: SettingItem[] }) {
               />
               <button
                 type="button"
-                disabled={savingKey === s.key}
+                disabled={savingKey === s.key || savingAll}
                 onClick={() => handleSave(s.key)}
                 className="cursor-pointer rounded-lg bg-oxblood px-4 py-2.5 micro-label text-[9px] text-[#E8DED2] hover:bg-mahogany disabled:opacity-50"
               >
@@ -66,6 +102,15 @@ export function SettingsConsole({ settings }: { settings: SettingItem[] }) {
             </div>
           </div>
         ))}
+      </div>
+
+      {/* Floating Editorial Toast */}
+      <div
+        className={`pointer-events-none fixed bottom-6 right-6 z-50 max-w-sm rounded-xl border border-taupe/30 bg-mahogany px-5 py-4 text-[#E8DED2] shadow-2xl transition-all duration-300 ${
+          toast ? 'translate-y-0 opacity-100' : 'translate-y-24 opacity-0'
+        }`}
+      >
+        <p className="text-xs leading-relaxed">{toast}</p>
       </div>
     </div>
   );

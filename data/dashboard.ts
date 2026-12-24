@@ -1,3 +1,5 @@
+import type { Role } from "@/lib/types";
+
 export type AppointmentType = "viewing" | "call" | "meeting" | "task";
 
 export type Appointment = {
@@ -5,6 +7,9 @@ export type Appointment = {
   title: string;
   type: AppointmentType;
   scheduledAt: string;
+  completed?: boolean;
+  dealId?: string | null;
+  dealLabel?: string | null;
 };
 
 export type DashboardTab =
@@ -28,13 +33,27 @@ export const PIPELINE_STAGES = [
 
 export type PipelineStage = (typeof PIPELINE_STAGES)[number];
 
+export type FollowUpUrgency = "overdue" | "due_soon" | "on_track";
+
+export type DealPendingDoc = {
+  id: string;
+  name: string;
+  status: string;
+};
+
 export type DealRecord = {
   id: string;
+  shortRef: string;
+  requestId: string | null;
   property: string;
   enclave: string;
   price: number;
+  commissionRate: number;
   buyer: string;
   buyerOrigin: string;
+  clientPhone: string | null;
+  clientEmail: string | null;
+  transactionType: string;
   stage: PipelineStage;
   fee: number;
   probability: number;
@@ -43,6 +62,18 @@ export type DealRecord = {
   financing: string;
   preferences: string;
   notes: string[];
+  isArchived: boolean;
+  isManual: boolean;
+  lastContactedAt: string;
+  daysSinceContact: number;
+  followUpUrgency: FollowUpUrgency;
+  temperature: "hot" | "warm" | "cold" | null;
+  leadQuality: string | null;
+  pendingDocsCount: number;
+  verifiedDocsCount: number;
+  totalDocsCount: number;
+  pendingDocNames: string[];
+  pendingDocs: DealPendingDoc[];
 };
 
 export type ListingSpotlight = {
@@ -62,9 +93,9 @@ export type AgendaItem = {
   meta: string;
   type: AppointmentType;
   completed: boolean;
+  dealId?: string | null;
+  dealLabel?: string | null;
 };
-
-export type FollowUpUrgency = "overdue" | "due_soon" | "on_track";
 
 export type FollowUpTask = {
   id: string;
@@ -101,11 +132,16 @@ export type CalculatorProperty = {
 export type IncomingRequest = {
   id: string;
   clientName: string;
+  clientPhone: string | null;
+  clientEmail: string | null;
+  message: string | null;
+  slaDeadline: string | null;
   source: string;
   property: string;
   budget: string;
   receivedAt: string;
   status: "Assigned" | "Accepted";
+  acceptedDealId: string | null;
 };
 
 export type NotificationItem = {
@@ -114,6 +150,8 @@ export type NotificationItem = {
   detail: string;
   time: string;
   unread: boolean;
+  dealId?: string | null;
+  targetTab?: DashboardTab | null;
 };
 
 export type AgentProfileSummary = {
@@ -121,6 +159,7 @@ export type AgentProfileSummary = {
   name: string;
   initials: string;
   role: string;
+  rawRole: Role;
   title: string;
   license: string;
   email: string;
