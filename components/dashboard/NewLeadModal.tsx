@@ -12,13 +12,13 @@ export function NewLeadModal({
 }: {
   open: boolean;
   onClose: () => void;
-  onCreate: (deal: Omit<DealRecord, "id" | "fee" | "probability" | "notes">) => void;
+  onCreate: (deal: Omit<DealRecord, "id" | "fee" | "probability" | "notes"> & { notes?: string[] }) => void;
 }) {
   const [property, setProperty] = useState("");
   const [enclave, setEnclave] = useState("KLCC");
   const [price, setPrice] = useState("");
   const [buyer, setBuyer] = useState("");
-  const [stage, setStage] = useState<PipelineStage>("New Request");
+  const [stage, setStage] = useState<PipelineStage>("New Lead");
   const [notes, setNotes] = useState("");
 
   if (!open) return null;
@@ -38,11 +38,12 @@ export function NewLeadModal({
       legalStatus: notes.trim() || "New lead logged on agent desk.",
       financing: "To be verified",
       preferences: notes.trim() || "Initial client preferences pending.",
+      notes: notes.trim() ? [notes.trim()] : [],
     });
     setProperty("");
     setPrice("");
     setBuyer("");
-    setStage("New Request");
+    setStage("New Lead");
     setNotes("");
     onClose();
   }

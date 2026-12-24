@@ -12,16 +12,17 @@ export type DashboardTab =
   | "pipeline"
   | "clients"
   | "calendar"
+  | "calculator"
   | "requests"
   | "notifications"
   | "profile";
 
 export const PIPELINE_STAGES = [
-  "New Request",
-  "Applied",
-  "Client Selected",
-  "In Progress",
-  "Docs Pending",
+  "New Lead",
+  "Contacted",
+  "In Discussion",
+  "Viewing",
+  "Proposal",
   "Closed",
 ] as const;
 
@@ -63,11 +64,38 @@ export type AgendaItem = {
   completed: boolean;
 };
 
+export type FollowUpUrgency = "overdue" | "due_soon" | "on_track";
+
 export type FollowUpTask = {
   id: string;
   title: string;
   tag: string;
+  urgency: FollowUpUrgency;
+  daysSinceContact: number;
+  stage: string;
+  recommendedAction: string;
   completed: boolean;
+};
+
+export type CalculatorUnitOption = {
+  type: string;
+  label: string;
+  bedrooms: number;
+  bathrooms: number;
+  builtUp: number;
+  priceFrom: number;
+  priceTo: number;
+};
+
+export type CalculatorProperty = {
+  id: string;
+  slug: string;
+  title: string;
+  area: string;
+  basePrice: number;
+  baseSize: number;
+  tenure: string;
+  units: CalculatorUnitOption[];
 };
 
 export type IncomingRequest = {
@@ -98,6 +126,12 @@ export type AgentProfileSummary = {
   email: string;
   phone: string;
   focusAreas: string[];
+  renNumber: string | null;
+  photoUrl: string | null;
+  specialties: string[];
+  blurb: string | null;
+  quote: string | null;
+  needsOnboarding: boolean;
 };
 
 export type EnclaveActivityRow = {
@@ -110,6 +144,7 @@ export type DashboardInitialData = {
   profile: AgentProfileSummary;
   deals: DealRecord[];
   spotlights: ListingSpotlight[];
+  calculatorProperties: CalculatorProperty[];
   agenda: AgendaItem[];
   followUps: FollowUpTask[];
   requests: IncomingRequest[];

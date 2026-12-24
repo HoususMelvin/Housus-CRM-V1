@@ -11,18 +11,35 @@ export async function acceptRequest(requestId: string): Promise<ActionResult> {
 
   const { data: request } = await supabase.from('requests').select('*').eq('id', requestId).single();
   if (!request || request.assigned_agent_id !== user.id) return { ok: false, error: 'Not assigned to you.' };
+  if (request.status !== 'assigned') return { ok: false, error: 'This request has already been processed.' };
 
-  const { error: updateError } = await supabase.from('requests').update({ status: 'selected' }).eq('id', requestId);
+  const { data: claimed, error: updateError } = await supabase
+    .from('requests')
+    .update({ status: 'selected' })
+    .eq('id', requestId)
+    .eq('assigned_agent_id', user.id)
+    .eq('status', 'assigned')
+    .select('id')
+    .maybeSingle();
   if (updateError) return { ok: false, error: updateError.message };
+  if (!claimed) return { ok: false, error: 'This request has already been processed.' };
 
   const { error: insertError } = await supabase.from('transactions').insert({
     request_id: requestId,
     agent_id: user.id,
     client_id: request.client_id,
-    type: request.transaction_type,
-    current_stage: 'New Request',
+    type: request.transaction_type ?? 'buy',
+    current_stage: 'New Lead',
   });
-  if (insertError) return { ok: false, error: insertError.message };
+  if (insertError) {
+    // Roll back status if transaction creation failed so the request isn't orphaned in 'selected'
+    await supabase
+      .from('requests')
+      .update({ status: 'assigned' })
+      .eq('id', requestId)
+      .eq('assigned_agent_id', user.id);
+    return { ok: false, error: insertError.message };
+  }
 
   revalidatePath('/dashboard/requests');
   revalidatePath('/dashboard/pipeline');

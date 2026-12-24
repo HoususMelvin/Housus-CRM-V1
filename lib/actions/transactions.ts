@@ -5,7 +5,7 @@ import { canAdvance, PIPELINE_STAGES } from '@/lib/pipeline';
 
 type ActionResult = { ok: true } | { ok: false; error: string };
 
-const TRANSACTION_TYPES = ['buy', 'sell', 'rental'];
+const TRANSACTION_TYPES = ['buy', 'sell', 'rental', 'property_management'];
 
 // Temperature is derived elsewhere from last_contacted_at recency (see lib/lead-temperature.ts),
 // so "setting" it on a manually-added client means backdating last_contacted_at to match.
@@ -50,9 +50,10 @@ export async function addManualClient(input: ManualClientInput): Promise<ActionR
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: 'Not signed in.' };
 
+  const payload = normalizeManualClient(input, user.id);
   const { data: inserted, error } = await supabase
     .from('transactions')
-    .insert(normalizeManualClient(input, user.id))
+    .insert(payload)
     .select('id')
     .single();
   if (error) return { ok: false, error: error.message };
@@ -63,6 +64,15 @@ export async function addManualClient(input: ManualClientInput): Promise<ActionR
       author_id: user.id,
       body: input.note.trim(),
     });
+    // trg_touch_last_contacted sets last_contacted_at = now() on note insert;
+    // preserve the requested backdated timestamp for warm/cold manual imports.
+    if (input.temperature === 'warm' || input.temperature === 'cold') {
+      await supabase
+        .from('transactions')
+        .update({ last_contacted_at: payload.last_contacted_at })
+        .eq('id', inserted.id)
+        .eq('agent_id', user.id);
+    }
   }
 
   revalidatePath('/dashboard/clients');
@@ -91,12 +101,15 @@ export async function deleteManualClient(transactionId: string): Promise<ActionR
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: 'Not signed in.' };
 
-  const { error } = await supabase
+  const { data: deleted, error } = await supabase
     .from('transactions')
     .delete()
     .eq('id', transactionId)
-    .eq('agent_id', user.id);
+    .eq('agent_id', user.id)
+    .select('id')
+    .maybeSingle();
   if (error) return { ok: false, error: error.message };
+  if (!deleted) return { ok: false, error: 'Client not found or cannot be deleted.' };
 
   revalidatePath('/dashboard/clients');
   revalidatePath('/dashboard/pipeline');
@@ -108,8 +121,13 @@ export async function advanceStage(transactionId: string, toStage: string): Prom
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: 'Not signed in.' };
 
-  const { data: transaction } = await supabase.from('transactions').select('current_stage, agent_id').eq('id', transactionId).single();
+  const { data: transaction } = await supabase
+    .from('transactions')
+    .select('current_stage, agent_id, is_dead')
+    .eq('id', transactionId)
+    .single();
   if (!transaction || transaction.agent_id !== user.id) return { ok: false, error: 'Not your client.' };
+  if (transaction.is_dead) return { ok: false, error: 'Cannot advance a closed/dead deal.' };
   if (!canAdvance(transaction.current_stage, toStage)) return { ok: false, error: 'Cannot skip or reverse stages.' };
 
   const { error } = await supabase.from('transactions').update({ current_stage: toStage }).eq('id', transactionId);
@@ -128,12 +146,15 @@ export async function updateLeadQuality(transactionId: string, quality: string):
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: 'Not signed in.' };
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from('transactions')
     .update({ lead_quality: quality })
     .eq('id', transactionId)
-    .eq('agent_id', user.id);
+    .eq('agent_id', user.id)
+    .select('id')
+    .maybeSingle();
   if (error) return { ok: false, error: error.message };
+  if (!updated) return { ok: false, error: 'Client not found.' };
 
   revalidatePath(`/dashboard/clients/${transactionId}`);
   revalidatePath('/dashboard/clients');
@@ -147,6 +168,13 @@ export async function addNote(transactionId: string, body: string): Promise<Acti
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: 'Not signed in.' };
+
+  const { data: transaction } = await supabase
+    .from('transactions')
+    .select('id')
+    .eq('id', transactionId)
+    .maybeSingle();
+  if (!transaction) return { ok: false, error: 'Transaction not found.' };
 
   const { error } = await supabase.from('notes').insert({ transaction_id: transactionId, author_id: user.id, body: trimmed });
   if (error) return { ok: false, error: error.message };

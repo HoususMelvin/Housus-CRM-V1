@@ -12,8 +12,17 @@ export async function submitLead(formData: FormData): Promise<{ ok: true } | { o
   if (!validation.ok) return validation;
 
   const propertyId = String(formData.get('propertyId') ?? '') || null;
-  const rawTransactionType = String(formData.get('transactionType') ?? 'buy');
-  const transactionType = rawTransactionType === 'rent' ? 'rental' : rawTransactionType;
+  const rawTransactionType = String(formData.get('transactionType') ?? 'buy').trim().toLowerCase();
+  const transactionType =
+    rawTransactionType === 'rent' || rawTransactionType === 'rental'
+      ? 'rental'
+      : rawTransactionType === 'sell' || rawTransactionType === 'valuation'
+        ? 'sell'
+        : rawTransactionType === 'property_management' || rawTransactionType === 'manage'
+          ? 'property_management'
+          : rawTransactionType === 'general' || rawTransactionType === ''
+            ? null
+            : 'buy';
   const message = String(formData.get('message') ?? '');
   const preferredLocation = String(formData.get('preferredLocation') ?? '') || null;
   const budgetRange = String(formData.get('budgetRange') ?? '') || null;

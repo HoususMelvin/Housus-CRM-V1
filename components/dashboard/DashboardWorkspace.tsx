@@ -9,6 +9,7 @@ import logoBlownUp from "@/assets/logo-blown-up-transparent.png";
 import housusMonogram from "@/assets/housus-monogram.png";
 import {
   Bell,
+  Calculator,
   CalendarDays,
   Check,
   GitBranch,
@@ -31,6 +32,8 @@ import {
 } from "@/data/dashboard";
 import { CalendarView } from "@/components/dashboard/RedesignedCalendarView";
 import { DossierDrawer } from "@/components/dashboard/DossierDrawer";
+import { AdvisorOnboardingForm } from "@/components/dashboard/AdvisorOnboardingForm";
+import { LoanCalculator } from "@/components/dashboard/LoanCalculator";
 import { NewLeadModal } from "@/components/dashboard/NewLeadModal";
 import { createClient } from "@/lib/supabase/client";
 import { acceptRequest, declineRequest } from "@/lib/actions/requests";
@@ -42,11 +45,11 @@ function formatMYR(amount: number) {
 }
 
 const STAGE_BADGE: Record<PipelineStage, string> = {
-  "Docs Pending": "bg-oxblood text-[#E8DED2]",
-  "In Progress": "bg-mahogany/15 text-mahogany border border-mahogany/30",
-  "Client Selected": "bg-taupe/30 text-onyx",
-  Applied: "bg-bone text-onyx/80 hairline-border",
-  "New Request": "bg-bone text-onyx/75 hairline-border",
+  Proposal: "bg-oxblood text-[#E8DED2]",
+  Viewing: "bg-mahogany/15 text-mahogany border border-mahogany/30",
+  "In Discussion": "bg-taupe/30 text-onyx",
+  Contacted: "bg-bone text-onyx/80 hairline-border",
+  "New Lead": "bg-bone text-onyx/75 hairline-border",
   Closed: "bg-emerald-900/10 text-emerald-900",
 };
 
@@ -60,6 +63,8 @@ function getTabTitle(tab: DashboardTab, firstName: string): string {
       return "Client Directory";
     case "calendar":
       return "Viewings & Calendar";
+    case "calculator":
+      return "Pricing & Loan Calculator";
     case "requests":
       return "Incoming Requests";
     case "notifications":
@@ -128,6 +133,7 @@ export function DashboardWorkspace({
     pipeline: getTabTitle("pipeline", agentProfile.name.split(" ")[0]),
     clients: getTabTitle("clients", agentProfile.name.split(" ")[0]),
     calendar: getTabTitle("calendar", agentProfile.name.split(" ")[0]),
+    calculator: getTabTitle("calculator", agentProfile.name.split(" ")[0]),
     requests: getTabTitle("requests", agentProfile.name.split(" ")[0]),
     notifications: getTabTitle("notifications", agentProfile.name.split(" ")[0]),
     profile: getTabTitle("profile", agentProfile.name.split(" ")[0]),
@@ -209,7 +215,7 @@ export function DashboardWorkspace({
   const openFollowUpsCount = followUps.filter((f) => !f.completed).length;
   const openRequestsCount = requests.filter((r) => r.status === "Assigned").length;
   const unreadNotificationsCount = notifications.filter((n) => n.unread).length;
-  const pendingDocsCount = deals.filter((d) => d.stage === "Docs Pending").length;
+  const pendingDocsCount = deals.filter((d) => d.stage === "Proposal").length;
   const activeTransactionsCount = deals.filter((d) => d.stage !== "Closed").length;
   const filteredPipelineTotal = filteredDeals.reduce((sum, d) => sum + d.price, 0);
 
@@ -313,6 +319,35 @@ export function DashboardWorkspace({
     router.refresh();
   }
 
+  async function handleLogFollowUp(taskId: string) {
+    const res = await addNote(taskId, "Follow-up logged from dashboard queue");
+    if (!res.ok) {
+      showToast(res.error);
+      return;
+    }
+    setFollowUps((prev) =>
+      prev.map((t) => (t.id === taskId ? { ...t, completed: true } : t)),
+    );
+    showToast("Follow-up logged & last-contacted timestamp updated.");
+    router.refresh();
+  }
+
+  async function handleEnableBrowserAlerts() {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      showToast("Browser notifications are not supported in this browser.");
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === "granted") {
+      new Notification("Housus CRM Alerts Enabled", {
+        body: `You have ${unreadNotificationsCount} unread notification${unreadNotificationsCount === 1 ? "" : "s"}.`,
+      });
+      showToast("Website browser alerts enabled.");
+    } else {
+      showToast("Browser notification permission was not granted.");
+    }
+  }
+
   async function handleSignOut() {
     const supabase = createClient();
     await supabase.auth.signOut();
@@ -330,6 +365,7 @@ export function DashboardWorkspace({
     { id: "pipeline", label: "Pipeline", icon: GitBranch, badge: deals.length },
     { id: "clients", label: "Clients", icon: Users, badge: deals.length },
     { id: "calendar", label: "Calendar", icon: CalendarDays, badge: appointments.length },
+    { id: "calculator", label: "Calculator", icon: Calculator },
     { id: "requests", label: "Incoming Requests", icon: Inbox, badge: openRequestsCount },
     { id: "notifications", label: "Notifications", icon: Bell, badge: unreadNotificationsCount },
     { id: "profile", label: "Profile", icon: User },
@@ -452,9 +488,17 @@ export function DashboardWorkspace({
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3.5">
               <div className="relative shrink-0">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full border border-taupe/40 bg-oxblood font-serif text-lg tracking-wider text-[#E8DED2]">
-                  {agentProfile.initials}
-                </div>
+                {agentProfile.photoUrl ? (
+                  <img
+                    src={agentProfile.photoUrl}
+                    alt={agentProfile.name}
+                    className="h-11 w-11 rounded-full border border-taupe/40 object-cover"
+                  />
+                ) : (
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-taupe/40 bg-oxblood font-serif text-lg tracking-wider text-[#E8DED2]">
+                    {agentProfile.initials}
+                  </div>
+                )}
                 <span
                   className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-mahogany"
                   title="Active on Agent Desk"
@@ -561,10 +605,7 @@ export function DashboardWorkspace({
                         </span>
                         <button
                           type="button"
-                          onClick={() => {
-                            setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
-                            showToast("All notifications marked as read.");
-                          }}
+                          onClick={handleMarkAllRead}
                           className="cursor-pointer micro-label text-[8px] text-onyx/65 hover:text-oxblood hover:underline"
                         >
                           Mark all read
@@ -994,42 +1035,67 @@ export function DashboardWorkspace({
                     </div>
 
                     <div className="mt-4 space-y-3">
-                      {followUps.map((task) => (
-                        <button
-                          key={task.id}
-                          type="button"
-                          onClick={() =>
-                            setFollowUps((prev) =>
-                              prev.map((t) =>
-                                t.id === task.id ? { ...t, completed: !t.completed } : t,
-                              ),
-                            )
-                          }
-                          className="flex w-full cursor-pointer items-start gap-3 rounded-lg bg-bone/55 p-3 text-left hairline-border transition hover:bg-bone"
-                        >
-                          <div
-                            className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                              task.completed
-                                ? "border-oxblood bg-oxblood text-[#E8DED2]"
-                                : "border-onyx/35"
-                            }`}
-                          >
-                            {task.completed && <Check className="h-3 w-3" aria-hidden />}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p
-                              className={`text-xs font-medium leading-snug ${
-                                task.completed ? "text-onyx/45 line-through" : "text-onyx"
-                              }`}
+                      {followUps.length === 0 ? (
+                        <p className="rounded-lg bg-bone/55 p-4 text-xs text-onyx/60 hairline-border">
+                          All active leads are up to date.
+                        </p>
+                      ) : (
+                        followUps.map((task) => {
+                          const urgencyBadge =
+                            task.urgency === "overdue"
+                              ? "bg-oxblood/15 text-oxblood"
+                              : task.urgency === "due_soon"
+                                ? "bg-mahogany/15 text-mahogany"
+                                : "bg-bone text-onyx/65 hairline-border";
+                          return (
+                            <div
+                              key={task.id}
+                              className="flex w-full items-start gap-3 rounded-lg bg-bone/55 p-3 text-left hairline-border transition hover:bg-bone"
                             >
-                              {task.title}
-                            </p>
-                            <span className="mt-1.5 inline-block micro-label text-[8px] text-oxblood">
-                              {task.tag}
-                            </span>
-                          </div>
-                        </button>
-                      ))}
+                              <button
+                                type="button"
+                                onClick={() => handleLogFollowUp(task.id)}
+                                title="Log follow-up & update last contacted"
+                                className={`mt-0.5 flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded border ${
+                                  task.completed
+                                    ? "border-oxblood bg-oxblood text-[#E8DED2]"
+                                    : "border-onyx/35 hover:border-oxblood"
+                                }`}
+                              >
+                                {task.completed && <Check className="h-3 w-3" aria-hidden />}
+                              </button>
+                              <div className="min-w-0 flex-1">
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedDealId(task.id)}
+                                  className={`cursor-pointer text-left text-xs font-medium leading-snug hover:text-oxblood ${
+                                    task.completed ? "text-onyx/45 line-through" : "text-onyx"
+                                  }`}
+                                >
+                                  {task.title}
+                                </button>
+                                <p className="mt-0.5 text-[11px] text-onyx/60">
+                                  {task.recommendedAction}
+                                </p>
+                                <div className="mt-1.5 flex items-center gap-2">
+                                  <span className={`inline-block rounded-full px-2 py-0.5 micro-label text-[8px] ${urgencyBadge}`}>
+                                    {task.tag}
+                                  </span>
+                                  {!task.completed && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleLogFollowUp(task.id)}
+                                      className="cursor-pointer micro-label text-[8px] text-oxblood hover:underline"
+                                    >
+                                      Log Follow-Up
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
                     </div>
                   </div>
 
@@ -1276,17 +1342,33 @@ export function DashboardWorkspace({
             </section>
           )}
 
+          {activeTab === "calculator" && (
+            <LoanCalculator
+              properties={initialData.calculatorProperties}
+              onCopySummary={() => showToast("Financing summary copied to clipboard.")}
+            />
+          )}
+
           {activeTab === "notifications" && (
             <section className="space-y-6">
-              <div className="flex items-center justify-between gap-4 pb-4 hairline-b">
+              <div className="flex flex-wrap items-center justify-between gap-4 pb-4 hairline-b">
                 <span className="micro-label text-oxblood">Activity &amp; SLA Alerts</span>
-                <button
-                  type="button"
-                  onClick={handleMarkAllRead}
-                  className="cursor-pointer micro-label text-[10px] text-oxblood hover:underline"
-                >
-                  Mark all read
-                </button>
+                <div className="flex items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={handleEnableBrowserAlerts}
+                    className="cursor-pointer rounded-full bg-bone px-3 py-1 micro-label text-[9px] text-onyx hairline-border transition hover:text-oxblood"
+                  >
+                    Enable Browser Alerts
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleMarkAllRead}
+                    className="cursor-pointer micro-label text-[10px] text-oxblood hover:underline"
+                  >
+                    Mark all read
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-3">
@@ -1316,9 +1398,17 @@ export function DashboardWorkspace({
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <div className="space-y-4 rounded-xl bg-alabaster/95 p-6 shadow-editorial hairline-border">
                   <div className="flex items-center gap-4">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-full border border-taupe/40 bg-mahogany font-serif text-xl text-[#E8DED2]">
-                      {agentProfile.initials}
-                    </div>
+                    {agentProfile.photoUrl ? (
+                      <img
+                        src={agentProfile.photoUrl}
+                        alt={agentProfile.name}
+                        className="h-14 w-14 rounded-full border border-taupe/40 object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-14 w-14 items-center justify-center rounded-full border border-taupe/40 bg-mahogany font-serif text-xl text-[#E8DED2]">
+                        {agentProfile.initials}
+                      </div>
+                    )}
                     <div>
                       <h3 className="font-serif text-2xl text-onyx">{agentProfile.name}</h3>
                       <p className="text-xs text-onyx/65">{agentProfile.license}</p>
@@ -1358,6 +1448,12 @@ export function DashboardWorkspace({
                   </div>
                 </div>
               </div>
+
+              <AdvisorOnboardingForm
+                profile={agentProfile}
+                mode="profile"
+                onSaved={() => showToast("Advisor profile updated.")}
+              />
             </section>
           )}
         </div>

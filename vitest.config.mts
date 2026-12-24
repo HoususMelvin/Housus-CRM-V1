@@ -6,9 +6,13 @@ import { defineConfig, loadEnv } from 'vite';
 export default defineConfig(({ mode }) => {
   Object.assign(process.env, loadEnv(mode, process.cwd(), ''));
   return {
+    test: {
+      testTimeout: 30_000,
+    },
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
+        '@assets': path.resolve(import.meta.dirname, './Placeholder-assets'),
       },
     },
   };

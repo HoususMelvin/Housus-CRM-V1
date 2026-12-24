@@ -2,6 +2,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { acceptInviteAccount } from '@/lib/actions/invites';
 
 type Invite = { id: string; email: string; role: string; team_lead_id: string | null; status: string };
 
@@ -58,15 +59,24 @@ function AcceptInviteForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    const { data, error: signUpError } = await supabase.auth.signUp({ email: invite!.email, password });
-    if (signUpError || !data.user) { setError(signUpError?.message ?? 'Could not create account.'); return; }
-    const { error: acceptError } = await supabase.rpc('accept_invite', {
-      p_token: token,
-      p_profile_id: data.user.id,
-      p_name: invite!.email,
+    if (!token) {
+      setError('Missing invite token.');
+      return;
+    }
+    const res = await acceptInviteAccount(token, password);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: res.email,
+      password,
     });
-    if (acceptError) { setError(acceptError.message); return; }
-    router.push(invite!.role === 'admin' ? '/admin' : '/dashboard');
+    if (signInError) {
+      setError(signInError.message);
+      return;
+    }
+    router.push(res.role === 'admin' ? '/admin' : '/dashboard/onboarding');
   }
 
   return (

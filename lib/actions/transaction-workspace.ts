@@ -5,6 +5,13 @@ import { createServerClient } from '@/lib/supabase/server';
 type ActionResult = { ok: true } | { ok: false; error: string };
 
 export async function updateTransactionFinancials(transactionId: string, dealValue: number | null, commissionRate: number | null): Promise<ActionResult> {
+  if (dealValue !== null && (!Number.isFinite(dealValue) || dealValue < 0)) {
+    return { ok: false, error: 'Deal value must be a non-negative number.' };
+  }
+  if (commissionRate !== null && (!Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate > 100)) {
+    return { ok: false, error: 'Commission rate must be between 0 and 100.' };
+  }
+
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: 'Not signed in.' };

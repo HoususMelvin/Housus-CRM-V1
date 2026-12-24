@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { StyledSelect } from '@/components/ui/StyledSelect';
-import { updatePropertyAdmin } from '@/lib/actions/admin';
+import { setPropertyAllocatedAgents, updatePropertyAdmin } from '@/lib/actions/admin';
 
 type PropertyRow = {
   id: string;
@@ -14,6 +14,7 @@ type PropertyRow = {
   verification_status: 'pending' | 'verified' | 'rejected';
   is_exclusive: boolean;
   exclusive_agent_id: string | null;
+  allocated_agent_ids: string[];
 };
 
 type AgentOption = { id: string; name: string };
@@ -48,11 +49,29 @@ export function ListingsConsole({
     router.refresh();
   }
 
+  async function saveAllocations(p: PropertyRow, nextAgentIds: string[]) {
+    setBusyId(p.id);
+    setFeedback(null);
+    const res = await setPropertyAllocatedAgents(p.id, nextAgentIds);
+    setBusyId(null);
+    if (!res.ok) {
+      setFeedback(res.error);
+      return;
+    }
+    setFeedback(`Updated project advisor rotation pool for "${p.title ?? p.area}".`);
+    router.refresh();
+  }
+
+  const agentNameById = new Map(agents.map((a) => [a.id, a.name]));
+
   return (
     <div className="space-y-8">
       <div>
         <span className="micro-label text-oxblood">Portfolio Governance</span>
-        <h1 className="mt-1 font-serif text-3xl text-onyx">Exclusive Listings &amp; Verification</h1>
+        <h1 className="mt-1 font-serif text-3xl text-onyx">Listings &amp; Project Agent Allocation</h1>
+        <p className="mt-1.5 text-xs text-onyx/65">
+          Routing priority: Exclusive Advisor → Project Rotation Pool → Area Coverage Rotation.
+        </p>
       </div>
 
       {feedback && (
@@ -70,10 +89,13 @@ export function ListingsConsole({
                 <th className="px-5 py-3 micro-label text-[9px]">Verification</th>
                 <th className="px-5 py-3 micro-label text-[9px]">Exclusive</th>
                 <th className="px-5 py-3 micro-label text-[9px]">Exclusive Advisor</th>
+                <th className="px-5 py-3 micro-label text-[9px]">Project Rotation Pool</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {properties.map((p) => (
+              {properties.map((p) => {
+                const availableToAdd = agents.filter((a) => !p.allocated_agent_ids.includes(a.id));
+                return (
                 <tr key={p.id} className="hover:bg-bone/45">
                   <td className="px-5 py-3.5 font-medium text-onyx">{p.title ?? 'Untitled Listing'}</td>
                   <td className="px-5 py-3.5 text-onyx/75">{p.area}</td>
@@ -129,8 +151,57 @@ export function ListingsConsole({
                       ))}
                     </StyledSelect>
                   </td>
+                  <td className="px-5 py-3.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {p.allocated_agent_ids.map((aid) => (
+                        <span
+                          key={aid}
+                          className="inline-flex items-center gap-1 rounded-full bg-bone px-2.5 py-0.5 text-[11px] text-onyx hairline-border"
+                        >
+                          <span>{agentNameById.get(aid) ?? 'Advisor'}</span>
+                          <button
+                            type="button"
+                            disabled={busyId === p.id}
+                            onClick={() =>
+                              saveAllocations(
+                                p,
+                                p.allocated_agent_ids.filter((id) => id !== aid),
+                              )
+                            }
+                            aria-label={`Remove ${agentNameById.get(aid) ?? 'advisor'} from ${p.title ?? 'project'}`}
+                            className="cursor-pointer text-onyx/50 hover:text-oxblood disabled:opacity-40"
+                          >
+                            ×
+                          </button>
+                        </span>
+                      ))}
+                      {availableToAdd.length > 0 && (
+                        <StyledSelect
+                          disabled={busyId === p.id}
+                          value=""
+                          onChange={(e) => {
+                            if (e.target.value) {
+                              saveAllocations(p, [...p.allocated_agent_ids, e.target.value]);
+                            }
+                          }}
+                          className="py-1 text-[11px]"
+                        >
+                          <option value="">+ Add advisor</option>
+                          {availableToAdd.map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {a.name}
+                            </option>
+                          ))}
+                        </StyledSelect>
+                      )}
+                      {p.allocated_agent_ids.length === 0 && availableToAdd.length === 0 && (
+                        <span className="text-onyx/45">No active advisors</span>
+                      )}
+                    </div>
+                  </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

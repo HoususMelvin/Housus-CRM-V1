@@ -1,3 +1,5 @@
 # migration
 
-- Public property page updates: removed developer completed-projects line on property detail pages, updated Beverly Residence TRX overview copy, and highlighted TRX MRT as Malaysia's largest underground interchange station.
+Unified preview branch (`migration--` Netlify deploy) combining public website updates and Month 2 + early Month 3 CRM deliverables:
+- Public site updates: Beverly Residence TRX page/copy/assets, brand palette & logo alignment, and advisor photo/review refinements.
+- CRM updates merged from `crm`: SOW Month 2 pipeline stages (`New Lead → Contacted → In Discussion → Viewing → Proposal → Closed`), founder per-agent activity view (`/admin/agents/[id]`), multi-agent project rotation pool (`/admin/listings` + migration `0054`, applied to remote Supabase with fair round-robin), advisor onboarding (`/dashboard/onboarding`), server-side invite acceptance, automated follow-up queue, and property loan calculator (`/dashboard/calculator`).

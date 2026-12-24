@@ -6,13 +6,23 @@ export const dynamic = 'force-dynamic';
 export default async function AdminListingsPage() {
   const supabase = await createServerClient();
 
-  const [{ data: props }, { data: agents }] = await Promise.all([
+  const [{ data: props }, { data: agents }, { data: allocations }] = await Promise.all([
     supabase
       .from('properties')
       .select('id, title, area, price, status, verification_status, is_exclusive, exclusive_agent_id')
       .order('created_at', { ascending: false }),
     supabase.from('profiles').select('id, name').eq('status', 'active').order('name'),
+    supabase.from('project_agents').select('property_id, agent_id'),
   ]);
+
+  const allocatedByProperty = new Map<string, string[]>();
+  for (const row of allocations ?? []) {
+    const pid = row.property_id as string;
+    const aid = row.agent_id as string;
+    const list = allocatedByProperty.get(pid) ?? [];
+    list.push(aid);
+    allocatedByProperty.set(pid, list);
+  }
 
   return (
     <ListingsConsole
@@ -25,6 +35,7 @@ export default async function AdminListingsPage() {
         verification_status: p.verification_status as 'pending' | 'verified' | 'rejected',
         is_exclusive: Boolean(p.is_exclusive),
         exclusive_agent_id: (p.exclusive_agent_id as string | null) ?? null,
+        allocated_agent_ids: allocatedByProperty.get(p.id as string) ?? [],
       }))}
       agents={(agents ?? []).map((a) => ({ id: a.id as string, name: a.name as string }))}
     />
