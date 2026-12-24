@@ -693,7 +693,7 @@ overrides["beverly-residence"] = () => ({
     },
   ],
   developerAbout:
-    "Established in 1980, Beverly Group has built a track record across residential, hospitality, mixed-use, and golf and country club developments in Singapore, China, Brunei, and Malaysia — including its flagship Marc Residence at KLCC. Recognised by the StarProperty Awards, BCA Green Building Index, and Malaysia's Top 100 Property Developer Brands, Beverly Group develops Beverly Residence TRX through Beverly 37 Sdn Bhd alongside MYM Land Sdn. Bhd. and Admantime Capital.",
+    "Established in 1980, Beverly Group has built a track record across residential, hospitality, mixed-use, and golf and country club developments in Singapore, China, Brunei, and Malaysia. Recognised by the StarProperty Awards, BCA Green Building Index, and Malaysia's Top 100 Property Developer Brands.",
   developerProjects: [
     { name: "Marc Residence (KLCC)", year: "Completed" },
     { name: "28 Blvd", year: "Completed" },

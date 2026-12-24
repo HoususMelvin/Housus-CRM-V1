@@ -141,7 +141,7 @@ export const properties: Property[] = [
   },
   {
     // REAL DATA from Beverly Residence Sales Kit_v9 (261117): p15 (price/psf), p24 (fact sheet), p53 (unit mix).
-    // Completion date is not stated in Sales Kit v9 ("TBC"). Hero/facility photos pending separate upload.
+    // Completion date confirmed as Q2 2032. Hero/facility photos pending separate upload.
     slug: "beverly-residence",
     name: "Beverly Residence",
     area: "TRX",
@@ -152,7 +152,7 @@ export const properties: Property[] = [
     sizeTo: 3649,
     bedrooms: [1, 2, 3, 4],
     tenure: "Freehold",
-    completion: "TBC",
+    completion: "Q2 2032",
     usp: "Freehold 53-storey sanctuary in TRX with 3.5 m ceilings, private wellness atelier and sky pool",
     images: heroImagesFor("beverly-residence"),
     mapPosition: { x: 64, y: 48 },
