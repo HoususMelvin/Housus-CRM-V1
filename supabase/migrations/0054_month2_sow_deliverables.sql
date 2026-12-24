@@ -1,9 +1,14 @@
 -- 0054: Month 2 SOW deliverables completion
 -- 1. Multi-agent project allocation table (`project_agents`) with RLS.
--- 2. Project-pool routing (`pick_agent_for_project`) wired into
---    `assign_request_on_insert`, `decline_request`, and `rotate_expired_sla_requests`.
+-- 2. Simplified fair round-robin routing (`pick_agent_for_project` + `pick_agent_for_request`)
+--    ordered by fewest `assignments_count`, then oldest `last_assigned_at` (KIV rating/grace formula
+--    until enough CRM data is collected), wired into `assign_request_on_insert`,
+--    `decline_request`, and `rotate_expired_sla_requests`.
 -- 3. Align pipeline stage names with signed SOW V3 Month 2:
 --    New Lead -> Contacted -> In Discussion -> Viewing -> Proposal -> Closed.
+
+-- Track when each advisor last received a lead for strict round-robin tie-breaking
+alter table public.agent_details add column if not exists last_assigned_at timestamptz;
 
 -- 1. Project-based multi-agent allocation table
 create table if not exists public.project_agents (
@@ -28,7 +33,7 @@ create policy "project_agents_authenticated_select" on public.project_agents for
 to authenticated
 using (public.auth_role() in ('agent', 'team_lead', 'admin'));
 
--- 2. Pick next eligible active agent allocated to a specific project
+-- 2. Pick next eligible active agent allocated to a specific project (fair round-robin)
 create or replace function public.pick_agent_for_project(
   p_property_id uuid,
   p_request_id uuid default null
@@ -47,13 +52,44 @@ language sql stable security definer set search_path = public as $$
       )
     )
   order by
-    (coalesce(ad.assignments_count, 0) < coalesce((select (value#>>'{}')::int from public.settings where key = 'new_agent_grace_count'), 5)) desc,
-    (0.7 * coalesce(ad.rating, 5.0) + 0.3 * (100.0 / (coalesce(ad.assignments_count, 0) + 1))) desc,
-    pa.created_at asc
+    coalesce(ad.assignments_count, 0) asc,
+    ad.last_assigned_at asc nulls first,
+    pa.created_at asc,
+    pa.agent_id asc
   limit 1;
 $$;
 
 revoke all on function public.pick_agent_for_project(uuid, uuid) from public;
+
+-- Simplify area-based picker to the same fair round-robin (fewest assignments, oldest last_assigned_at)
+create or replace function public.pick_agent_for_request(
+  p_area text,
+  p_transaction_type transaction_type,
+  p_request_id uuid default null
+) returns uuid
+language sql stable security definer set search_path = public as $$
+  select ad.profile_id
+  from public.agent_details ad
+  join public.profiles p on p.id = ad.profile_id
+  where p.status = 'active'
+    and p_area is not null
+    and exists (
+      select 1 from unnest(ad.coverage_areas) ca
+      where lower(trim(ca)) = lower(trim(p_area))
+    )
+    and (
+      p_request_id is null
+      or ad.profile_id not in (
+        select agent_id from public.request_agent_history where request_id = p_request_id
+      )
+    )
+  order by
+    ad.assignments_count asc,
+    ad.last_assigned_at asc nulls first,
+    p.created_at asc,
+    ad.profile_id asc
+  limit 1;
+$$;
 
 -- Update assign_request_on_insert:
 -- Priority 1: Repeat client anti-poaching
@@ -126,7 +162,10 @@ begin
       new.sla_deadline := now() + (coalesce(v_sla_hours, 2) * interval '1 hour');
 
       perform set_config('app.internal_assignment_update', 'on', true);
-      update public.agent_details set assignments_count = assignments_count + 1 where profile_id = v_agent;
+      update public.agent_details
+      set assignments_count = assignments_count + 1,
+          last_assigned_at = now()
+      where profile_id = v_agent;
       perform set_config('app.internal_assignment_update', 'off', true);
     end if;
   end if;
@@ -177,7 +216,10 @@ begin
     where id = p_request_id;
 
     perform set_config('app.internal_assignment_update', 'on', true);
-    update public.agent_details set assignments_count = assignments_count + 1 where profile_id = v_new_agent;
+    update public.agent_details
+    set assignments_count = assignments_count + 1,
+        last_assigned_at = now()
+    where profile_id = v_new_agent;
     perform set_config('app.internal_assignment_update', 'off', true);
   else
     update public.requests set assigned_agent_id = null, status = 'pending_assignment', sla_deadline = null
@@ -238,7 +280,8 @@ begin
 
       perform set_config('app.internal_assignment_update', 'on', true);
       update public.agent_details
-      set assignments_count = assignments_count + 1
+      set assignments_count = assignments_count + 1,
+          last_assigned_at = now()
       where profile_id = v_next_agent;
       perform set_config('app.internal_assignment_update', 'off', true);
     else
