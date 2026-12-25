@@ -384,6 +384,7 @@ const AGENT_PHOTOS = [
   { name: "Mani Mala A/P Ponnampalam", file: "Placeholder-assets/agents/mani-mala.png" },
   { name: "Michelle Lim", file: "Placeholder-assets/agents/michelle-lim.png" },
   { name: "Rhyss", file: "Placeholder-assets/agents/rhyss.png" },
+  { name: "Jason Yap Jia Wey", file: "Placeholder-assets/agents/jason-yap.webp" },
 ];
 
 async function ensureBucket(bucketName = BUCKET) {

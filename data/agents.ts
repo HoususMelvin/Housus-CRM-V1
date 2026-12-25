@@ -11,6 +11,7 @@ import eeVonne from "@assets/agents/ee-vonne-lim.jpg";
 import isaac from "@assets/agents/isaac-lee.jpg";
 import daphne from "@assets/agents/daphne.jpg";
 import kathleen from "@assets/agents/kathleen-choong.webp";
+import jason from "@assets/agents/jason-yap.webp";
 
 export type Agent = {
   name: string;
@@ -103,4 +104,5 @@ export const agents: Agent[] = [
   { name: "Isaac Lee", aliases: ["Lee Gy Zhe (Isaac)", "Lee Gy Zhe"], role: "Housus Real Estate", photo: isaac, phone: "017-6109727" },
   { name: "Daphne Poh", aliases: ["Daphne Poh Cing-Vern"], role: "Housus Real Estate", photo: daphne, phone: "012-2196448" },
   { name: "Kathleen Choong", role: "Housus Real Estate", photo: kathleen, phone: "012-2248823" },
+  { name: "Jason Yap", aliases: ["Jason Yap Jia Wey"], role: "Housus Real Estate", photo: jason, phone: "011-54542768" },
 ];
